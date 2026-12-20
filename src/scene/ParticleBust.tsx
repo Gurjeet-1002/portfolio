@@ -1,13 +1,26 @@
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
-import { AdditiveBlending, Color, Group, ImageLoader, NormalBlending, Plane, ShaderMaterial, Vector2, Vector3 } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import {
+  AdditiveBlending,
+  type Camera,
+  Color,
+  Group,
+  ImageLoader,
+  NormalBlending,
+  Plane,
+  type Raycaster,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+} from 'three'
 import { buildPortrait } from './portraitShape'
 
 /**
  * Gurjeet's portrait as a dotted bust standing on the platform, behind the letters (like a 3D scan made of points).
  * The dots come from public/bust/portrait.png (see scripts/make-portrait.py).
- * - The head turns to follow the cursor.
- * - Dots near the cursor get pushed away and flow back when it leaves.
+ * - The bust turns to follow the cursor, more than the platform does (the camera only swings a little).
+ * - Dots near the cursor glow: they get brighter and bigger, like a torch passing over the portrait.
+ * - A click or tap on the portrait sends a circular wave of light out from that spot across the whole image.
  * - Every dot shimmers a little, so it feels alive.
  * - On chapters where it isn't shown, the dots blow outwards and fade; they gather again when it comes back.
  */
@@ -16,9 +29,16 @@ const COUNT = 60000
 // Stands in the middle of the platform (its top is y = 0), behind the letters.
 const SCALE = 1.6
 const POSITION: [number, number, number] = [0, -0.75 * SCALE, -0.8]
-const MOUSE_RADIUS = 0.55 // in bust units
-const MOUSE_PUSH = 0.22
+const GLOW_RADIUS = 0.75 // in bust units
 const NECK = 2.4 // the head turns around this height
+const FOLLOW_YAW = 0.6 // how far (radians) the bust turns left/right towards the cursor
+const FOLLOW_PITCH = 0.22 // and up/down
+// Tap wave
+const WAVES = 3 // up to 3 waves at once
+const WAVE_SPEED = 3.2 // bust units per second (the portrait is 4.7 wide)
+const WAVE_LIFE = 2.2 // seconds
+// Where the portrait is, in bust units (see portraitShape.ts): taps outside it don't make a wave.
+const BOUNDS = { x: 2.35, bottom: 0.75, top: 5.45 }
 
 
 const vertexShader = /* glsl */ `
@@ -26,7 +46,8 @@ const vertexShader = /* glsl */ `
   uniform float uSize;
   uniform float uExplode;
   uniform vec3 uMouse;      // cursor position in the bust's own space
-  uniform float uMouseOn;   // 0..1, fades the push in and out
+  uniform float uMouseOn;   // 0..1, fades the glow in and out
+  uniform vec3 uWaves[${WAVES}];    // tap waves: x, y where tapped, z = age in seconds (large = finished)
   attribute float aSeed;
   attribute vec3 aDir;
   attribute float aShade;
@@ -40,12 +61,20 @@ const vertexShader = /* glsl */ `
     float t = uTime * (0.6 + aSeed * 0.8) + aSeed * 40.0;
     p += vec3(sin(t), cos(t * 1.3), sin(t * 0.7)) * 0.008;
 
-    // Cursor: push dots away from it (only sideways and up/down, as if the cursor were a finger on glass).
-    vec2 d = p.xy - uMouse.xy;
-    float dist = length(d);
-    float push = smoothstep(${MOUSE_RADIUS.toFixed(2)}, 0.0, dist) * uMouseOn;
-    p.xy += normalize(d + 1e-5) * push * ${MOUSE_PUSH.toFixed(2)} * (0.5 + aSeed);
-    p.z += push * 0.25 * aSeed;
+    // Cursor glow: dots near the cursor light up, grow and lift slightly towards the viewer.
+    float glow = smoothstep(${GLOW_RADIUS.toFixed(2)}, 0.0, length(p.xy - uMouse.xy)) * uMouseOn;
+    glow *= glow;
+    p.z += glow * 0.12;
+
+    // Tap waves: a bright ring that grows from where you tapped and fades as it crosses the image.
+    float wave = 0.0;
+    for (int i = 0; i < ${WAVES}; i++) {
+      float age = uWaves[i].z;
+      float radius = age * ${WAVE_SPEED.toFixed(2)};
+      float ring = (length(p.xy - uWaves[i].xy) - radius) / 0.26;
+      wave += exp(-ring * ring) * (1.0 - smoothstep(0.0, ${WAVE_LIFE.toFixed(2)}, age));
+    }
+    p.z += wave * 0.25;
 
     // Explode: fly outwards along each dot's own direction, with a little swirl.
     float e = uExplode * uExplode;
@@ -55,7 +84,7 @@ const vertexShader = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * (0.55 + aSeed * 0.9) / -mv.z;
+    gl_PointSize = uSize * (0.55 + aSeed * 0.9) * (1.0 + glow * 1.1 + wave * 1.2) / -mv.z;
 
     // Lit dots are brighter; a few random dots sparkle.
     float sparkle = step(0.985, fract(aSeed * 91.7 + floor(uTime * 1.5) * 0.13));
@@ -63,7 +92,7 @@ const vertexShader = /* glsl */ `
     float lit = pow(aShade, 1.25);
     // Dots on the far side of the bust are hidden, like a real point-cloud scan.
     float facing = smoothstep(-0.15, 0.35, (normalMatrix * aNormal).z);
-    vAlpha = (0.08 + lit * 1.1 + sparkle * 0.5) * facing * (1.0 - uExplode);
+    vAlpha = (0.16 + lit * 1.45 + sparkle * 0.6 + glow * 1.4 + min(wave, 1.0) * 1.8) * facing * (1.0 - uExplode);
   }
 `
 
@@ -102,6 +131,7 @@ export function ParticleBust({ visible, color, dark }: { visible: boolean; color
           uExplode: { value: 1 }, // starts blown apart, gathers on load
           uMouse: { value: new Vector3(99, 99, 0) },
           uMouseOn: { value: 0 },
+          uWaves: { value: Array.from({ length: WAVES }, () => new Vector3(0, 0, 99)) },
           uColor: { value: new Color(color) },
           uOpacity: { value: 1 },
         },
@@ -115,34 +145,61 @@ export function ParticleBust({ visible, color, dark }: { visible: boolean; color
     [],
   )
 
-  useFrame(({ clock, pointer, camera, raycaster, size }, dt) => {
+  /** Screen position (-1..1) → point on the portrait in its own space, or null if the ray misses. */
+  const toBust = (ndc: Vector2, camera: Camera, raycaster: Raycaster) => {
+    const g = head.current
+    if (!g) return null
+    raycaster.setFromCamera(ndc, camera)
+    tmp.plane.constant = -(POSITION[2] + 1.4) // a plane through the face
+    if (!raycaster.ray.intersectPlane(tmp.plane, tmp.hit)) return null
+    tmp.local.copy(tmp.hit)
+    g.worldToLocal(tmp.local)
+    tmp.local.y += NECK // the dots sit NECK lower inside the head group
+    return tmp.local
+  }
+
+  // Tap / click on the portrait → start a wave there (reusing the oldest wave slot).
+  const { camera, raycaster } = useThree()
+  const visibleRef = useRef(visible)
+  visibleRef.current = visible
+  useEffect(() => {
+    const canvas = gl.domElement
+    const onDown = (e: PointerEvent) => {
+      if (!visibleRef.current) return
+      const rect = canvas.getBoundingClientRect()
+      const ndc = new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1)
+      const at = toBust(ndc, camera, raycaster)
+      if (!at || Math.abs(at.x) > BOUNDS.x || at.y < BOUNDS.bottom || at.y > BOUNDS.top) return
+      const waves = material.uniforms.uWaves.value as Vector3[]
+      const oldest = waves.reduce((a, b) => (b.z > a.z ? b : a))
+      oldest.set(at.x, at.y, 0)
+    }
+    canvas.addEventListener('pointerdown', onDown)
+    return () => canvas.removeEventListener('pointerdown', onDown)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, camera, raycaster, material])
+
+  useFrame(({ clock, pointer, size }, dt) => {
     const u = material.uniforms
     u.uTime.value = clock.elapsedTime
-    u.uSize.value = 26 * gl.getPixelRatio() * (size.height / 800)
+    u.uSize.value = 28 * gl.getPixelRatio() * (size.height / 800)
     u.uExplode.value = damp(u.uExplode.value, visible ? 0 : 1, visible ? 1.6 : 2.4, dt)
     ;(u.uColor.value as Color).lerp(new Color(color), 1 - Math.exp(-6 * dt))
-    // Light theme: dark dots on a light background read heavier, so they are a bit fainter.
-    u.uOpacity.value = damp(u.uOpacity.value, dark ? 0.85 : 0.9, 6, dt)
+    u.uOpacity.value = damp(u.uOpacity.value, 1, 6, dt)
+    for (const w of u.uWaves.value as Vector3[]) w.z += dt
     material.blending = dark ? AdditiveBlending : NormalBlending
 
     const g = head.current
     if (!g) return
-    // Head follows the cursor (a little lazily).
-    g.rotation.y = damp(g.rotation.y, pointer.x * 0.4, 3, dt)
-    g.rotation.x = damp(g.rotation.x, -pointer.y * 0.12, 3, dt)
+    // The bust turns towards the cursor (a little lazily), much more than the camera swings.
+    g.rotation.y = damp(g.rotation.y, pointer.x * FOLLOW_YAW, 3, dt)
+    g.rotation.x = damp(g.rotation.x, -pointer.y * FOLLOW_PITCH, 3, dt)
 
-    // Where the cursor is, in the bust's own space: cast a ray onto a plane through the face.
+    // Where the cursor is on the portrait, for the glow.
     tmp.ndc.set(pointer.x, pointer.y)
-    raycaster.setFromCamera(tmp.ndc, camera)
-    tmp.plane.constant = -(POSITION[2] + 1.4)
-    const onPlane = raycaster.ray.intersectPlane(tmp.plane, tmp.hit)
-    if (onPlane) {
-      tmp.local.copy(tmp.hit)
-      g.worldToLocal(tmp.local)
-      tmp.local.y += NECK // the dots sit NECK lower inside the head group
-      ;(u.uMouse.value as Vector3).lerp(tmp.local, 1 - Math.exp(-14 * dt))
-    }
-    u.uMouseOn.value = damp(u.uMouseOn.value, onPlane && visible ? 1 : 0, 5, dt)
+    const at = toBust(tmp.ndc, camera, raycaster)
+    if (at) (u.uMouse.value as Vector3).lerp(at, 1 - Math.exp(-14 * dt))
+    u.uMouseOn.value = damp(u.uMouseOn.value, at && visible ? 1 : 0, 5, dt)
   })
 
   return (

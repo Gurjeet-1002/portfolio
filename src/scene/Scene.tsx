@@ -11,7 +11,7 @@ import { Platform } from './Platform'
 import { Room } from './Room'
 
 const LOOK_AT = new Vector3(0, 1.7, 0)
-const ORBIT = 0.24 // how far (radians) the camera swings around the platform when the cursor reaches the edge
+const ORBIT = 0.12 // how far (radians) the camera swings around the platform when the cursor reaches the edge
 
 /**
  * The camera swings around the platform as the cursor moves (left/right orbits, up/down raises it a little),
