@@ -4,6 +4,15 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — "MYVERSE!" and a Skip intro button
+Requested by the user (`src/intro/Intro.tsx`):
+- **Orange "!"** after VERSE: "MYVERSE!". It drops in last with its own clack, in the same accent orange as "MY".
+- **Skip intro →**, bottom-right in small mono, available on the Enter screen and while the letters drop. The **Esc** key does the same. It cancels the timers, fades out any sound, and jumps straight to the arrival: the particles fade and the hero plays its entrance.
+
+Verified in the browser: "MYVERSE!" with an orange "!" after the drop, and skipping from the Enter screen lands on the hero in about a second.
+
+---
+
 ## 2026-12-20 — Welcome text sizes and an orange "MY"
 Requested by the user (`src/intro/Intro.tsx`):
 - **"WELCOME TO"** is bigger: `clamp(1rem, 2vw, 1.6rem)`, up from a fixed 13px (about 29px on a 1440px-wide screen).
