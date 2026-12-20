@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { site, type Chapter } from '../content'
+import { Appear, CountUp, MagneticButton, RevealLines } from './HeroBits'
 
 interface Props {
   chapter: Chapter
@@ -28,6 +29,7 @@ export function ChapterInfo({ chapter, next, onNext }: Props) {
         {chapter.kind === 'chapter' && <RightColumn chapter={chapter} />}
 
         {chapter.kind === 'intro' && <ScrollHint />}
+        {chapter.kind === 'intro' && <PortraitCaption />}
 
         <button
           onClick={onNext}
@@ -43,20 +45,67 @@ export function ChapterInfo({ chapter, next, onNext }: Props) {
 function IntroText({ onStart }: { onStart: () => void }) {
   return (
     <>
-      <h1 className="text-2xl leading-tight font-medium whitespace-pre-line md:text-[1.7rem]">
-        {site.headline}
+      <Appear delay={0.1}>
+        <span className="inline-flex items-center gap-2 rounded-full border border-line px-2.5 py-1 font-mono text-[10px] tracking-wide uppercase">
+          <span className="relative flex size-1.5">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-75" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
+          </span>
+          {site.status}
+        </span>
+      </Appear>
+
+      <h1 className="mt-5 text-[1.7rem] leading-[1.08] font-medium tracking-tight md:text-[2.1rem]">
+        <RevealLines text={site.headline} delay={0.25} />
       </h1>
-      <p className="mt-4 text-sm leading-snug text-fg/80">{site.intro}</p>
-      <div className="mt-6 flex items-center gap-4">
-        <button
+
+      <Appear delay={0.6}>
+        <p className="mt-4 text-sm leading-snug text-fg/75">{site.intro}</p>
+      </Appear>
+
+      <Appear delay={0.75} className="mt-6 flex items-center gap-4">
+        <MagneticButton
           onClick={onStart}
-          className="cursor-pointer rounded-full bg-fg px-4 py-2 text-xs font-medium text-bg transition-transform hover:scale-105"
+          className="group flex cursor-pointer items-center gap-2 rounded-full bg-fg py-2 pr-2 pl-4 text-xs font-medium text-bg"
         >
-          {site.cta} ↓
-        </button>
+          {site.cta}
+          <span className="relative flex size-5 items-center justify-center overflow-hidden rounded-full bg-bg text-fg">
+            <span className="transition-transform duration-300 group-hover:translate-y-[140%]">↓</span>
+            <span className="absolute -translate-y-[140%] transition-transform duration-300 group-hover:translate-y-0">↓</span>
+          </span>
+        </MagneticButton>
         <span className="font-mono text-[10px] text-muted">or scroll down</span>
-      </div>
+      </Appear>
+
+      <Appear delay={0.95} className="mt-10 grid max-w-[20rem] grid-cols-3 border-t border-line pt-4">
+        {site.stats.map((s, i) => (
+          <div key={s.label}>
+            <p className="text-xl font-medium tabular-nums">
+              <CountUp value={s.value} delay={1 + i * 0.1} plain={s.plain} />
+              {!s.plain && <span className="text-accent">+</span>}
+            </p>
+            <p className="mt-0.5 font-mono text-[9px] tracking-wide text-muted uppercase">{s.label}</p>
+          </div>
+        ))}
+      </Appear>
     </>
+  )
+}
+
+/** A small mono caption on the right, pointing at the dotted portrait and telling you what it does. */
+function PortraitCaption() {
+  return (
+    <Appear delay={1.2} className="pointer-events-none absolute top-[38vh] right-5 hidden w-72 md:block md:right-6">
+      <div className="flex items-center gap-2">
+        <span className="h-px w-10 bg-fg/40" />
+        <span className="font-mono text-[10px] whitespace-nowrap text-muted">{site.portraitCaption}</span>
+      </div>
+      <p className="mt-2 pl-12 font-mono text-[10px] leading-relaxed text-fg/80">
+        Hover to light it up
+        <br />
+        Tap to send a ripple
+      </p>
+    </Appear>
   )
 }
 

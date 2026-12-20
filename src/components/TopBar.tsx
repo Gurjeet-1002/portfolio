@@ -1,10 +1,11 @@
 import { site } from '../content'
+import { ScrambleText } from './HeroBits'
 
 export function TopBar() {
   return (
     <header className="pointer-events-auto flex items-center justify-between px-5 pt-5 font-mono text-[11px] md:px-6">
       <a href="#" className="hover:text-accent transition-colors">
-        {site.name}
+        <ScrambleText text={site.name} />
       </a>
       <nav className="flex gap-4 md:gap-5">
         {site.links.map((link) => (
