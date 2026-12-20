@@ -4,6 +4,22 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Hero polish, and a calmer bust
+**Bust:** the sideways follow is roughly halved: `FOLLOW_YAW` went from 0.6 to 0.28 and `FOLLOW_PITCH` from 0.22 to 0.14 (`ParticleBust.tsx`).
+
+**Hero** (`ChapterInfo.tsx`, new `HeroBits.tsx`, `TopBar.tsx`, `content.ts`):
+- **Entrance animation:** each headline line slides up from behind a mask, then the intro, button and stats rise in one after another.
+- **Availability badge** above the headline ("Open to hackathon teams") with a pulsing accent dot. Text lives in `site.status`.
+- **Magnetic button:** "Start the journey" leans towards the cursor. Its arrow sits in a small circle and rolls down on hover.
+- **Stats row** under a thin rule: Hackathons, Projects shipped and Coding since. The numbers count up when the hero appears. **They are placeholders (5, 12, 2022), so set real ones in `site.stats`.**
+- **Portrait caption** on the right: "Fig. 01 — Gurjeet, in 60,000 dots" with "Hover to light it up / Tap to send a ripple", so visitors discover the interactions. Hidden on small screens.
+- **Scrambling name:** "Gurjeet" in the top bar scrambles through random characters and settles, on load and on every hover.
+- Reusable pieces in `HeroBits.tsx`: `ScrambleText`, `RevealLines`, `Appear`, `CountUp`, `MagneticButton`.
+
+Verified in the browser: the entrance sequence, badge, stats count-up, caption on one line, and no console errors.
+
+---
+
 ## 2026-12-20 — Portrait glows, ripples and follows the cursor
 Requested by the user (`src/scene/ParticleBust.tsx`, `src/scene/Scene.tsx`):
 - **Follows the cursor more than the platform does:** the bust now turns up to 0.6 rad left/right and 0.22 rad up/down towards the cursor (`FOLLOW_YAW`, `FOLLOW_PITCH`), while the camera's swing around the stage is halved to 0.12 rad (`ORBIT`).
