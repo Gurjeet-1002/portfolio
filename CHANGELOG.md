@@ -4,6 +4,20 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Fix: letters now land and stand still
+**Problem:** the letters dropped with real physics, so after landing they kept wobbling or tipping over before anyone touched them.
+
+**Fix** (`src/scene/Letters.tsx`):
+- Letters now start **frozen** (a kinematic body in Rapier). They follow a scripted drop with a bouncy landing (`easeOutBounce`, 0.9 s, 0.09 s apart from one letter to the next), then stand **perfectly still** in a straight row.
+- A letter switches to real physics only when:
+  - someone **grabs** it, or
+  - a thrown letter **crashes into** it (`onCollisionEnter`), so knocking letters over still works.
+- A letter that falls off the platform freezes again and drops back into its spot with the same bounce.
+- New settings at the top of the file: `DROP_HEIGHT`, `DROP_DURATION`, `STAGGER`.
+- Verified in the browser: the letters land and stay still, a grabbed letter can be thrown, and the letters it hits fall over while untouched letters keep standing.
+
+---
+
 ## 2026-12-20 — Steps 3 + 4: 3D stage and throwable letters
 - **Name:** set to **Gurjeet** in `src/content.ts` (top bar and intro word) and in the page title.
 - **3D font:** added `scripts/make-typeface.mjs`, which converts a font file into the JSON format Three.js needs for 3D text. Used it to make `public/fonts/anton.typeface.json` from **Anton**, a bold poster font (free, OFL licence). Dev dependencies added: `opentype.js`, `@fontsource/anton`.
