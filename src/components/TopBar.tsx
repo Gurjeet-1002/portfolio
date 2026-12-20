@@ -1,4 +1,5 @@
 import { site } from '../content'
+import { SoundToggle } from './LetterControls'
 
 export function TopBar() {
   return (
@@ -18,6 +19,7 @@ export function TopBar() {
             {link.label}
           </a>
         ))}
+        <SoundToggle />
       </nav>
     </header>
   )

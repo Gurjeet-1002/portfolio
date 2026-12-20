@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { ChapterInfo } from './components/ChapterInfo'
+import { ResetLetters } from './components/LetterControls'
 import { Scene } from './scene/Scene'
 import { Timeline } from './components/Timeline'
 import { TopBar } from './components/TopBar'
@@ -31,6 +32,7 @@ export default function App() {
       <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between">
         <TopBar />
         <ChapterInfo chapter={chapter} next={next} onNext={() => goTo(next ? index + 1 : 0)} />
+        <ResetLetters />
         <Timeline chapters={chapters} active={index} progress={progress} onSelect={goTo} />
       </div>
     </>
