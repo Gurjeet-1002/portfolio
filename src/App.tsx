@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { ChapterInfo } from './components/ChapterInfo'
+import { CustomCursor } from './components/CustomCursor'
 import { ResetLetters } from './components/LetterControls'
 import { Scene } from './scene/Scene'
 import { Timeline } from './components/Timeline'
@@ -35,6 +36,8 @@ export default function App() {
         <ResetLetters />
         <Timeline chapters={chapters} active={index} progress={progress} onSelect={goTo} />
       </div>
+
+      <CustomCursor />
     </>
   )
 }
