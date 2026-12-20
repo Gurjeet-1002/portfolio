@@ -4,6 +4,26 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Particle bust (dotted figure)
+A head-and-shoulders figure made of about 42,000 dots stands behind the platform, like a 3D scan.
+
+**Shape** (new `src/scene/bustShape.ts`):
+- The bust is built from smoothly blended simple shapes (a signed distance function): skull, jaw, brow, nose, lips, chin, eye sockets, ears, hair, neck, shoulders and chest.
+- Dots are scattered on its surface once at load (about 100 ms). Each dot gets a random seed, a scatter direction, a surface normal and a light value.
+- It is a **generic placeholder figure**. With Gurjeet's photo it can later be swapped for a real face (photo → depth → dots).
+
+**Look and motion** (new `src/scene/ParticleBust.tsx`, a custom shader):
+- Lit dots are bright and shaded dots are faint. Dots on the far side of the head are hidden, so the bust reads as 3D instead of a flat silhouette.
+- Every dot wobbles slightly and a few sparkle, so it feels alive.
+- **The head follows the cursor**, turning around the neck: you see its profile when the mouse goes to the side.
+- **Dots part around the cursor** and flow back when it moves away.
+- **Shown on the intro and Contact chapters.** On the others the dots blow outwards with a swirl and fade. They gather back into the bust when you return, and also on first load.
+- Dark theme uses additive (glowing) dots; light theme uses dark dots.
+
+Wired into `src/scene/Scene.tsx`. Verified in the browser: shading, head turning, the cursor parting dots in the right place, scatter and gather between chapters, Contact chapter, and no console errors.
+
+---
+
 ## 2026-12-20 — Hint only on first hover, no drag demo
 Requested by the user: no automatic drag-and-drop demo, just a hint when the cursor moves onto the letters.
 - **Removed the ghost demo** from `src/scene/Letters.tsx`: the looping DRAG ring that lifted a letter on its own, plus its settings (`DEMO_*`) and timeline (`demoPose`).
