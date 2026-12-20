@@ -4,6 +4,23 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — "Welcome to Myverse" intro with a warp through particles and wind
+The site now opens with an intro (new `src/intro/Intro.tsx`):
+1. **Welcome:** a dark screen with slowly drifting particles. "Welcome to" settles in with tightening letter-spacing, then **MYVERSE** rises letter by letter out of a blur, with "Gurjeet · Portfolio · year" underneath.
+2. **Enter:** a round Enter button with a soft pulsing ring, plus "Enter without sound". The keyboard Enter key also works. A click is needed anyway, because browsers only allow sound after one.
+3. **Warp:** on Enter, the words fly past (grow, blur, fade) and the 1,600 particles stretch into streaks (about 4% are orange accents). The trip speeds up for 1.4 s, cruises, then slows down (3.4 s in all).
+4. **Arrival:** 2.3 s in, the site starts behind the fading streaks. The room appears, letters drop, the portrait gathers out of its dots, and the hero text plays its entrance.
+- Visitors who prefer reduced motion skip straight to the arrival.
+- The page can't scroll while the intro is up.
+
+**Wind sound** (new `src/intro/wind.ts`): generated live with the Web Audio API, so no audio file. Looping brown noise goes through a band-pass filter whose pitch and loudness rise with the travel speed. A high hiss layer joins at full speed, and a slow wobble adds gusts. It fades out on arrival and the audio device is released.
+
+**Wiring:** `App.tsx` has a `ready` flag, set when the intro arrives. The 3D room loads behind the intro, but the letters, portrait, top bar, chapter text and timeline only mount or start when `ready` (`Scene.tsx` got a `ready` prop), so their entrance animations play after the trip and not unseen under the overlay.
+
+Verified in the browser: the welcome reveal, the Enter button, the warp streaks, the arrival into the hero, and no new console errors.
+
+---
+
 ## 2026-12-20 — Hero polish, and a calmer bust
 **Bust:** the sideways follow is roughly halved: `FOLLOW_YAW` went from 0.6 to 0.28 and `FOLLOW_PITCH` from 0.22 to 0.14 (`ParticleBust.tsx`).
 
