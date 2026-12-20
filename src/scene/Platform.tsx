@@ -4,56 +4,32 @@ import { useLayoutEffect, useRef } from 'react'
 import { DoubleSide, Group, InstancedMesh, Object3D } from 'three'
 import { PLATFORM, ROOM } from './palette'
 
-const SPIN_SPEED = 0.22 // radians per second, about one full turn every 29 s
-const TICKS = 120 // tick marks around the rim
-const DASHES = 48 // dashes on the inner dashed ring
+const SPIN_SPEED = 0.08 // radians per second: a slow, calm turn (about 80 s per turn)
 
 interface Props {
   color: string
   lineColor: string
 }
 
-/** Tick marks around the rim, like a dial. Every 10th one is longer. */
-function RimTicks({ color }: { color: string }) {
+/** A ring of small dots, like the dotted rings in the reference. As the disc turns, the dots drift by. */
+function DottedRing({ radius, count, color }: { radius: number; count: number; color: string }) {
   const ref = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
     const dummy = new Object3D()
-    for (let i = 0; i < TICKS; i++) {
-      const a = (i / TICKS) * Math.PI * 2
-      const long = i % 10 === 0
-      const len = long ? 0.55 : 0.22
-      const r = PLATFORM.radius - 0.12 - len / 2
-      dummy.position.set(Math.sin(a) * r, 0.004, Math.cos(a) * r)
-      dummy.rotation.set(0, a, 0)
-      dummy.scale.set(long ? 0.045 : 0.025, 1, len)
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2
+      dummy.position.set(Math.sin(a) * radius, 0.004, Math.cos(a) * radius)
+      dummy.rotation.set(-Math.PI / 2, 0, 0)
       dummy.updateMatrix()
       ref.current!.setMatrixAt(i, dummy.matrix)
     }
     ref.current!.instanceMatrix.needsUpdate = true
-  }, [])
+  }, [radius, count])
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, TICKS]}>
-      <boxGeometry args={[1, 0.004, 1]} />
-      <meshBasicMaterial color={color} transparent opacity={0.45} />
+    <instancedMesh ref={ref} args={[undefined, undefined, count]}>
+      <circleGeometry args={[0.028, 8]} />
+      <meshBasicMaterial color={color} transparent opacity={0.4} />
     </instancedMesh>
-  )
-}
-
-/** A dashed ring, so the spin is easy to see. */
-function DashedRing({ radius, color }: { radius: number; color: string }) {
-  return (
-    <>
-      {Array.from({ length: DASHES }, (_, i) => {
-        const a = (i / DASHES) * Math.PI * 2
-        const arc = ((Math.PI * 2) / DASHES) * 0.5
-        return (
-          <mesh key={i} rotation-x={-Math.PI / 2} position-y={0.003}>
-            <ringGeometry args={[radius - 0.02, radius + 0.02, 6, 1, a, arc]} />
-            <meshBasicMaterial color={color} transparent opacity={0.35} side={DoubleSide} />
-          </mesh>
-        )
-      })}
-    </>
   )
 }
 
@@ -91,8 +67,8 @@ export function Platform({ color, lineColor }: Props) {
             <meshBasicMaterial color={lineColor} transparent opacity={0.22} side={DoubleSide} />
           </mesh>
         ))}
-        <DashedRing radius={radius * 0.47} color={lineColor} />
-        <RimTicks color={lineColor} />
+        <DottedRing radius={radius * 0.47} count={90} color={lineColor} />
+        <DottedRing radius={radius * 0.82} count={150} color={lineColor} />
       </group>
 
       {/* Room floor and invisible walls */}
