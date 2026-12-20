@@ -4,6 +4,25 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Welcome letters drop in with plastic clacks
+Requested by the user: "WELCOME TO MYVERSE" drops from above, left to right, like the 3D letters, with the sound of plastic letters landing.
+
+**New order of the intro** (`src/intro/Intro.tsx`):
+1. **Gate first:** "Gurjeet · Portfolio · year", the round **Enter** button, "Enter without sound", and "Best with sound on 🎧". Browsers block sound until a click, so the click now comes before the letters fall; otherwise the clacks would be silent.
+2. **Drop:** "WELCOME TO" (small, mono), then "MYVERSE" (big). Each letter falls from above the screen with a slight random tilt, lands, bounces twice and settles, left to right. Small letters are 55 ms apart and big ones 120 ms. Each drop has keyframes for fall, land, bounce, land, small bounce and land (`DROP`, `TIMES`, `IMPACTS`).
+3. **Auto warp:** 0.75 s after the last letter settles, the warp and wind start on their own, with no second click. The rest is unchanged.
+
+**Clack sound** (new `src/intro/clack.ts`), made live with the Web Audio API:
+- a click of filtered noise, a hollow plastic "tock" (small letters ring higher), and a soft low thump for the big letters;
+- pitch and loudness vary slightly on every hit;
+- each letter gets three hits, timed exactly to its landings: full, then about a third, then a tenth for the little bounces.
+
+`wind.ts` now uses the intro's shared AudioContext, which is closed once the wind has faded after arrival.
+
+Verified in the browser: the gate shows, letters start 729 px above and land left to right with bounces, everything settles by about 2.7 s, then the warp starts by itself and arrives in the hero.
+
+---
+
 ## 2026-12-20 — "Welcome to Myverse" intro with a warp through particles and wind
 The site now opens with an intro (new `src/intro/Intro.tsx`):
 1. **Welcome:** a dark screen with slowly drifting particles. "Welcome to" settles in with tightening letter-spacing, then **MYVERSE** rises letter by letter out of a blur, with "Gurjeet · Portfolio · year" underneath.
