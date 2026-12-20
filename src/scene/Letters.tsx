@@ -11,6 +11,23 @@ const MAX_HEIGHT = 1.6 // or taller than this
 const GAP = 0.12 // space between letters
 const SPACE = 0.5 // width of a space character
 const ROW_Z = 2.2 // letters stand on the front half of the platform
+const DROP_HEIGHT = 3.5 // how high above the platform letters start falling
+const DROP_DURATION = 0.9 // seconds each letter takes to land
+const STAGGER = 0.09 // delay between one letter and the next
+
+// Rapier body types (same numbers as RigidBodyType in @dimforge/rapier3d-compat)
+const DYNAMIC = 0
+const KINEMATIC = 2
+
+/** Falls fast, then two small bounces, like something heavy landing. */
+function easeOutBounce(t: number) {
+  const n = 7.5625
+  const d = 2.75
+  if (t < 1 / d) return n * t * t
+  if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75
+  if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375
+  return n * (t -= 2.625 / d) * t + 0.984375
+}
 
 interface Glyph {
   char: string
@@ -79,8 +96,31 @@ function Letter({ glyph, index, color }: { glyph: Glyph; index: number; color: s
   const camDir = useMemo(() => new Vector3(), [])
   const { camera, gl } = useThree()
 
-  // Letters drop in one after another from just above the platform.
-  const start: [number, number, number] = [glyph.x, glyph.half[1] + 1.2 + index * 0.35, ROW_Z]
+  // Where the letter stands when it is at rest, and where its drop starts.
+  const rest: [number, number, number] = [glyph.x, glyph.half[1] + 0.002, ROW_Z]
+  const start: [number, number, number] = [rest[0], rest[1] + DROP_HEIGHT, rest[2]]
+
+  // Letters start "frozen" (kinematic): they follow a scripted drop and then stand perfectly still.
+  // They only switch to real physics when someone grabs them or a thrown letter hits them.
+  const frozen = useRef(true)
+  const dropTime = useRef(-index * STAGGER) // negative = still waiting for its turn
+
+  const wake = () => {
+    if (!body.current || !frozen.current) return
+    frozen.current = false
+    body.current.setBodyType(DYNAMIC, true)
+  }
+
+  const freezeAndDrop = () => {
+    if (!body.current) return
+    frozen.current = true
+    dropTime.current = 0
+    body.current.setBodyType(KINEMATIC, true)
+    body.current.setLinvel({ x: 0, y: 0, z: 0 }, false)
+    body.current.setAngvel({ x: 0, y: 0, z: 0 }, false)
+    body.current.setRotation({ x: 0, y: 0, z: 0, w: 1 }, false)
+    body.current.setTranslation({ x: start[0], y: start[1], z: start[2] }, false)
+  }
 
   const setCursor = (c: string) => (gl.domElement.style.cursor = c)
 
@@ -88,6 +128,7 @@ function Letter({ glyph, index, color }: { glyph: Glyph; index: number; color: s
     if (!body.current) return
     e.stopPropagation()
     ;(e.target as Element).setPointerCapture(e.pointerId)
+    wake()
     dragging.current = true
     // Drag along a plane that faces the camera and passes through where we grabbed.
     camera.getWorldDirection(camDir).negate()
@@ -105,15 +146,22 @@ function Letter({ glyph, index, color }: { glyph: Glyph; index: number; color: s
     setCursor('grab')
   }
 
-  useFrame(({ raycaster, pointer }) => {
+  useFrame(({ raycaster, pointer }, delta) => {
     if (!body.current) return
 
-    // Fell off the platform? Drop it back into its spot from above.
+    // Scripted drop: fall, a small bounce, then stand still.
+    if (frozen.current) {
+      if (dropTime.current >= DROP_DURATION) return
+      dropTime.current += Math.min(delta, 0.05)
+      const t = Math.min(1, Math.max(0, dropTime.current / DROP_DURATION))
+      const y = rest[1] + DROP_HEIGHT * (1 - easeOutBounce(t))
+      body.current.setNextKinematicTranslation({ x: rest[0], y, z: rest[2] })
+      return
+    }
+
+    // Fell off the platform? Drop it back into its spot and freeze it again.
     if (!dragging.current && body.current.translation().y < -1.5) {
-      body.current.setTranslation({ x: start[0], y: start[1] + 3, z: start[2] }, true)
-      body.current.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true)
-      body.current.setLinvel({ x: 0, y: 0, z: 0 }, true)
-      body.current.setAngvel({ x: 0, y: 0, z: 0 }, true)
+      freezeAndDrop()
       return
     }
 
@@ -134,8 +182,13 @@ function Letter({ glyph, index, color }: { glyph: Glyph; index: number; color: s
   return (
     <RigidBody
       ref={body}
+      type="kinematicPosition"
       colliders={false}
       position={start}
+      onCollisionEnter={({ other }) => {
+        // A flying letter crashed into this one: let it fall over for real.
+        if (other.rigidBody?.bodyType() === DYNAMIC) wake()
+      }}
       friction={0.9}
       restitution={0.15}
       angularDamping={0.6}
