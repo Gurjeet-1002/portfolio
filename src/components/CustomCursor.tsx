@@ -3,24 +3,20 @@ import { useEffect, useState } from 'react'
 import { useLetterStore } from '../scene/letterStore'
 
 /**
- * The ring used both by the real custom cursor and by the ghost cursor in the drag demo.
- * mix-blend-difference keeps it readable on the dark and the light theme, and on top of white letters.
+ * A ring that says DRAG. mix-blend-difference keeps it readable on the dark and the light theme,
+ * and on top of white or black letters.
  */
-export function CursorRing({ label, small = false }: { label: string; small?: boolean }) {
+function CursorRing() {
   return (
-    <div
-      className={`flex items-center justify-center rounded-full border-[1.5px] border-white mix-blend-difference transition-[width,height] duration-300 ${
-        small ? 'size-12 bg-white/15' : 'size-16'
-      }`}
-    >
-      <span className="font-mono text-[9px] tracking-[0.2em] text-white uppercase">{label}</span>
+    <div className="flex size-16 items-center justify-center rounded-full border-[1.5px] border-white mix-blend-difference">
+      <span className="font-mono text-[9px] tracking-[0.2em] text-white uppercase">Drag</span>
     </div>
   )
 }
 
 /**
- * Follows the mouse with a little spring lag. Invisible until the cursor is over a letter:
- * then it grows into a "DRAG" ring, and while a letter is held it tightens into "THROW".
+ * First-time hint: when the cursor moves onto a letter, it turns into a "DRAG" ring that follows
+ * the mouse with a little spring lag. Once the visitor has dragged a letter it never shows again.
  * Not shown on touch screens, which have no cursor.
  */
 export function CustomCursor() {
@@ -50,7 +46,7 @@ export function CustomCursor() {
       animate={{ scale: mode === 'none' ? 0 : 1, opacity: mode === 'none' ? 0 : 1 }}
       transition={{ type: 'spring', stiffness: 400, damping: 28 }}
     >
-      <CursorRing label={mode === 'throw' ? 'Throw' : 'Drag'} small={mode === 'throw'} />
+      <CursorRing />
     </motion.div>
   )
 }

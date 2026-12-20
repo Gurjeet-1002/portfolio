@@ -2,12 +2,12 @@ import { useSyncExternalStore } from 'react'
 
 /**
  * Small shared state for the letters, so the 3D scene and the HTML buttons can talk to each other.
- * - hasDragged: someone has grabbed a letter at least once (stops the drag demo)
+ * - hasDragged: someone has grabbed a letter at least once (the DRAG hint is not shown again)
  * - moved: how many letters are currently out of place (shows the reset button)
  * - resetVersion: goes up by one every time "Reset" is pressed
- * - cursor: what the custom cursor should show ('none', 'drag' over a letter, 'throw' while holding one)
+ * - cursor: 'drag' while the first-time DRAG hint ring should show over a letter, otherwise 'none'
  */
-export type CursorMode = 'none' | 'drag' | 'throw'
+export type CursorMode = 'none' | 'drag'
 
 interface State {
   hasDragged: boolean
