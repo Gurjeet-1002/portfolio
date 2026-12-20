@@ -30,7 +30,7 @@ export interface Chapter {
 }
 
 export const site = {
-  name: 'Your Name',
+  name: 'Gurjeet',
   headline: 'Developer,\nhackathon builder.',
   intro:
     'I build things fast and ship them before the timer runs out. Below are the places, projects and hackathons that shaped me, in order.',
@@ -51,7 +51,7 @@ export const chapters: Chapter[] = [
     theme: 'dark',
     period: 'Hello',
     label: 'Start',
-    word: 'YOUR NAME',
+    word: 'GURJEET',
   },
   {
     id: 'first-code',
