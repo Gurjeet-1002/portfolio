@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { ChapterInfo } from './components/ChapterInfo'
-import { Scene } from './components/Scene'
+import { Scene } from './scene/Scene'
 import { Timeline } from './components/Timeline'
 import { TopBar } from './components/TopBar'
 import { chapters } from './content'
@@ -18,7 +18,7 @@ export default function App() {
 
   return (
     <>
-      <Scene theme={chapter.theme} />
+      <Scene chapter={chapter} />
 
       {/* Invisible full-screen blocks that give the page its scroll height and snap points. */}
       <div aria-hidden className="pointer-events-none relative">

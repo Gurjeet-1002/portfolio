@@ -1,0 +1,63 @@
+import { Canvas, useFrame } from '@react-three/fiber'
+import { Physics } from '@react-three/rapier'
+import { Suspense } from 'react'
+import { Vector3 } from 'three'
+import type { Chapter } from '../content'
+import { Letters } from './Letters'
+import { palette } from './palette'
+import { Platform } from './Platform'
+import { Room } from './Room'
+
+const LOOK_AT = new Vector3(0, 1.6, 0)
+
+/**
+ * Tiny camera drift that follows the mouse, so the room feels 3D.
+ * On narrow (phone) screens the camera also moves back so the whole word fits.
+ */
+function CameraRig() {
+  useFrame(({ camera, pointer, size }, delta) => {
+    const k = 1 - Math.exp(-delta * 2)
+    const aspect = size.width / size.height
+    const distance = Math.min(40, Math.max(13, 17 / aspect))
+    camera.position.x += (pointer.x * 0.6 - camera.position.x) * k
+    camera.position.y += (4.6 + pointer.y * 0.3 - camera.position.y) * k
+    camera.position.z += (distance - camera.position.z) * k
+    camera.lookAt(LOOK_AT)
+  })
+  return null
+}
+
+export function Scene({ chapter }: { chapter: Chapter }) {
+  const colors = palette[chapter.theme]
+  return (
+    <div className="fixed inset-0">
+      <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 4.6, 13], fov: 36 }}>
+        <ambientLight intensity={chapter.theme === 'dark' ? 0.55 : 0.9} />
+        <directionalLight
+          position={[-4, 9, 6]}
+          intensity={2.2}
+          castShadow
+          shadow-mapSize={[2048, 2048]}
+          shadow-camera-left={-8}
+          shadow-camera-right={8}
+          shadow-camera-top={8}
+          shadow-camera-bottom={-8}
+          shadow-bias={-0.0004}
+        />
+        <directionalLight position={[6, 3, 4]} intensity={0.6} />
+
+        <Room color={colors.line} opacity={colors.lineOpacity} />
+
+        <Suspense fallback={null}>
+          <Physics gravity={[0, -20, 0]}>
+            <Platform color={colors.platform} lineColor={colors.line} />
+            {/* key = chapter id, so each chapter gets a fresh set of letters that drop in */}
+            <Letters key={chapter.id} word={chapter.word} color={colors.letter} />
+          </Physics>
+        </Suspense>
+
+        <CameraRig />
+      </Canvas>
+    </div>
+  )
+}

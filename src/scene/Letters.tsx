@@ -1,0 +1,171 @@
+import { useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber'
+import { CuboidCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
+import { useEffect, useMemo, useRef } from 'react'
+import { Plane, Vector3, type BufferGeometry } from 'three'
+import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js'
+import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js'
+
+const FONT_URL = '/fonts/anton.typeface.json'
+const MAX_WIDTH = 8.2 // the word never gets wider than this
+const MAX_HEIGHT = 1.6 // or taller than this
+const GAP = 0.12 // space between letters
+const SPACE = 0.5 // width of a space character
+const ROW_Z = 2.2 // letters stand on the front half of the platform
+
+interface Glyph {
+  char: string
+  geometry: BufferGeometry
+  half: [number, number, number]
+  x: number
+}
+
+/** Builds one 3D mesh per letter and lays them out in a centred row. */
+function useGlyphs(word: string): Glyph[] {
+  const font = useLoader(FontLoader, FONT_URL)
+
+  const glyphs = useMemo(() => {
+    const raw = [...word].map((char) => {
+      if (char === ' ') return { char, geometry: null, w: SPACE, h: 0, d: 0 }
+      const geometry = new TextGeometry(char, {
+        font,
+        size: 1,
+        depth: 0.42,
+        curveSegments: 6,
+        bevelEnabled: true,
+        bevelThickness: 0.02,
+        bevelSize: 0.015,
+        bevelSegments: 2,
+      })
+      geometry.computeBoundingBox()
+      const b = geometry.boundingBox!
+      return { char, geometry, w: b.max.x - b.min.x, h: b.max.y - b.min.y, d: b.max.z - b.min.z }
+    })
+
+    // Scale the whole word so it fits on the platform.
+    const total = raw.reduce((sum, g) => sum + g.w, 0) + GAP * (raw.length - 1)
+    const tallest = Math.max(...raw.map((g) => g.h))
+    const scale = Math.min(MAX_WIDTH / total, MAX_HEIGHT / tallest)
+
+    let cursor = (-total * scale) / 2
+    const out: Glyph[] = []
+    for (const g of raw) {
+      const w = g.w * scale
+      if (g.geometry) {
+        g.geometry.scale(scale, scale, scale)
+        g.geometry.center()
+        out.push({
+          char: g.char,
+          geometry: g.geometry,
+          half: [w / 2, (g.h * scale) / 2, (g.d * scale) / 2],
+          x: cursor + w / 2,
+        })
+      }
+      cursor += w + GAP * scale
+    }
+    return out
+  }, [font, word])
+
+  useEffect(() => () => glyphs.forEach((g) => g.geometry.dispose()), [glyphs])
+  return glyphs
+}
+
+/** One physical letter. Grab it with the mouse, drag it around, let go to throw it. */
+function Letter({ glyph, index, color }: { glyph: Glyph; index: number; color: string }) {
+  const body = useRef<RapierRigidBody>(null)
+  const dragging = useRef(false)
+  const grabOffset = useRef(new Vector3())
+  const dragPlane = useMemo(() => new Plane(), [])
+  const hit = useMemo(() => new Vector3(), [])
+  const camDir = useMemo(() => new Vector3(), [])
+  const { camera, gl } = useThree()
+
+  // Letters drop in one after another from just above the platform.
+  const start: [number, number, number] = [glyph.x, glyph.half[1] + 1.2 + index * 0.35, ROW_Z]
+
+  const setCursor = (c: string) => (gl.domElement.style.cursor = c)
+
+  const onDown = (e: ThreeEvent<PointerEvent>) => {
+    if (!body.current) return
+    e.stopPropagation()
+    ;(e.target as Element).setPointerCapture(e.pointerId)
+    dragging.current = true
+    // Drag along a plane that faces the camera and passes through where we grabbed.
+    camera.getWorldDirection(camDir).negate()
+    dragPlane.setFromNormalAndCoplanarPoint(camDir, e.point)
+    const p = body.current.translation()
+    grabOffset.current.set(e.point.x - p.x, e.point.y - p.y, e.point.z - p.z)
+    body.current.wakeUp()
+    setCursor('grabbing')
+  }
+
+  const onUp = (e: ThreeEvent<PointerEvent>) => {
+    if (!dragging.current) return
+    ;(e.target as Element).releasePointerCapture(e.pointerId)
+    dragging.current = false
+    setCursor('grab')
+  }
+
+  useFrame(({ raycaster, pointer }) => {
+    if (!body.current) return
+
+    // Fell off the platform? Drop it back into its spot from above.
+    if (!dragging.current && body.current.translation().y < -1.5) {
+      body.current.setTranslation({ x: start[0], y: start[1] + 3, z: start[2] }, true)
+      body.current.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true)
+      body.current.setLinvel({ x: 0, y: 0, z: 0 }, true)
+      body.current.setAngvel({ x: 0, y: 0, z: 0 }, true)
+      return
+    }
+
+    if (!dragging.current) return
+    raycaster.setFromCamera(pointer, camera)
+    if (!raycaster.ray.intersectPlane(dragPlane, hit)) return
+    hit.sub(grabOffset.current)
+    hit.y = Math.max(hit.y, glyph.half[1]) // don't drag through the platform
+    const p = body.current.translation()
+    // Pull the letter towards the cursor. On release it keeps this velocity, which throws it.
+    const v = new Vector3(hit.x - p.x, hit.y - p.y, hit.z - p.z).multiplyScalar(14)
+    v.clampLength(0, 30)
+    body.current.setLinvel(v, true)
+    const a = body.current.angvel()
+    body.current.setAngvel({ x: a.x * 0.9, y: a.y * 0.9, z: a.z * 0.9 }, true)
+  })
+
+  return (
+    <RigidBody
+      ref={body}
+      colliders={false}
+      position={start}
+      friction={0.9}
+      restitution={0.15}
+      angularDamping={0.6}
+      linearDamping={0.2}
+      ccd
+    >
+      <CuboidCollider args={glyph.half} />
+      <mesh
+        geometry={glyph.geometry}
+        castShadow
+        receiveShadow
+        onPointerDown={onDown}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onPointerOver={() => !dragging.current && setCursor('grab')}
+        onPointerOut={() => !dragging.current && setCursor('auto')}
+      >
+        <meshStandardMaterial color={color} roughness={0.45} metalness={0.05} />
+      </mesh>
+    </RigidBody>
+  )
+}
+
+export function Letters({ word, color }: { word: string; color: string }) {
+  const glyphs = useGlyphs(word)
+  return (
+    <>
+      {glyphs.map((g, i) => (
+        <Letter key={`${word}-${i}`} glyph={g} index={i} color={color} />
+      ))}
+    </>
+  )
+}
