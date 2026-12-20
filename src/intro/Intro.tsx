@@ -56,12 +56,12 @@ const bigDelay = (i: number) => BIG_START + i * BIG_STAGGER
 type Phase = 'gate' | 'welcome' | 'warp' | 'gone'
 
 /** One letter falling from above the screen and bouncing to rest. */
-function DroppingLetter({ ch, delay, bounce }: { ch: string; delay: number; bounce: number }) {
+function DroppingLetter({ ch, delay, bounce, className }: { ch: string; delay: number; bounce: number; className?: string }) {
   const [from] = useState(() => ({ y: -window.innerHeight * 0.9, rotate: (Math.random() * 2 - 1) * 14 }))
   if (ch === ' ') return <span className="inline-block w-[0.45em]" />
   return (
     <motion.span
-      className="inline-block"
+      className={`inline-block ${className ?? ''}`}
       initial={{ y: from.y, rotate: from.rotate, opacity: 0 }}
       animate={{
         y: [from.y, 0, -bounce, 0, -bounce * 0.3, 0],
@@ -309,14 +309,15 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
             exit={{ scale: 2.6, opacity: 0, filter: 'blur(8px)' }}
             transition={{ duration: 0.9, ease: [0.55, 0, 0.75, 0.2] }}
           >
-            <p className="font-mono text-[13px] tracking-[0.4em] text-[#f2f2f0]/75 uppercase">
+            <p className="font-mono text-[clamp(1rem,2vw,1.6rem)] tracking-[0.35em] text-[#f2f2f0]/80 uppercase">
               {SMALL.split('').map((ch, i) => (
-                <DroppingLetter key={i} ch={ch} delay={smallDelay(i)} bounce={8} />
+                <DroppingLetter key={i} ch={ch} delay={smallDelay(i)} bounce={10} />
               ))}
             </p>
-            <h1 className="mt-4 flex text-[clamp(3.5rem,13vw,11rem)] leading-[0.9] font-semibold tracking-tight">
+            <h1 className="mt-3 flex text-[clamp(3rem,8vw,7rem)] leading-[0.95] font-semibold tracking-tight">
               {BIG.split('').map((ch, i) => (
-                <DroppingLetter key={i} ch={ch} delay={bigDelay(i)} bounce={26} />
+                // "MY" in the accent orange (the same colour as the + in the hero stats)
+                <DroppingLetter key={i} ch={ch} delay={bigDelay(i)} bounce={20} className={i < 2 ? 'text-accent' : undefined} />
               ))}
             </h1>
             <motion.p
