@@ -8,7 +8,6 @@ import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js'
 import { DragHint } from '../components/DragHint'
 import { letterStore, useLetterStore } from './letterStore'
 import { PLATFORM, ROOM } from './palette'
-import { playImpact, playPickup, playReset } from './sound'
 
 const FONT_URL = '/fonts/anton.typeface.json'
 
@@ -141,7 +140,6 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
   const time = useRef(-index * STAGGER) // negative = still waiting for its turn to drop
   const dragging = useRef(false)
   const counted = useRef(false) // is this letter counted as "out of place" in the store?
-  const lastSound = useRef(0)
 
   const grabOffset = useRef(new Vector3())
   const dragPlane = useMemo(() => new Plane(), [])
@@ -209,7 +207,6 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
     wake()
     dragging.current = true
     letterStore.markDragged()
-    playPickup()
     // Drag along a plane that faces the camera and passes through where we grabbed.
     camera.getWorldDirection(tmp.dir).negate()
     dragPlane.setFromNormalAndCoplanarPoint(tmp.dir, e.point)
@@ -258,7 +255,6 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
     if (mode.current === 'physics') {
       if (!dragging.current && b.translation().y < -1.5) {
         startReturn()
-        playReset()
       } else if (dragging.current) {
         raycaster.setFromCamera(pointer, camera)
         if (raycaster.ray.intersectPlane(dragPlane, tmp.hit)) {
@@ -315,17 +311,6 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
         const otherBody = other.rigidBody
         // A flying letter crashed into this standing one: let it fall over for real.
         if (mode.current === 'resting' && otherBody?.bodyType() === DYNAMIC) wake()
-
-        // Thunk, louder for harder hits.
-        if (mode.current !== 'physics' || !body.current) return
-        const now = performance.now()
-        if (now - lastSound.current < 90) return
-        const v = body.current.linvel()
-        const ov = otherBody?.linvel() ?? { x: 0, y: 0, z: 0 }
-        const speed = Math.hypot(v.x - ov.x, v.y - ov.y, v.z - ov.z)
-        if (speed < 1.2) return
-        lastSound.current = now
-        playImpact(Math.min(1, speed / 14))
       }}
     >
       <CuboidCollider args={glyph.half} />
