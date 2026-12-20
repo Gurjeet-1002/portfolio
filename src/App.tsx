@@ -1,35 +1,38 @@
-import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
-import { useRef } from 'react'
-import type { Mesh } from 'three'
-
-// Temporary smoke test: proves React Three Fiber + Tailwind are working.
-// This will be replaced by the real hero scene in the next step.
-function SpinningKnot() {
-  const ref = useRef<Mesh>(null)
-  useFrame((_, delta) => {
-    if (ref.current) ref.current.rotation.y += delta * 0.6
-  })
-  return (
-    <mesh ref={ref}>
-      <torusKnotGeometry args={[1, 0.3, 200, 32]} />
-      <meshStandardMaterial color="#8b5cf6" metalness={0.6} roughness={0.2} />
-    </mesh>
-  )
-}
+import { useEffect } from 'react'
+import { ChapterInfo } from './components/ChapterInfo'
+import { Scene } from './components/Scene'
+import { Timeline } from './components/Timeline'
+import { TopBar } from './components/TopBar'
+import { chapters } from './content'
+import { useChapterScroll } from './hooks/useChapterScroll'
 
 export default function App() {
+  const { index, progress, goTo } = useChapterScroll(chapters.length)
+  const chapter = chapters[index]
+  const next = chapters[index + 1]
+
+  // Each chapter decides whether the page is dark or light.
+  useEffect(() => {
+    document.documentElement.dataset.theme = chapter.theme
+  }, [chapter.theme])
+
   return (
-    <main className="relative h-full w-full">
-      <Canvas camera={{ position: [0, 0, 5] }}>
-        <ambientLight intensity={0.4} />
-        <directionalLight position={[3, 3, 3]} intensity={2} />
-        <SpinningKnot />
-        <OrbitControls enableZoom={false} />
-      </Canvas>
-      <p className="pointer-events-none absolute bottom-8 w-full text-center text-sm tracking-widest text-white/60 uppercase">
-        Setup complete — drag to rotate
-      </p>
-    </main>
+    <>
+      <Scene theme={chapter.theme} />
+
+      {/* Invisible full-screen blocks that give the page its scroll height and snap points. */}
+      <div aria-hidden className="pointer-events-none relative">
+        {chapters.map((c) => (
+          <section key={c.id} className="h-screen snap-start" />
+        ))}
+      </div>
+
+      {/* Fixed UI on top of the 3D scene. */}
+      <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between">
+        <TopBar />
+        <ChapterInfo chapter={chapter} next={next} onNext={() => goTo(next ? index + 1 : 0)} />
+        <Timeline chapters={chapters} active={index} progress={progress} onSelect={goTo} />
+      </div>
+    </>
   )
 }
