@@ -1,25 +1,25 @@
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { AdditiveBlending, Color, Group, NormalBlending, Plane, ShaderMaterial, Vector2, Vector3 } from 'three'
-import { buildBust, type BustPoints } from './bustShape'
+import { AdditiveBlending, Color, Group, ImageLoader, NormalBlending, Plane, ShaderMaterial, Vector2, Vector3 } from 'three'
+import { buildPortrait } from './portraitShape'
 
 /**
- * The dotted bust that stands behind the platform (like a 3D scan made of points).
+ * Gurjeet's portrait as a dotted bust standing on the platform, behind the letters (like a 3D scan made of points).
+ * The dots come from public/bust/portrait.png (see scripts/make-portrait.py).
  * - The head turns to follow the cursor.
  * - Dots near the cursor get pushed away and flow back when it leaves.
  * - Every dot shimmers a little, so it feels alive.
  * - On chapters where it isn't shown, the dots blow outwards and fade; they gather again when it comes back.
  */
 
-const COUNT = 42000
-const POSITION: [number, number, number] = [0, -2, -7]
-const SCALE = 1.95
+const COUNT = 60000
+// Stands in the middle of the platform (its top is y = 0), behind the letters.
+const SCALE = 1.6
+const POSITION: [number, number, number] = [0, -0.75 * SCALE, -0.8]
 const MOUSE_RADIUS = 0.55 // in bust units
 const MOUSE_PUSH = 0.22
 const NECK = 2.4 // the head turns around this height
 
-let cached: BustPoints | null = null
-const getBust = () => (cached ??= buildBust(COUNT))
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
@@ -60,7 +60,7 @@ const vertexShader = /* glsl */ `
     // Lit dots are brighter; a few random dots sparkle.
     float sparkle = step(0.985, fract(aSeed * 91.7 + floor(uTime * 1.5) * 0.13));
     // Strong contrast between lit and shaded sides, so the face reads as 3D and not a flat silhouette.
-    float lit = pow(aShade, 1.6);
+    float lit = pow(aShade, 1.25);
     // Dots on the far side of the bust are hidden, like a real point-cloud scan.
     float facing = smoothstep(-0.15, 0.35, (normalMatrix * aNormal).z);
     vAlpha = (0.08 + lit * 1.1 + sparkle * 0.5) * facing * (1.0 - uExplode);
@@ -85,7 +85,8 @@ const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 -
 export function ParticleBust({ visible, color, dark }: { visible: boolean; color: string; dark: boolean }) {
   const group = useRef<Group>(null)
   const head = useRef<Group>(null)
-  const bust = getBust()
+  const image = useLoader(ImageLoader, `${import.meta.env.BASE_URL}bust/portrait.png`)
+  const bust = useMemo(() => buildPortrait(image, COUNT), [image])
   const { gl } = useThree()
 
   const material = useMemo(
@@ -117,7 +118,7 @@ export function ParticleBust({ visible, color, dark }: { visible: boolean; color
   useFrame(({ clock, pointer, camera, raycaster, size }, dt) => {
     const u = material.uniforms
     u.uTime.value = clock.elapsedTime
-    u.uSize.value = 30 * gl.getPixelRatio() * (size.height / 800)
+    u.uSize.value = 26 * gl.getPixelRatio() * (size.height / 800)
     u.uExplode.value = damp(u.uExplode.value, visible ? 0 : 1, visible ? 1.6 : 2.4, dt)
     ;(u.uColor.value as Color).lerp(new Color(color), 1 - Math.exp(-6 * dt))
     // Light theme: dark dots on a light background read heavier, so they are a bit fainter.
@@ -127,7 +128,7 @@ export function ParticleBust({ visible, color, dark }: { visible: boolean; color
     const g = head.current
     if (!g) return
     // Head follows the cursor (a little lazily).
-    g.rotation.y = damp(g.rotation.y, pointer.x * 0.55, 3, dt)
+    g.rotation.y = damp(g.rotation.y, pointer.x * 0.4, 3, dt)
     g.rotation.x = damp(g.rotation.x, -pointer.y * 0.12, 3, dt)
 
     // Where the cursor is, in the bust's own space: cast a ray onto a plane through the face.
