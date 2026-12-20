@@ -4,6 +4,32 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Gurjeet's own dotted portrait, a clearer grid room, and a camera that orbits
+**Portrait from a photo:**
+- New `scripts/make-portrait.py` (needs only numpy and Pillow) turns a photo on a black background into `public/bust/portrait.png`:
+  - **red** is brightness, tone-mapped so the dark turban and beard still get dots;
+  - **green** is depth: a "pillow" from the outline, plus a rounded dome over the head and fine relief from light and shade;
+  - **blue** is the person's outline.
+- To swap the photo later, run `python3 scripts/make-portrait.py photo.jpg`.
+- New `src/scene/portraitShape.ts` scatters 60,000 dots over the portrait, with more where the photo is bright. Depth pushes them forward, so the head turns as a real 3D relief.
+- Deleted the generic figure (`bustShape.ts`).
+- The bust now **stands on the middle of the platform behind the letters**, as in the reference, instead of floating far behind it.
+
+**Grid room** (`Room.tsx`, `palette.ts`):
+- Bigger, even squares (step 3), and every room size is a multiple of it, so walls end on whole squares.
+- The room is narrower (x ±12), so the side walls are on screen.
+- The back-wall frame and the four corner edges are drawn twice as strong, so it reads clearly as a box room.
+- Grid lines are slightly brighter on dark chapters (opacity 0.2).
+
+**Camera orbit** (`Scene.tsx`):
+- Moving the cursor left or right swings the camera around the platform (up to ±0.24 rad); up and down raises or lowers it a little.
+- The whole stage turns with the mouse: room, disc, letters and bust.
+- The view is re-framed (looking at y 1.7, distance 20) so the letters no longer cover the "Scroll down" hint.
+
+**Not done:** the screen recording sent with this request could not be opened (macOS blocks access to its temporary folder). The changes above follow the reference frames analysed earlier.
+
+---
+
 ## 2026-12-20 — Particle bust (dotted figure)
 A head-and-shoulders figure made of about 42,000 dots stands behind the platform, like a 3D scan.
 
