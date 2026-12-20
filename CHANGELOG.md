@@ -4,6 +4,17 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — The portrait blinks
+Requested by the user: the eyes blink through the movement of the dots, every 6 seconds (`src/scene/ParticleBust.tsx`).
+- **Eye positions** were measured from `public/bust/portrait.png`: the pupils are at pixels (150, 188) and (209, 188) of the 400 px map, which is (−0.588, 3.241) and (0.106, 3.241) in bust units (`EYES`).
+- **How it moves:** like a real eyelid. The bright skin dots of the upper lid slide down over each eye (`LID_DROP` 0.15, strongest at the lid's lower edge, easing off towards the brow), while the dark dots of the eye itself fade out underneath. Then everything goes back.
+- **Timing** (`blinkAt`): once every 6 s (`BLINK_EVERY`), taking 0.28 s. The lids close in 0.09 s, stay shut 0.04 s and open in 0.15 s, like a natural blink.
+- A first try that squeezed the eye dots onto a line was dropped: it left the eye area emptier, so the eyes looked darker instead of closed.
+
+Verified in the browser by holding the eyes shut temporarily (skin covers both eyes, brows stay) and checking the normal open state. No console errors.
+
+---
+
 ## 2026-12-20 — "MYVERSE!" and a Skip intro button
 Requested by the user (`src/intro/Intro.tsx`):
 - **Orange "!"** after VERSE: "MYVERSE!". It drops in last with its own clack, in the same accent orange as "MY".
