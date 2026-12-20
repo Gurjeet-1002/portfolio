@@ -4,6 +4,28 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — A more professional drag hint
+**Why:** the old hint (a cartoon hand bobbing above a letter, with a "Drag & throw me" pill) looked like a tutorial overlay, didn't match the site's thin-line mono style, and never showed what dragging does.
+
+**Ghost demo** (`src/scene/Letters.tsx`):
+- A thin cursor ring labelled **DRAG** glides onto the second letter, presses, and **actually lifts the letter**, which then drops back with a bounce. It loops every 4.4 s, starting 1.8 s after load (`DEMO_DELAY`, `DEMO_PERIOD`, `DEMO_LIFT`, and the `demoPose()` timeline).
+- The ring is attached to the letter, so it rises and falls with it.
+- It pauses whenever the visitor's cursor comes near the letters (so it never fights them), and stops for good after their first real drag.
+- Deleted `src/components/DragHint.tsx` (the old hand).
+
+**Custom cursor** (new `src/components/CustomCursor.tsx`):
+- Over a letter, the normal cursor is replaced by a ring that springs into place and says **DRAG**. While holding a letter it tightens into a filled ring saying **THROW**. Everywhere else the normal cursor stays.
+- `mix-blend-difference` keeps it readable on dark, light, black letters and white letters.
+- It is turned off on touch screens.
+- `CursorRing` is shared with the ghost demo, so the demo looks exactly like the real thing.
+- `letterStore.ts` gained `cursor` (`none | drag | throw`) and `setCursor()`.
+
+**Curve fix for long words:** "HELLO WORLD" wrapped so far round the disc that its end letters turned sideways. Now `MAX_WIDTH` is 9 (was 12) and letters turn only partly to follow the curve (`FACE_FOLLOW = 0.45`), so every word faces the viewer.
+
+Verified in the browser: the demo lifts the letter with the ring on dark and light chapters, long words read clearly, and there are no console errors.
+
+---
+
 ## 2026-12-20 — Sound removed, calmer disc
 - **Sound effects removed** at the user's request: deleted `src/scene/sound.ts`, the "Sound: on/off" toggle in the top bar, the `muted` field in `letterStore.ts`, and every sound call in `Letters.tsx` and `LetterControls.tsx`.
 - **Disc no longer looks like a clock** (`src/scene/Platform.tsx`): removed the 120 rim tick marks and the dashed ring. It now has two subtle **dotted rings** (90 and 150 small dots), like the reference.
