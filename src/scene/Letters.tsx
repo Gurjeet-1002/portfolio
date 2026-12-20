@@ -1,16 +1,18 @@
 import { useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber'
 import { CuboidCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import { useEffect, useMemo, useRef } from 'react'
-import { Plane, Vector3, type BufferGeometry } from 'three'
+import { Euler, Plane, Quaternion, Vector3, type BufferGeometry } from 'three'
 import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js'
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js'
+import { PLATFORM } from './palette'
 
 const FONT_URL = '/fonts/anton.typeface.json'
-const MAX_WIDTH = 8.2 // the word never gets wider than this
-const MAX_HEIGHT = 1.6 // or taller than this
-const GAP = 0.12 // space between letters
+const MAX_WIDTH = 11 // the word's length along the curve never goes past this
+const MAX_HEIGHT = 1.7 // and letters are never taller than this
+const GAP = 0.16 // space between letters
 const SPACE = 0.5 // width of a space character
-const ROW_Z = 2.2 // letters stand on the front half of the platform
+// Letters stand on a curve that follows the platform's front edge, like the reference.
+const TEXT_RADIUS = PLATFORM.radius - 0.75
 const DROP_HEIGHT = 3.5 // how high above the platform letters start falling
 const DROP_DURATION = 0.9 // seconds each letter takes to land
 const STAGGER = 0.09 // delay between one letter and the next
@@ -33,10 +35,11 @@ interface Glyph {
   char: string
   geometry: BufferGeometry
   half: [number, number, number]
-  x: number
+  /** Where on the curve the letter sits, in radians. 0 = straight towards the camera. */
+  angle: number
 }
 
-/** Builds one 3D mesh per letter and lays them out in a centred row. */
+/** Builds one 3D mesh per letter and spreads them along the front edge of the platform. */
 function useGlyphs(word: string): Glyph[] {
   const font = useLoader(FontLoader, FONT_URL)
 
@@ -74,7 +77,7 @@ function useGlyphs(word: string): Glyph[] {
           char: g.char,
           geometry: g.geometry,
           half: [w / 2, (g.h * scale) / 2, (g.d * scale) / 2],
-          x: cursor + w / 2,
+          angle: (cursor + w / 2) / TEXT_RADIUS,
         })
       }
       cursor += w + GAP * scale
@@ -96,8 +99,14 @@ function Letter({ glyph, index, color }: { glyph: Glyph; index: number; color: s
   const camDir = useMemo(() => new Vector3(), [])
   const { camera, gl } = useThree()
 
-  // Where the letter stands when it is at rest, and where its drop starts.
-  const rest: [number, number, number] = [glyph.x, glyph.half[1] + 0.002, ROW_Z]
+  // Where the letter stands when it is at rest (on the curve, turned to face outwards),
+  // and where its drop starts.
+  const rest: [number, number, number] = [
+    TEXT_RADIUS * Math.sin(glyph.angle),
+    glyph.half[1] + 0.002,
+    TEXT_RADIUS * Math.cos(glyph.angle),
+  ]
+  const facing = useMemo(() => new Quaternion().setFromEuler(new Euler(0, glyph.angle, 0)), [glyph.angle])
   const start: [number, number, number] = [rest[0], rest[1] + DROP_HEIGHT, rest[2]]
 
   // Letters start "frozen" (kinematic): they follow a scripted drop and then stand perfectly still.
@@ -118,7 +127,7 @@ function Letter({ glyph, index, color }: { glyph: Glyph; index: number; color: s
     body.current.setBodyType(KINEMATIC, true)
     body.current.setLinvel({ x: 0, y: 0, z: 0 }, false)
     body.current.setAngvel({ x: 0, y: 0, z: 0 }, false)
-    body.current.setRotation({ x: 0, y: 0, z: 0, w: 1 }, false)
+    body.current.setRotation(facing, false)
     body.current.setTranslation({ x: start[0], y: start[1], z: start[2] }, false)
   }
 
@@ -185,6 +194,7 @@ function Letter({ glyph, index, color }: { glyph: Glyph; index: number; color: s
       type="kinematicPosition"
       colliders={false}
       position={start}
+      rotation={[0, glyph.angle, 0]}
       onCollisionEnter={({ other }) => {
         // A flying letter crashed into this one: let it fall over for real.
         if (other.rigidBody?.bodyType() === DYNAMIC) wake()

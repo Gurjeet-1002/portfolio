@@ -8,7 +8,7 @@ import { palette } from './palette'
 import { Platform } from './Platform'
 import { Room } from './Room'
 
-const LOOK_AT = new Vector3(0, 1.6, 0)
+const LOOK_AT = new Vector3(0, 1.5, 0)
 
 /**
  * Tiny camera drift that follows the mouse, so the room feels 3D.
@@ -18,9 +18,9 @@ function CameraRig() {
   useFrame(({ camera, pointer, size }, delta) => {
     const k = 1 - Math.exp(-delta * 2)
     const aspect = size.width / size.height
-    const distance = Math.min(40, Math.max(13, 17 / aspect))
+    const distance = Math.min(55, Math.max(18, 31 / aspect))
     camera.position.x += (pointer.x * 0.6 - camera.position.x) * k
-    camera.position.y += (4.6 + pointer.y * 0.3 - camera.position.y) * k
+    camera.position.y += (5.2 + pointer.y * 0.3 - camera.position.y) * k
     camera.position.z += (distance - camera.position.z) * k
     camera.lookAt(LOOK_AT)
   })
@@ -31,17 +31,17 @@ export function Scene({ chapter }: { chapter: Chapter }) {
   const colors = palette[chapter.theme]
   return (
     <div className="fixed inset-0">
-      <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 4.6, 13], fov: 36 }}>
+      <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 5.2, 18], fov: 36 }}>
         <ambientLight intensity={chapter.theme === 'dark' ? 0.55 : 0.9} />
         <directionalLight
           position={[-4, 9, 6]}
           intensity={2.2}
           castShadow
           shadow-mapSize={[2048, 2048]}
-          shadow-camera-left={-8}
-          shadow-camera-right={8}
-          shadow-camera-top={8}
-          shadow-camera-bottom={-8}
+          shadow-camera-left={-10}
+          shadow-camera-right={10}
+          shadow-camera-top={10}
+          shadow-camera-bottom={-10}
           shadow-bias={-0.0004}
         />
         <directionalLight position={[6, 3, 4]} intensity={0.6} />
