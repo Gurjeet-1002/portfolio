@@ -4,6 +4,36 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Letters: feel, sound, hint, reset, glossy look; spinning disc
+Requested after a review session on the live site.
+
+**Letters** (`src/scene/Letters.tsx`, rewritten around four modes: `dropping → resting → physics → returning`):
+- **Bigger:** max height 1.7 → 1.85, max length along the curve 12, gap 0.24.
+- **Cursor proximity:** standing letters lift (up to 0.3) and lean slightly towards the cursor when it comes close (`HOVER_RADIUS`, `HOVER_LIFT`, `HOVER_TILT`). This only moves the look, not the physics.
+- **Calmer drag and throw:** pull strength 14 → 9 (`DRAG_PULL`), max speed 30 → 18 (`MAX_DRAG_SPEED`), and more spin damping while held, so letters are easier to place and stack on top of each other.
+- **Falling off the disc:** past the disc's edge a letter can now be dragged and dropped down (before, it was held at disc height everywhere).
+- **Gliding home instead of dropping from above:** a letter that falls off, and every moved letter when Reset is pressed, freezes and **glides back to its spot in a small arc**, turning upright on the way (`RETURN_DURATION`, `RETURN_ARC`).
+- **More 3D look:** rounder bevel (thickness 0.05, size 0.032, 4 segments) and a glossy `meshPhysicalMaterial` with clearcoat.
+
+**New files:**
+- `src/scene/letterStore.ts`: small shared state (has anyone dragged yet, how many letters are out of place, the reset signal, sound on/off) that the 3D letters and the HTML buttons both use.
+- `src/scene/sound.ts`: sound effects generated with the Web Audio API, so there are no audio files: a wooden "tock" on pick-up, a "thunk" on impacts (louder for harder hits, at most one every 90 ms per letter), and a "whoosh" on reset. Sound starts after the visitor's first click, as browsers require.
+- `src/components/DragHint.tsx`: a **pretend hand cursor** over the middle letter that "grabs" and pulls up on a loop, labelled "Drag & throw me". It fades in after the drop and disappears the first time anyone drags a letter.
+- `src/components/LetterControls.tsx`:
+  - a **"↺ Reset letters"** button (bottom right) that appears only while any letter is out of place
+  - a **"Sound: on/off"** toggle, added to the top bar
+
+**Disc** (`src/scene/Platform.tsx`):
+- **Spins slowly** (0.22 rad/s, one turn every 29 s). Only its look spins; the collider is a perfect cylinder, so physics is unchanged.
+- Added **120 tick marks** around the rim (every 10th one longer) and a **dashed ring**, so the spin is clearly visible.
+- Darker, matte top, so it doesn't reflect the new lighting.
+
+**Lighting** (`src/scene/Scene.tsx`): a rim light from behind, plus soft studio reflections (drei `Environment` with `Lightformer`s, built inside the scene with nothing downloaded) for the glossy letters.
+
+Verified in the browser at 1440×810: the hint shows and then hides after the first drag, the reset button appears, glides letters home and hides, a letter dragged off the edge falls and glides back, the disc spins, and there are no console errors.
+
+---
+
 ## 2026-12-20 — Bigger disc, letters curve along its front edge
 Matched against a screenshot of the reference:
 - `src/scene/palette.ts`: platform radius **4.6 → 6.6** and slightly thinner (0.5), and the room is a bit bigger to fit it.
