@@ -1,20 +1,42 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createClacker } from './clack'
 import { createWind, type Wind } from './wind'
 
 /**
  * The opening of the site:
- * 1. "Welcome to MYVERSE" reveals over slowly drifting particles.
- * 2. The visitor presses Enter (needed anyway: browsers only allow sound after a click).
- * 3. We fly through the particles at warp speed, with rushing wind that follows the speed.
+ * 1. Gate: a dark screen with drifting particles and an Enter button. One click is needed first,
+ *    because browsers only allow sound after the visitor clicks.
+ * 2. Welcome: "WELCOME TO" and then "MYVERSE" drop from above, one letter at a time, left to right,
+ *    bouncing like the 3D letters, each landing with a plastic clack.
+ * 3. Warp: we fly through the particles, with rushing wind that follows the speed.
  * 4. We slow down, the overlay fades, and the site starts (`onArrive`).
  */
 
-const WORD = 'MYVERSE'
+const SMALL = 'WELCOME TO'
+const BIG = 'MYVERSE'
 const STARS = 1600
 const WARP = 3.4 // seconds, the whole trip
 const ARRIVE_AT = 2.3 // seconds into the trip when the site starts appearing behind the fading particles
 const ACCENT = '#ff5b1f'
+
+// Letter drop timing (seconds)
+const DROP = 0.95 // one letter's fall + bounces
+const SMALL_START = 0.15
+const SMALL_STAGGER = 0.055
+const BIG_START = 0.8
+const BIG_STAGGER = 0.12
+// Keyframes of a drop: fall, land, bounce up, land, small bounce, land.
+const TIMES = [0, 0.52, 0.68, 0.8, 0.9, 1]
+const EASES = ['easeIn', 'easeOut', 'easeIn', 'easeOut', 'easeIn'] as const
+const IMPACTS = [
+  { at: 0.52, strength: 1 },
+  { at: 0.8, strength: 0.32 },
+  { at: 1, strength: 0.1 },
+]
+/** When the last big letter has settled, wait this long, then warp. */
+const HOLD = 0.75
+const WARP_AFTER = BIG_START + (BIG.length - 1) * BIG_STAGGER + DROP + HOLD
 
 const easeIn = (t: number) => t * t * t
 const easeOut = (t: number) => 1 - (1 - t) ** 3
@@ -27,47 +49,99 @@ function speedAt(t: number) {
   return 1 - easeOut(clamp01((t - 2.0) / 1.2)) * 0.9
 }
 
-type Phase = 'welcome' | 'warp' | 'gone'
+/** Delay before each letter starts falling, left to right (spaces count as a beat). */
+const smallDelay = (i: number) => SMALL_START + i * SMALL_STAGGER
+const bigDelay = (i: number) => BIG_START + i * BIG_STAGGER
+
+type Phase = 'gate' | 'welcome' | 'warp' | 'gone'
+
+/** One letter falling from above the screen and bouncing to rest. */
+function DroppingLetter({ ch, delay, bounce }: { ch: string; delay: number; bounce: number }) {
+  const [from] = useState(() => ({ y: -window.innerHeight * 0.9, rotate: (Math.random() * 2 - 1) * 14 }))
+  if (ch === ' ') return <span className="inline-block w-[0.45em]" />
+  return (
+    <motion.span
+      className="inline-block"
+      initial={{ y: from.y, rotate: from.rotate, opacity: 0 }}
+      animate={{
+        y: [from.y, 0, -bounce, 0, -bounce * 0.3, 0],
+        rotate: [from.rotate, 0, from.rotate * -0.15, 0, 0, 0],
+        opacity: [0, 1, 1, 1, 1, 1],
+      }}
+      transition={{ duration: DROP, delay, times: TIMES, ease: [...EASES] }}
+    >
+      {ch}
+    </motion.span>
+  )
+}
 
 export function Intro({ onArrive }: { onArrive: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [phase, setPhase] = useState<Phase>('welcome')
-  const [canEnter, setCanEnter] = useState(false)
-  const phaseRef = useRef<Phase>('welcome')
+  const [phase, setPhase] = useState<Phase>('gate')
+  const phaseRef = useRef<Phase>('gate')
   const warpStart = useRef(0)
+  const audio = useRef<AudioContext | null>(null)
   const wind = useRef<Wind | null>(null)
   const arrived = useRef(false)
   const overlay = useRef<HTMLDivElement>(null)
+  const timers = useRef<number[]>([])
 
-  // The Enter button shows once the welcome text has revealed.
-  useEffect(() => {
-    const id = setTimeout(() => setCanEnter(true), 1900)
-    return () => clearTimeout(id)
+  const startWarp = useCallback(() => {
+    if (phaseRef.current === 'warp' || phaseRef.current === 'gone') return
+    if (audio.current) {
+      wind.current = createWind(audio.current)
+      wind.current.setSpeed(0)
+    }
+    phaseRef.current = 'warp'
+    warpStart.current = performance.now()
+    setPhase('warp')
   }, [])
 
   const enter = useCallback(
     (withSound: boolean) => {
-      if (phaseRef.current !== 'welcome') return
-      if (withSound) {
-        wind.current = createWind()
-        wind.current?.setSpeed(0)
-      }
+      if (phaseRef.current !== 'gate') return
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      phaseRef.current = 'warp'
-      warpStart.current = performance.now() - (reduced ? ARRIVE_AT * 1000 : 0)
-      setPhase('warp')
+      if (reduced) {
+        // Straight to the arrival, no drops, no warp.
+        phaseRef.current = 'warp'
+        warpStart.current = performance.now() - ARRIVE_AT * 1000
+        setPhase('warp')
+        return
+      }
+
+      if (withSound) {
+        const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+        if (Ctx) {
+          const ctx = new Ctx()
+          void ctx.resume()
+          audio.current = ctx
+          // Schedule a clack (and two softer bounce clacks) for every letter, timed to its landings.
+          const clack = createClacker(ctx)
+          const schedule = (text: string, delayOf: (i: number) => number, size: 'big' | 'small') =>
+            text.split('').forEach((ch, i) => {
+              if (ch === ' ') return
+              for (const hit of IMPACTS) clack(delayOf(i) + DROP * hit.at, hit.strength, size)
+            })
+          schedule(SMALL, smallDelay, 'small')
+          schedule(BIG, bigDelay, 'big')
+        }
+      }
+
+      phaseRef.current = 'welcome'
+      setPhase('welcome')
+      timers.current.push(window.setTimeout(startWarp, WARP_AFTER * 1000))
     },
-    [],
+    [startWarp],
   )
 
   // Enter key works too
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && canEnter) enter(true)
+      if (e.key === 'Enter') enter(true)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [canEnter, enter])
+  }, [enter])
 
   // No scrolling the page underneath while the intro is up.
   useEffect(() => {
@@ -124,6 +198,8 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
           arrived.current = true
           onArrive()
           wind.current?.stop(1.4)
+          const ctx = audio.current
+          if (ctx) setTimeout(() => void ctx.close(), 2500) // after the wind has faded
         }
         fade = 1 - clamp01((t - ARRIVE_AT) / (WARP - ARRIVE_AT))
         if (overlay.current) overlay.current.style.opacity = String(fade)
@@ -176,8 +252,15 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
     }
   }, [onArrive])
 
-  // If the visitor leaves before the trip ends, silence the wind.
-  useEffect(() => () => wind.current?.stop(0.1), [])
+  // If the visitor leaves mid-way, stop timers and sound.
+  useEffect(
+    () => () => {
+      timers.current.forEach(clearTimeout)
+      wind.current?.stop(0.1)
+      if (audio.current && audio.current.state !== 'closed') void audio.current.close()
+    },
+    [],
+  )
 
   if (phase === 'gone') return null
 
@@ -185,82 +268,68 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
     <div ref={overlay} className="fixed inset-0 z-[100] bg-[#0b0b0c] text-[#f2f2f0]" style={{ colorScheme: 'dark' }}>
       <canvas ref={canvas} className="absolute inset-0 size-full" />
 
+      {/* 1. Gate */}
+      <AnimatePresence>
+        {phase === 'gate' && (
+          <motion.div
+            key="gate"
+            className="absolute inset-0 flex flex-col items-center justify-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <p className="mb-8 font-mono text-[10px] tracking-[0.3em] text-[#f2f2f0]/45 uppercase">
+              Gurjeet · Portfolio · {new Date().getFullYear()}
+            </p>
+            <button
+              onClick={() => enter(true)}
+              className="group relative flex size-20 cursor-pointer items-center justify-center rounded-full border border-[#f2f2f0]/60 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors hover:bg-[#f2f2f0] hover:text-[#0b0b0c]"
+            >
+              <span className="absolute inset-0 animate-ping rounded-full border border-[#f2f2f0]/30 [animation-duration:2.2s]" />
+              Enter
+            </button>
+            <button
+              onClick={() => enter(false)}
+              className="mt-5 cursor-pointer font-mono text-[10px] tracking-wide text-[#f2f2f0]/45 transition-colors hover:text-[#f2f2f0]"
+            >
+              Enter without sound
+            </button>
+            <p className="absolute bottom-6 font-mono text-[10px] text-[#f2f2f0]/35">Best with sound on 🎧</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 2. Welcome: letters drop in, then we fly through them when the warp starts */}
       <AnimatePresence>
         {phase === 'welcome' && (
           <motion.div
             key="welcome"
             className="absolute inset-0 flex flex-col items-center justify-center"
-            // Leaving = we fly through the words: they grow, blur and fade.
             exit={{ scale: 2.6, opacity: 0, filter: 'blur(8px)' }}
             transition={{ duration: 0.9, ease: [0.55, 0, 0.75, 0.2] }}
           >
-            <motion.p
-              className="font-mono text-[11px] tracking-[0.4em] text-[#f2f2f0]/70 uppercase"
-              initial={{ opacity: 0, letterSpacing: '0.9em' }}
-              animate={{ opacity: 1, letterSpacing: '0.4em' }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-            >
-              Welcome to
-            </motion.p>
-
-            <h1 className="mt-4 flex overflow-hidden text-[clamp(3.5rem,13vw,11rem)] leading-[0.9] font-semibold tracking-tight">
-              {WORD.split('').map((ch, i) => (
-                <motion.span
-                  key={i}
-                  className="inline-block"
-                  initial={{ y: '105%', opacity: 0, filter: 'blur(6px)' }}
-                  animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.55 + i * 0.08 }}
-                >
-                  {ch}
-                </motion.span>
+            <p className="font-mono text-[13px] tracking-[0.4em] text-[#f2f2f0]/75 uppercase">
+              {SMALL.split('').map((ch, i) => (
+                <DroppingLetter key={i} ch={ch} delay={smallDelay(i)} bounce={8} />
+              ))}
+            </p>
+            <h1 className="mt-4 flex text-[clamp(3.5rem,13vw,11rem)] leading-[0.9] font-semibold tracking-tight">
+              {BIG.split('').map((ch, i) => (
+                <DroppingLetter key={i} ch={ch} delay={bigDelay(i)} bounce={26} />
               ))}
             </h1>
-
             <motion.p
-              className="mt-5 font-mono text-[10px] tracking-[0.3em] text-[#f2f2f0]/45 uppercase"
+              className="mt-6 font-mono text-[10px] tracking-[0.3em] text-[#f2f2f0]/45 uppercase"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 1.4 }}
+              transition={{ duration: 0.8, delay: WARP_AFTER - HOLD - 0.1 }}
             >
               Gurjeet · Portfolio · {new Date().getFullYear()}
             </motion.p>
-
-            <div className="mt-14 h-24">
-              <AnimatePresence>
-                {canEnter && (
-                  <motion.div
-                    className="flex flex-col items-center gap-4"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <button
-                      onClick={() => enter(true)}
-                      className="group relative flex size-16 cursor-pointer items-center justify-center rounded-full border border-[#f2f2f0]/60 font-mono text-[10px] tracking-[0.2em] uppercase transition-colors hover:bg-[#f2f2f0] hover:text-[#0b0b0c]"
-                    >
-                      <span className="absolute inset-0 animate-ping rounded-full border border-[#f2f2f0]/30 [animation-duration:2.2s]" />
-                      Enter
-                    </button>
-                    <button
-                      onClick={() => enter(false)}
-                      className="cursor-pointer font-mono text-[10px] tracking-wide text-[#f2f2f0]/45 transition-colors hover:text-[#f2f2f0]"
-                    >
-                      Enter without sound
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
           </motion.div>
         )}
       </AnimatePresence>
-
-      {phase === 'welcome' && canEnter && (
-        <p className="absolute bottom-6 left-1/2 -translate-x-1/2 font-mono text-[10px] text-[#f2f2f0]/35">
-          Best with sound on 🎧
-        </p>
-      )}
     </div>
   )
 }

@@ -3,20 +3,16 @@
  *
  * Noise is passed through a band-pass filter whose pitch and loudness follow the travel speed:
  * slow = a low, soft breeze; fast = a bright, loud rush. A slow wobble adds gusts.
- * Browsers only allow sound after the visitor clicks, so this must be started from a click.
+ * Uses the intro's shared AudioContext (created on the visitor's click, since browsers only allow sound after one).
  */
 export interface Wind {
   /** 0 = still, 1 = full warp speed */
   setSpeed: (speed: number) => void
-  /** Fade out over `seconds`, then release the audio device. */
+  /** Fade out over `seconds`, then stop. */
   stop: (seconds?: number) => void
 }
 
-export function createWind(): Wind | null {
-  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-  if (!Ctx) return null
-  const ctx = new Ctx()
-
+export function createWind(ctx: AudioContext): Wind {
   // Two seconds of "brown" noise (smoother and deeper than white noise), looped.
   const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
   const data = buffer.getChannelData(0)
@@ -80,7 +76,6 @@ export function createWind(): Wind | null {
       setTimeout(() => {
         noise.stop()
         gust.stop()
-        void ctx.close()
       }, seconds * 1000 + 200)
     },
   }
