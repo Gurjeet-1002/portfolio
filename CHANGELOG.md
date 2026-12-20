@@ -4,6 +4,14 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Git and GitHub connected
+- Initialized a git repository (branch `main`) with one commit per step so far.
+- Installed the GitHub CLI and logged in as `Gurjeet-1002`.
+- Created the public repo https://github.com/Gurjeet-1002/portfolio and pushed all commits.
+- From now on, every step is committed and pushed to GitHub.
+
+---
+
 ## 2026-12-20 — Step 1.5: Reference video analysed
 - Studied the reference screen recording (58 frames, one every 3 s).
 - Added `DESIGN_PLAN.md`: a full breakdown of the reference design (layout, 3D stage, physics letters, particle bust, tech chips, transitions, case drawer, contact) and a 10-step build plan.
