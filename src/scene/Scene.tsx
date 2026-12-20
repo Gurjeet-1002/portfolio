@@ -1,7 +1,7 @@
 import { Environment, Lightformer } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
-import { Suspense } from 'react'
+import { Suspense, useRef } from 'react'
 import { Vector3 } from 'three'
 import type { Chapter } from '../content'
 import { Letters } from './Letters'
@@ -10,20 +10,24 @@ import { palette } from './palette'
 import { Platform } from './Platform'
 import { Room } from './Room'
 
-const LOOK_AT = new Vector3(0, 1.5, 0)
+const LOOK_AT = new Vector3(0, 1.7, 0)
+const ORBIT = 0.24 // how far (radians) the camera swings around the platform when the cursor reaches the edge
 
 /**
- * Tiny camera drift that follows the mouse, so the room feels 3D.
+ * The camera swings around the platform as the cursor moves (left/right orbits, up/down raises it a little),
+ * so the whole stage and the grid room turn with the mouse.
  * On narrow (phone) screens the camera also moves back so the whole word fits.
  */
 function CameraRig() {
+  const orbit = useRef({ yaw: 0, height: 5.6, distance: 20 })
   useFrame(({ camera, pointer, size }, delta) => {
-    const k = 1 - Math.exp(-delta * 2)
+    const k = 1 - Math.exp(-delta * 2.2)
+    const o = orbit.current
     const aspect = size.width / size.height
-    const distance = Math.min(55, Math.max(18, 31 / aspect))
-    camera.position.x += (pointer.x * 0.6 - camera.position.x) * k
-    camera.position.y += (5.2 + pointer.y * 0.3 - camera.position.y) * k
-    camera.position.z += (distance - camera.position.z) * k
+    o.yaw += (-pointer.x * ORBIT - o.yaw) * k
+    o.height += (5.6 + pointer.y * 1.2 - o.height) * k
+    o.distance += (Math.min(55, Math.max(20, 34 / aspect)) - o.distance) * k
+    camera.position.set(Math.sin(o.yaw) * o.distance, o.height, Math.cos(o.yaw) * o.distance)
     camera.lookAt(LOOK_AT)
   })
   return null
@@ -33,7 +37,7 @@ export function Scene({ chapter }: { chapter: Chapter }) {
   const colors = palette[chapter.theme]
   return (
     <div className="fixed inset-0">
-      <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 5.2, 18], fov: 36 }}>
+      <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 6.2, 19], fov: 36 }}>
         <ambientLight intensity={chapter.theme === 'dark' ? 0.55 : 0.9} />
         <directionalLight
           position={[-4, 9, 6]}
@@ -60,12 +64,14 @@ export function Scene({ chapter }: { chapter: Chapter }) {
 
         <Room color={colors.line} opacity={colors.lineOpacity} />
 
-        {/* Dotted bust behind the platform: shown on the intro and contact chapters */}
-        <ParticleBust
-          visible={chapter.kind !== 'chapter'}
-          color={colors.letter}
-          dark={chapter.theme === 'dark'}
-        />
+        {/* Gurjeet's dotted bust, standing on the platform: shown on the intro and contact chapters */}
+        <Suspense fallback={null}>
+          <ParticleBust
+            visible={chapter.kind !== 'chapter'}
+            color={colors.letter}
+            dark={chapter.theme === 'dark'}
+          />
+        </Suspense>
 
         <Suspense fallback={null}>
           <Physics gravity={[0, -20, 0]}>

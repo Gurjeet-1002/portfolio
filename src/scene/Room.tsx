@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { ROOM } from './palette'
 
-const STEP = 2
+const STEP = 3 // size of one grid square
 
 /** Grid lines on the floor, ceiling and three walls, like a wireframe box you look into. */
 function buildGrid() {
@@ -32,11 +32,34 @@ function buildGrid() {
   return geo
 }
 
+/** The box's own edges (where walls meet the floor, ceiling and back), drawn stronger so the room reads clearly. */
+function buildEdges() {
+  const { x, bottom, top, back, front } = ROOM
+  const c = [
+    [-x, bottom, back], [x, bottom, back], [x, top, back], [-x, top, back], // back wall
+  ]
+  const pts: number[] = []
+  const line = (a: number[], b: number[]) => pts.push(...a, ...b)
+  for (let i = 0; i < 4; i++) {
+    line(c[i], c[(i + 1) % 4]) // back frame
+    line(c[i], [c[i][0], c[i][1], front]) // the four long corner edges
+  }
+  const geo = new BufferGeometry()
+  geo.setAttribute('position', new Float32BufferAttribute(pts, 3))
+  return geo
+}
+
 export function Room({ color, opacity }: { color: string; opacity: number }) {
-  const geometry = useMemo(buildGrid, [])
+  const grid = useMemo(buildGrid, [])
+  const edges = useMemo(buildEdges, [])
   return (
-    <lineSegments geometry={geometry}>
-      <lineBasicMaterial color={color} transparent opacity={opacity} depthWrite={false} />
-    </lineSegments>
+    <group>
+      <lineSegments geometry={grid}>
+        <lineBasicMaterial color={color} transparent opacity={opacity} depthWrite={false} />
+      </lineSegments>
+      <lineSegments geometry={edges}>
+        <lineBasicMaterial color={color} transparent opacity={Math.min(1, opacity * 2.2)} depthWrite={false} />
+      </lineSegments>
+    </group>
   )
 }
