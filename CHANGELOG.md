@@ -4,6 +4,22 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Step 2: Layout, content and chapter scrolling
+- **Fonts:** installed Inter Tight (text) and JetBrains Mono (labels) through `@fontsource-variable`, and loaded them in `src/main.tsx`.
+- **Themes:** `src/index.css` now defines dark and light colour sets (`--bg`, `--fg`, `--muted`, `--line`) plus the orange accent `#ff5b1f`. The active chapter sets `data-theme` on `<html>`, and colours fade between themes.
+- **Content:** added `src/content.ts`, the one file holding all site text: name, headline, links, email, and 6 chapters (Intro, First code, Hackathon, Side project, Now, Contact). Everything is a **placeholder** to be replaced with real details.
+- **Scrolling:** added `src/hooks/useChapterScroll.ts`. Each chapter is one screen tall, CSS scroll-snap stops on each one, and the hook tracks the active chapter and overall progress.
+- **UI components** (in `src/components/`):
+  - `TopBar.tsx`: name on the left, links on the right, in mono.
+  - `ChapterInfo.tsx`: the left text column (years, role, summary, description), the right column (What I did, Stack, Projects with `case` badges) and "Next: … ↓". It animates in and out with Motion when the chapter changes. The intro and contact chapters have their own layouts.
+  - `Timeline.tsx`: the bottom progress line with a moving dot and clickable chapter labels.
+  - `Scene.tsx`: the 3D canvas, fixed behind the UI. It still holds the placeholder knot, now coloured to match the theme, until Step 3.
+- `src/App.tsx`: puts it all together.
+- `index.html`: page title is now "Your Name — Portfolio".
+- Verified: the build passes, and the browser shows correct theme switching, scroll snapping, timeline navigation and the mobile-width layout, with no console errors.
+
+---
+
 ## 2026-12-20 — Git and GitHub connected
 - Initialized a git repository (branch `main`) with one commit per step so far.
 - Installed the GitHub CLI and logged in as `Gurjeet-1002`.
