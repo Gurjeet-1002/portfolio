@@ -4,6 +4,24 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Steps 3 + 4: 3D stage and throwable letters
+- **Name:** set to **Gurjeet** in `src/content.ts` (top bar and intro word) and in the page title.
+- **3D font:** added `scripts/make-typeface.mjs`, which converts a font file into the JSON format Three.js needs for 3D text. Used it to make `public/fonts/anton.typeface.json` from **Anton**, a bold poster font (free, OFL licence). Dev dependencies added: `opentype.js`, `@fontsource/anton`.
+- **New folder `src/scene/`** (replaces `src/components/Scene.tsx`):
+  - `palette.ts`: 3D colours per theme, plus the room and platform sizes.
+  - `Room.tsx`: the wireframe grid room (floor, ceiling and three walls), like the reference.
+  - `Platform.tsx`: the round pedestal with thin rings on top, plus invisible room walls and a floor so thrown letters stay inside.
+  - `Letters.tsx`: the chapter's word as separate 3D letters with **Rapier physics**:
+    - letters drop in one by one when a chapter opens
+    - **grab any letter with the mouse, drag it, let go to throw it**; letters tumble and knock each other over
+    - letters that fall off the platform drop back into their spot
+    - a grab/grabbing cursor on hover
+  - `Scene.tsx`: canvas with soft shadows, two lights, and a camera that drifts slightly with the mouse and pulls back on narrow (phone) screens so the word fits.
+- Each chapter shows its own word (`word` in `content.ts`), and the colours switch with the dark/light theme.
+- Verified in the browser at 1280×800 and at a narrow width: letters render, drop in, can be thrown, and land with shadows, with no console errors.
+
+---
+
 ## 2026-12-20 — Step 2: Layout, content and chapter scrolling
 - **Fonts:** installed Inter Tight (text) and JetBrains Mono (labels) through `@fontsource-variable`, and loaded them in `src/main.tsx`.
 - **Themes:** `src/index.css` now defines dark and light colour sets (`--bg`, `--fg`, `--muted`, `--line`) plus the orange accent `#ff5b1f`. The active chapter sets `data-theme` on `<html>`, and colours fade between themes.
