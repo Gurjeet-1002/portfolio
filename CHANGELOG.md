@@ -4,6 +4,16 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Bigger disc, letters curve along its front edge
+Matched against a screenshot of the reference:
+- `src/scene/palette.ts`: platform radius **4.6 → 6.6** and slightly thinner (0.5), and the room is a bit bigger to fit it.
+- `src/scene/Letters.tsx`: letters no longer stand in a straight row. They sit on a **curve that follows the disc's front edge** (`TEXT_RADIUS`), each turned to face outwards. Grabbing, the frozen drop and respawning all keep the curved position and angle. Letter height is now 1.7 and the gap 0.16.
+- `src/scene/Scene.tsx`: camera moved back and lower (`[0, 5.2, 18]`, looking at y = 1.5), so the disc spans about 65% of the screen width with room above it for the bust later. The shadow area is bigger to cover the larger disc.
+- `src/components/ChapterInfo.tsx`: added the **"Scroll down" mouse icon** (with an animated wheel dot) centred above the timeline on the intro, like the reference.
+- Verified in the browser at 1440×810.
+
+---
+
 ## 2026-12-20 — Fix: letters now land and stand still
 **Problem:** the letters dropped with real physics, so after landing they kept wobbling or tipping over before anyone touched them.
 
