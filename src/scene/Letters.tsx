@@ -5,19 +5,22 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Euler, Group, Plane, Quaternion, Vector3, type BufferGeometry } from 'three'
 import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js'
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js'
-import { DragHint } from '../components/DragHint'
+import { CursorRing } from '../components/CustomCursor'
 import { letterStore, useLetterStore } from './letterStore'
 import { PLATFORM, ROOM } from './palette'
 
 const FONT_URL = '/fonts/anton.typeface.json'
 
 // Layout
-const MAX_WIDTH = 12 // the word's length along the curve never goes past this
+const MAX_WIDTH = 9 // the word's length along the curve never goes past this (keeps long words on the front)
 const MAX_HEIGHT = 1.85 // and letters are never taller than this
 const GAP = 0.24 // space between letters
 const SPACE = 0.5 // width of a space character
 // Letters stand on a curve that follows the platform's front edge, like the reference.
 const TEXT_RADIUS = PLATFORM.radius - 0.85
+// How much each letter turns to follow the curve (1 = fully outwards, 0 = straight at the camera).
+// Below 1 so letters at the ends of long words still face the viewer.
+const FACE_FOLLOW = 0.45
 
 // Intro drop
 const DROP_HEIGHT = 3.5 // how high above the platform letters start falling
@@ -37,6 +40,11 @@ const HOVER_RADIUS = 0.3 // in screen units (1 = half the screen height)
 const HOVER_LIFT = 0.3
 const HOVER_TILT = 0.16
 
+// Drag demo: a ghost cursor grabs one letter, lifts it and drops it, on a loop, until the visitor drags for real.
+const DEMO_DELAY = 1.8 // seconds after the page loads (lets the letters land first)
+const DEMO_PERIOD = 4.4 // one full loop, including a pause
+const DEMO_LIFT = 0.9
+
 // Rapier body types (same numbers as RigidBodyType in @dimforge/rapier3d-compat)
 const DYNAMIC = 0
 const KINEMATIC = 2
@@ -52,6 +60,31 @@ function easeOutBounce(t: number) {
 }
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+const easeOutCubic = (t: number) => 1 - (1 - t) ** 3
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
+/** Progress (0 → 1) of a phase that runs from `from` to `to` seconds. */
+const phase = (t: number, from: number, to: number) => clamp01((t - from) / (to - from))
+
+/**
+ * Where everything is at time t (seconds) in the drag demo loop:
+ * the ghost cursor glides in, presses, lifts the letter, lets go (the letter bounces down) and fades away.
+ */
+function demoPose(t: number) {
+  const approach = easeOutCubic(phase(t, 0, 0.7))
+  const press = phase(t, 0.7, 0.9)
+  const lift = easeInOutCubic(phase(t, 0.9, 1.7))
+  const release = phase(t, 1.9, 2.05)
+  const fall = phase(t, 2.05, 2.75)
+  const leave = easeInOutCubic(phase(t, 2.8, 3.2))
+  return {
+    lift: DEMO_LIFT * (lift - easeOutBounce(fall) * lift),
+    tilt: Math.sin(Math.PI * lift * (1 - fall)) * 0.14,
+    ghostX: 70 * (1 - approach) + 50 * leave,
+    ghostY: 55 * (1 - approach) + 30 * leave,
+    ghostScale: 1 - 0.22 * press + 0.22 * release,
+    ghostOpacity: approach * (1 - leave),
+  }
+}
 const damp = (from: number, to: number, speed: number, dt: number) =>
   from + (to - from) * (1 - Math.exp(-speed * dt))
 
@@ -127,13 +160,16 @@ interface LetterProps {
   glyph: Glyph
   index: number
   color: string
-  showHint: boolean
+  /** Run the drag demo on this letter */
+  demo: boolean
 }
 
 /** One physical letter. Grab it with the mouse, drag it around, let go to throw it. */
-function Letter({ glyph, index, color, showHint }: LetterProps) {
+function Letter({ glyph, index, color, demo }: LetterProps) {
   const body = useRef<RapierRigidBody>(null)
   const visual = useRef<Group>(null)
+  const ghost = useRef<HTMLDivElement>(null)
+  const demoTime = useRef(-DEMO_DELAY)
   const { camera, gl } = useThree()
 
   const mode = useRef<Mode>('dropping')
@@ -156,7 +192,10 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
       ),
     [glyph],
   )
-  const facing = useMemo(() => new Quaternion().setFromEuler(new Euler(0, glyph.angle, 0)), [glyph.angle])
+  const facing = useMemo(
+    () => new Quaternion().setFromEuler(new Euler(0, glyph.angle * FACE_FOLLOW, 0)),
+    [glyph.angle],
+  )
   const start: [number, number, number] = [rest.x, rest.y + DROP_HEIGHT, rest.z]
 
   const setCounted = (value: boolean) => {
@@ -197,7 +236,11 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
     if (resetVersion !== firstReset.current) startReturn()
   }, [resetVersion])
 
-  const setCursor = (c: string) => (gl.domElement.style.cursor = c)
+  // The real cursor is hidden over letters; the custom DRAG / THROW ring (CustomCursor.tsx) takes over.
+  const setCursor = (mode: 'none' | 'drag' | 'throw') => {
+    letterStore.setCursor(mode)
+    gl.domElement.style.cursor = mode === 'none' ? 'auto' : 'none'
+  }
 
   const onDown = (e: ThreeEvent<PointerEvent>) => {
     if (!body.current) return
@@ -212,14 +255,14 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
     dragPlane.setFromNormalAndCoplanarPoint(tmp.dir, e.point)
     const p = body.current.translation()
     grabOffset.current.set(e.point.x - p.x, e.point.y - p.y, e.point.z - p.z)
-    setCursor('grabbing')
+    setCursor('throw')
   }
 
   const onUp = (e: ThreeEvent<PointerEvent>) => {
     if (!dragging.current) return
     ;(e.target as Element).releasePointerCapture(e.pointerId)
     dragging.current = false
-    setCursor('grab')
+    setCursor('none')
   }
 
   useFrame(({ raycaster, pointer, size }, rawDelta) => {
@@ -289,9 +332,32 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
         influence = k * k * (3 - 2 * k) // smoothstep
         side = Math.max(-1, Math.min(1, dx / HOVER_RADIUS))
       }
-      g.position.y = damp(g.position.y, influence * HOVER_LIFT, 10, dt)
-      g.rotation.x = damp(g.rotation.x, -influence * HOVER_TILT, 10, dt)
-      g.rotation.z = damp(g.rotation.z, -side * influence * HOVER_TILT, 10, dt)
+
+      // ── Drag demo. It pauses (and restarts) whenever the visitor's cursor is near the letters.
+      const demoOn = demo && mode.current === 'resting' && influence < 0.02
+      if (demoOn) {
+        demoTime.current += dt
+        if (demoTime.current >= DEMO_PERIOD) demoTime.current = 0
+      } else if (demoTime.current > 0) {
+        demoTime.current = 0
+      }
+      const pose = demoOn && demoTime.current > 0 ? demoPose(demoTime.current) : null
+
+      if (pose) {
+        g.position.y = pose.lift
+        g.rotation.x = damp(g.rotation.x, 0, 10, dt)
+        g.rotation.z = pose.tilt
+      } else {
+        g.position.y = damp(g.position.y, influence * HOVER_LIFT, 10, dt)
+        g.rotation.x = damp(g.rotation.x, -influence * HOVER_TILT, 10, dt)
+        g.rotation.z = damp(g.rotation.z, -side * influence * HOVER_TILT, 10, dt)
+      }
+
+      const el = ghost.current
+      if (el) {
+        el.style.opacity = String(pose ? pose.ghostOpacity : 0)
+        if (pose) el.style.transform = `translate(${pose.ghostX}px, ${pose.ghostY}px) scale(${pose.ghostScale})`
+      }
     }
   })
 
@@ -301,7 +367,7 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
       type="kinematicPosition"
       colliders={false}
       position={start}
-      rotation={[0, glyph.angle, 0]}
+      rotation={[0, glyph.angle * FACE_FOLLOW, 0]}
       friction={0.9}
       restitution={0.12}
       angularDamping={0.8}
@@ -322,8 +388,8 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
           onPointerDown={onDown}
           onPointerUp={onUp}
           onPointerCancel={onUp}
-          onPointerOver={() => !dragging.current && setCursor('grab')}
-          onPointerOut={() => !dragging.current && setCursor('auto')}
+          onPointerOver={() => !dragging.current && setCursor('drag')}
+          onPointerOut={() => !dragging.current && setCursor('none')}
         >
           <meshPhysicalMaterial
             color={color}
@@ -333,9 +399,11 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
             clearcoatRoughness={0.22}
           />
         </mesh>
-        {showHint && (
-          <Html position={[0, glyph.half[1] + 0.75, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-            <DragHint />
+        {demo && (
+          <Html position={[0, glyph.half[1] * 0.2, glyph.half[2]]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+            <div ref={ghost} style={{ opacity: 0 }}>
+              <CursorRing label="Drag" />
+            </div>
           </Html>
         )}
       </group>
@@ -346,12 +414,12 @@ function Letter({ glyph, index, color, showHint }: LetterProps) {
 export function Letters({ word, color }: { word: string; color: string }) {
   const glyphs = useGlyphs(word)
   const hasDragged = useLetterStore((s) => s.hasDragged)
-  // The hand hint sits on the middle letter until someone drags any letter.
-  const hintIndex = Math.floor(glyphs.length / 2)
+  // The demo runs on the second letter (easy to see, not hidden behind the text column) until someone drags.
+  const demoIndex = Math.min(1, glyphs.length - 1)
   return (
     <>
       {glyphs.map((g, i) => (
-        <Letter key={`${word}-${i}`} glyph={g} index={i} color={color} showHint={!hasDragged && i === hintIndex} />
+        <Letter key={`${word}-${i}`} glyph={g} index={i} color={color} demo={!hasDragged && i === demoIndex} />
       ))}
     </>
   )
