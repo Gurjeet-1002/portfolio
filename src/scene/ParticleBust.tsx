@@ -31,8 +31,8 @@ const SCALE = 1.6
 const POSITION: [number, number, number] = [0, -0.75 * SCALE, -0.8]
 const GLOW_RADIUS = 0.75 // in bust units
 const NECK = 2.4 // the head turns around this height
-const FOLLOW_YAW = 0.6 // how far (radians) the bust turns left/right towards the cursor
-const FOLLOW_PITCH = 0.22 // and up/down
+const FOLLOW_YAW = 0.28 // how far (radians) the bust turns left/right towards the cursor
+const FOLLOW_PITCH = 0.14 // and up/down
 // Tap wave
 const WAVES = 3 // up to 3 waves at once
 const WAVE_SPEED = 3.2 // bust units per second (the portrait is 4.7 wide)
