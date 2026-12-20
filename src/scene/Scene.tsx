@@ -1,3 +1,4 @@
+import { Environment, Lightformer } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
 import { Suspense } from 'react'
@@ -45,6 +46,16 @@ export function Scene({ chapter }: { chapter: Chapter }) {
           shadow-bias={-0.0004}
         />
         <directionalLight position={[6, 3, 4]} intensity={0.6} />
+        {/* Rim light from behind, so the letter edges glow against the dark room */}
+        <directionalLight position={[0, 4, -10]} intensity={1.4} />
+
+        {/* Soft studio reflections for the glossy letters. Built in the scene: nothing is downloaded. */}
+        <Environment resolution={256} environmentIntensity={chapter.theme === 'dark' ? 0.55 : 0.8}>
+          <Lightformer form="rect" intensity={3} position={[0, 6, 4]} scale={[12, 3, 1]} />
+          <Lightformer form="rect" intensity={2} position={[-8, 2, 2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} />
+          <Lightformer form="rect" intensity={2} position={[8, 2, 2]} rotation-y={-Math.PI / 2} scale={[8, 3, 1]} />
+          <Lightformer form="ring" intensity={1.5} position={[0, 3, -8]} scale={4} />
+        </Environment>
 
         <Room color={colors.line} opacity={colors.lineOpacity} />
 
