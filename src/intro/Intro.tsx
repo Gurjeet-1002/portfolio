@@ -14,7 +14,7 @@ import { createWind, type Wind } from './wind'
  */
 
 const SMALL = 'WELCOME TO'
-const BIG = 'MYVERSE'
+const BIG = 'MYVERSE!'
 const STARS = 1600
 const WARP = 3.4 // seconds, the whole trip
 const ARRIVE_AT = 2.3 // seconds into the trip when the site starts appearing behind the fading particles
@@ -134,14 +134,29 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
     [startWarp],
   )
 
+  /** Skip: jump straight to the arrival (the particles just fade out). Works at any point of the intro. */
+  const skip = useCallback(() => {
+    if (phaseRef.current === 'gone' || arrived.current) return
+    timers.current.forEach(clearTimeout)
+    wind.current?.stop(0.3)
+    if (audio.current && audio.current.state !== 'closed') {
+      const ctx = audio.current
+      setTimeout(() => void ctx.close(), 600)
+    }
+    phaseRef.current = 'warp'
+    warpStart.current = performance.now() - ARRIVE_AT * 1000
+    setPhase('warp')
+  }, [])
+
   // Enter key works too
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter') enter(true)
+      if (e.key === 'Escape') skip()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [enter])
+  }, [enter, skip])
 
   // No scrolling the page underneath while the intro is up.
   useEffect(() => {
@@ -300,6 +315,17 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
         )}
       </AnimatePresence>
 
+      {/* Skip, available the whole time (Esc works too) */}
+      {phase !== 'warp' && (
+        <button
+          onClick={skip}
+          className="group absolute right-6 bottom-6 z-10 flex cursor-pointer items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-[#f2f2f0]/50 uppercase transition-colors hover:text-[#f2f2f0]"
+        >
+          Skip intro
+          <span className="transition-transform group-hover:translate-x-1">→</span>
+        </button>
+      )}
+
       {/* 2. Welcome: letters drop in, then we fly through them when the warp starts */}
       <AnimatePresence>
         {phase === 'welcome' && (
@@ -316,8 +342,14 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
             </p>
             <h1 className="mt-3 flex text-[clamp(3rem,8vw,7rem)] leading-[0.95] font-semibold tracking-tight">
               {BIG.split('').map((ch, i) => (
-                // "MY" in the accent orange (the same colour as the + in the hero stats)
-                <DroppingLetter key={i} ch={ch} delay={bigDelay(i)} bounce={20} className={i < 2 ? 'text-accent' : undefined} />
+                // "MY" and the "!" in the accent orange (the same colour as the + in the hero stats)
+                <DroppingLetter
+                  key={i}
+                  ch={ch}
+                  delay={bigDelay(i)}
+                  bounce={20}
+                  className={i < 2 || ch === '!' ? 'text-accent' : undefined}
+                />
               ))}
             </h1>
             <motion.p
