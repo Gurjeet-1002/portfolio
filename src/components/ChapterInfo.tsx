@@ -27,6 +27,8 @@ export function ChapterInfo({ chapter, next, onNext }: Props) {
 
         {chapter.kind === 'chapter' && <RightColumn chapter={chapter} />}
 
+        {chapter.kind === 'intro' && <ScrollHint />}
+
         <button
           onClick={onNext}
           className="pointer-events-auto absolute bottom-[4.75rem] left-5 cursor-pointer text-xs font-medium underline underline-offset-4 transition-colors hover:text-accent md:left-6"
@@ -133,6 +135,22 @@ function RightColumn({ chapter }: { chapter: Chapter }) {
           </ul>
         </>
       )}
+    </div>
+  )
+}
+
+/** Little mouse icon with a moving wheel dot, centred above the timeline on the intro. */
+function ScrollHint() {
+  return (
+    <div className="absolute bottom-[4.5rem] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
+      <div className="flex h-9 w-6 justify-center rounded-full border border-fg/60 pt-2">
+        <motion.span
+          className="block h-1.5 w-0.5 rounded-full bg-fg"
+          animate={{ y: [0, 8, 0], opacity: [1, 0.2, 1] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      </div>
+      <span className="font-mono text-[11px]">Scroll down</span>
     </div>
   )
 }
