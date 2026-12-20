@@ -4,6 +4,14 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Sound removed, calmer disc
+- **Sound effects removed** at the user's request: deleted `src/scene/sound.ts`, the "Sound: on/off" toggle in the top bar, the `muted` field in `letterStore.ts`, and every sound call in `Letters.tsx` and `LetterControls.tsx`.
+- **Disc no longer looks like a clock** (`src/scene/Platform.tsx`): removed the 120 rim tick marks and the dashed ring. It now has two subtle **dotted rings** (90 and 150 small dots), like the reference.
+- **Slower spin:** 0.22 → 0.08 rad/s (about one turn every 80 s). The drifting dots keep the slow rotation visible without drawing attention.
+- Verified in the browser: no console errors, and the dotted rings drift slowly.
+
+---
+
 ## 2026-12-20 — Letters: feel, sound, hint, reset, glossy look; spinning disc
 Requested after a review session on the live site.
 
