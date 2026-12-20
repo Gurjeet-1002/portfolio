@@ -21,6 +21,7 @@ import { buildPortrait } from './portraitShape'
  * - The bust turns to follow the cursor, more than the platform does (the camera only swings a little).
  * - Dots near the cursor glow: they get brighter and bigger, like a torch passing over the portrait.
  * - A click or tap on the portrait sends a circular wave of light out from that spot across the whole image.
+ * - The eyes blink every 6 seconds: the dots around them squeeze shut and open again.
  * - Every dot shimmers a little, so it feels alive.
  * - On chapters where it isn't shown, the dots blow outwards and fade; they gather again when it comes back.
  */
@@ -37,6 +38,28 @@ const FOLLOW_PITCH = 0.14 // and up/down
 const WAVES = 3 // up to 3 waves at once
 const WAVE_SPEED = 3.2 // bust units per second (the portrait is 4.7 wide)
 const WAVE_LIFE = 2.2 // seconds
+// Blink. Eye centres and size in bust units, measured from public/bust/portrait.png
+// (pupils at pixels 150,188 and 209,188 of the 400 px map; 1 px = 4.7 / 400 units).
+const EYES = [
+  [-0.588, 3.241],
+  [0.106, 3.241],
+] as const
+const EYE_HALF_WIDTH = 0.2
+const EYE_OPENING = 0.075 // half height of the open eye (pupil and whites)
+const LID_DROP = 0.15 // how far the upper eyelid slides down to close the eye
+const BLINK_EVERY = 6 // seconds
+const BLINK_TIME = 0.28 // one blink: close quickly, hold a moment, open a bit slower
+
+/** How closed the eyes are (0 open – 1 shut) at time t. */
+function blinkAt(t: number) {
+  const k = (t % BLINK_EVERY) - (BLINK_EVERY - BLINK_TIME) // the blink happens at the end of each cycle
+  if (k < 0) return 0
+  if (k < 0.09) return (k / 0.09) ** 2 // lids come down
+  if (k < 0.13) return 1 // shut
+  const o = (k - 0.13) / 0.15 // lids go up
+  return 1 - o * o * (3 - 2 * o)
+}
+
 // Where the portrait is, in bust units (see portraitShape.ts): taps outside it don't make a wave.
 const BOUNDS = { x: 2.35, bottom: 0.75, top: 5.45 }
 
@@ -47,7 +70,8 @@ const vertexShader = /* glsl */ `
   uniform float uExplode;
   uniform vec3 uMouse;      // cursor position in the bust's own space
   uniform float uMouseOn;   // 0..1, fades the glow in and out
-  uniform vec3 uWaves[${WAVES}];    // tap waves: x, y where tapped, z = age in seconds (large = finished)
+  uniform vec3 uWaves[${WAVES}];
+  uniform float uBlink;     // 0 = eyes open, 1 = shut    // tap waves: x, y where tapped, z = age in seconds (large = finished)
   attribute float aSeed;
   attribute vec3 aDir;
   attribute float aShade;
@@ -56,6 +80,23 @@ const vertexShader = /* glsl */ `
 
   void main() {
     vec3 p = position;
+
+    // Blink, like a real eyelid: the bright skin dots of the upper lid slide down over the eye,
+    // and the dark dots of the eye itself (pupil, lashes) fade out underneath. Then it all goes back.
+    vec2 eyes[2];
+    eyes[0] = vec2(${EYES[0][0]}, ${EYES[0][1]});
+    eyes[1] = vec2(${EYES[1][0]}, ${EYES[1][1]});
+    float covered = 0.0;
+    for (int i = 0; i < 2; i++) {
+      vec2 e = p.xy - eyes[i];
+      float across = 1.0 - smoothstep(0.6, 1.0, abs(e.x) / ${EYE_HALF_WIDTH.toFixed(3)});
+      // The eye opening: hidden as the lid closes
+      float opening = across * (1.0 - smoothstep(0.7, 1.0, abs(e.y) / ${EYE_OPENING.toFixed(3)}));
+      covered = max(covered, opening);
+      // The upper lid (from the top of the eye up towards the brow) slides down, most at its lower edge
+      float lid = across * smoothstep(-0.02, 0.04, e.y) * (1.0 - smoothstep(0.08, 0.24, e.y));
+      p.y -= lid * uBlink * ${LID_DROP.toFixed(3)};
+    }
 
     // Shimmer: each dot wobbles a tiny bit on its own rhythm.
     float t = uTime * (0.6 + aSeed * 0.8) + aSeed * 40.0;
@@ -92,7 +133,8 @@ const vertexShader = /* glsl */ `
     float lit = pow(aShade, 1.25);
     // Dots on the far side of the bust are hidden, like a real point-cloud scan.
     float facing = smoothstep(-0.15, 0.35, (normalMatrix * aNormal).z);
-    vAlpha = (0.16 + lit * 1.45 + sparkle * 0.6 + glow * 1.4 + min(wave, 1.0) * 1.8) * facing * (1.0 - uExplode);
+    float eyeHide = 1.0 - covered * uBlink;
+    vAlpha = eyeHide * (0.16 + lit * 1.45 + sparkle * 0.6 + glow * 1.4 + min(wave, 1.0) * 1.8) * facing * (1.0 - uExplode);
   }
 `
 
@@ -131,6 +173,7 @@ export function ParticleBust({ visible, color, dark }: { visible: boolean; color
           uExplode: { value: 1 }, // starts blown apart, gathers on load
           uMouse: { value: new Vector3(99, 99, 0) },
           uMouseOn: { value: 0 },
+          uBlink: { value: 0 },
           uWaves: { value: Array.from({ length: WAVES }, () => new Vector3(0, 0, 99)) },
           uColor: { value: new Color(color) },
           uOpacity: { value: 1 },
@@ -187,6 +230,7 @@ export function ParticleBust({ visible, color, dark }: { visible: boolean; color
     ;(u.uColor.value as Color).lerp(new Color(color), 1 - Math.exp(-6 * dt))
     u.uOpacity.value = damp(u.uOpacity.value, 1, 6, dt)
     for (const w of u.uWaves.value as Vector3[]) w.z += dt
+    u.uBlink.value = blinkAt(clock.elapsedTime)
     material.blending = dark ? AdditiveBlending : NormalBlending
 
     const g = head.current
