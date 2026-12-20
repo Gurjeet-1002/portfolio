@@ -4,6 +4,15 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Hint only on first hover, no drag demo
+Requested by the user: no automatic drag-and-drop demo, just a hint when the cursor moves onto the letters.
+- **Removed the ghost demo** from `src/scene/Letters.tsx`: the looping DRAG ring that lifted a letter on its own, plus its settings (`DEMO_*`) and timeline (`demoPose`).
+- **First-hover hint only:** moving the cursor onto any letter shows the **DRAG** ring (`src/components/CustomCursor.tsx`). As soon as the visitor drags a letter once, the ring never appears again, and hovering shows the normal grab hand (grabbing while held).
+- Removed the **THROW** ring that showed while holding a letter. `CursorMode` in `letterStore.ts` is now just `none | drag`.
+- Verified in the browser: no demo plays when idle, the first hover shows the DRAG ring, and after one drag hovering shows the plain grab cursor with the ring hidden.
+
+---
+
 ## 2026-12-20 — A more professional drag hint
 **Why:** the old hint (a cartoon hand bobbing above a letter, with a "Drag & throw me" pill) looked like a tutorial overlay, didn't match the site's thin-line mono style, and never showed what dragging does.
 
