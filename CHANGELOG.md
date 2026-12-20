@@ -4,6 +4,15 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Welcome text sizes and an orange "MY"
+Requested by the user (`src/intro/Intro.tsx`):
+- **"WELCOME TO"** is bigger: `clamp(1rem, 2vw, 1.6rem)`, up from a fixed 13px (about 29px on a 1440px-wide screen).
+- **"MYVERSE"** is smaller: `clamp(3rem, 8vw, 7rem)`, down from `clamp(3.5rem, 13vw, 11rem)` (about 115px on a 1440px-wide screen). The two lines now read as one title.
+- **"MY"** is the accent orange (#ff5b1f), the same colour as the "+" in the hero stats. `DroppingLetter` got a `className` prop for this.
+- The bounces are scaled to the new sizes (10px small, 20px big).
+
+---
+
 ## 2026-12-20 — Welcome letters drop in with plastic clacks
 Requested by the user: "WELCOME TO MYVERSE" drops from above, left to right, like the 3D letters, with the sound of plastic letters landing.
 
