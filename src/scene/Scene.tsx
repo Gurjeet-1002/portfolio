@@ -33,7 +33,7 @@ function CameraRig() {
   return null
 }
 
-export function Scene({ chapter }: { chapter: Chapter }) {
+export function Scene({ chapter, ready }: { chapter: Chapter; ready: boolean }) {
   const colors = palette[chapter.theme]
   return (
     <div className="fixed inset-0">
@@ -67,7 +67,7 @@ export function Scene({ chapter }: { chapter: Chapter }) {
         {/* Gurjeet's dotted bust, standing on the platform: shown on the intro and contact chapters */}
         <Suspense fallback={null}>
           <ParticleBust
-            visible={chapter.kind !== 'chapter'}
+            visible={ready && chapter.kind !== 'chapter'}
             color={colors.letter}
             dark={chapter.theme === 'dark'}
           />
@@ -77,7 +77,7 @@ export function Scene({ chapter }: { chapter: Chapter }) {
           <Physics gravity={[0, -20, 0]}>
             <Platform color={colors.platform} lineColor={colors.line} />
             {/* key = chapter id, so each chapter gets a fresh set of letters that drop in */}
-            <Letters key={chapter.id} word={chapter.word} color={colors.letter} />
+            {ready && <Letters key={chapter.id} word={chapter.word} color={colors.letter} />}
           </Physics>
         </Suspense>
 
