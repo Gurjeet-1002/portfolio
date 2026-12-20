@@ -5,6 +5,7 @@ import { Suspense } from 'react'
 import { Vector3 } from 'three'
 import type { Chapter } from '../content'
 import { Letters } from './Letters'
+import { ParticleBust } from './ParticleBust'
 import { palette } from './palette'
 import { Platform } from './Platform'
 import { Room } from './Room'
@@ -58,6 +59,13 @@ export function Scene({ chapter }: { chapter: Chapter }) {
         </Environment>
 
         <Room color={colors.line} opacity={colors.lineOpacity} />
+
+        {/* Dotted bust behind the platform: shown on the intro and contact chapters */}
+        <ParticleBust
+          visible={chapter.kind !== 'chapter'}
+          color={colors.letter}
+          dark={chapter.theme === 'dark'}
+        />
 
         <Suspense fallback={null}>
           <Physics gravity={[0, -20, 0]}>

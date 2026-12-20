@@ -1,0 +1,165 @@
+import { useFrame, useThree } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
+import { AdditiveBlending, Color, Group, NormalBlending, Plane, ShaderMaterial, Vector2, Vector3 } from 'three'
+import { buildBust, type BustPoints } from './bustShape'
+
+/**
+ * The dotted bust that stands behind the platform (like a 3D scan made of points).
+ * - The head turns to follow the cursor.
+ * - Dots near the cursor get pushed away and flow back when it leaves.
+ * - Every dot shimmers a little, so it feels alive.
+ * - On chapters where it isn't shown, the dots blow outwards and fade; they gather again when it comes back.
+ */
+
+const COUNT = 42000
+const POSITION: [number, number, number] = [0, -2, -7]
+const SCALE = 1.95
+const MOUSE_RADIUS = 0.55 // in bust units
+const MOUSE_PUSH = 0.22
+const NECK = 2.4 // the head turns around this height
+
+let cached: BustPoints | null = null
+const getBust = () => (cached ??= buildBust(COUNT))
+
+const vertexShader = /* glsl */ `
+  uniform float uTime;
+  uniform float uSize;
+  uniform float uExplode;
+  uniform vec3 uMouse;      // cursor position in the bust's own space
+  uniform float uMouseOn;   // 0..1, fades the push in and out
+  attribute float aSeed;
+  attribute vec3 aDir;
+  attribute float aShade;
+  attribute vec3 aNormal;
+  varying float vAlpha;
+
+  void main() {
+    vec3 p = position;
+
+    // Shimmer: each dot wobbles a tiny bit on its own rhythm.
+    float t = uTime * (0.6 + aSeed * 0.8) + aSeed * 40.0;
+    p += vec3(sin(t), cos(t * 1.3), sin(t * 0.7)) * 0.008;
+
+    // Cursor: push dots away from it (only sideways and up/down, as if the cursor were a finger on glass).
+    vec2 d = p.xy - uMouse.xy;
+    float dist = length(d);
+    float push = smoothstep(${MOUSE_RADIUS.toFixed(2)}, 0.0, dist) * uMouseOn;
+    p.xy += normalize(d + 1e-5) * push * ${MOUSE_PUSH.toFixed(2)} * (0.5 + aSeed);
+    p.z += push * 0.25 * aSeed;
+
+    // Explode: fly outwards along each dot's own direction, with a little swirl.
+    float e = uExplode * uExplode;
+    p += aDir * e * (2.5 + aSeed * 6.0);
+    float a = e * (aSeed - 0.5) * 2.0;
+    p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
+
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = uSize * (0.55 + aSeed * 0.9) / -mv.z;
+
+    // Lit dots are brighter; a few random dots sparkle.
+    float sparkle = step(0.985, fract(aSeed * 91.7 + floor(uTime * 1.5) * 0.13));
+    // Strong contrast between lit and shaded sides, so the face reads as 3D and not a flat silhouette.
+    float lit = pow(aShade, 1.6);
+    // Dots on the far side of the bust are hidden, like a real point-cloud scan.
+    float facing = smoothstep(-0.15, 0.35, (normalMatrix * aNormal).z);
+    vAlpha = (0.08 + lit * 1.1 + sparkle * 0.5) * facing * (1.0 - uExplode);
+  }
+`
+
+const fragmentShader = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying float vAlpha;
+  void main() {
+    // Round, soft-edged dot.
+    float d = length(gl_PointCoord - 0.5);
+    if (d > 0.5) discard;
+    float edge = smoothstep(0.5, 0.25, d);
+    gl_FragColor = vec4(uColor, vAlpha * edge * uOpacity);
+  }
+`
+
+const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt))
+
+export function ParticleBust({ visible, color, dark }: { visible: boolean; color: string; dark: boolean }) {
+  const group = useRef<Group>(null)
+  const head = useRef<Group>(null)
+  const bust = getBust()
+  const { gl } = useThree()
+
+  const material = useMemo(
+    () =>
+      new ShaderMaterial({
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uSize: { value: 60 },
+          uExplode: { value: 1 }, // starts blown apart, gathers on load
+          uMouse: { value: new Vector3(99, 99, 0) },
+          uMouseOn: { value: 0 },
+          uColor: { value: new Color(color) },
+          uOpacity: { value: 1 },
+        },
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+
+  const tmp = useMemo(
+    () => ({ plane: new Plane(new Vector3(0, 0, 1), 0), hit: new Vector3(), local: new Vector3(), ndc: new Vector2() }),
+    [],
+  )
+
+  useFrame(({ clock, pointer, camera, raycaster, size }, dt) => {
+    const u = material.uniforms
+    u.uTime.value = clock.elapsedTime
+    u.uSize.value = 30 * gl.getPixelRatio() * (size.height / 800)
+    u.uExplode.value = damp(u.uExplode.value, visible ? 0 : 1, visible ? 1.6 : 2.4, dt)
+    ;(u.uColor.value as Color).lerp(new Color(color), 1 - Math.exp(-6 * dt))
+    // Light theme: dark dots on a light background read heavier, so they are a bit fainter.
+    u.uOpacity.value = damp(u.uOpacity.value, dark ? 0.85 : 0.9, 6, dt)
+    material.blending = dark ? AdditiveBlending : NormalBlending
+
+    const g = head.current
+    if (!g) return
+    // Head follows the cursor (a little lazily).
+    g.rotation.y = damp(g.rotation.y, pointer.x * 0.55, 3, dt)
+    g.rotation.x = damp(g.rotation.x, -pointer.y * 0.12, 3, dt)
+
+    // Where the cursor is, in the bust's own space: cast a ray onto a plane through the face.
+    tmp.ndc.set(pointer.x, pointer.y)
+    raycaster.setFromCamera(tmp.ndc, camera)
+    tmp.plane.constant = -(POSITION[2] + 1.4)
+    const onPlane = raycaster.ray.intersectPlane(tmp.plane, tmp.hit)
+    if (onPlane) {
+      tmp.local.copy(tmp.hit)
+      g.worldToLocal(tmp.local)
+      tmp.local.y += NECK // the dots sit NECK lower inside the head group
+      ;(u.uMouse.value as Vector3).lerp(tmp.local, 1 - Math.exp(-14 * dt))
+    }
+    u.uMouseOn.value = damp(u.uMouseOn.value, onPlane && visible ? 1 : 0, 5, dt)
+  })
+
+  return (
+    <group ref={group} position={POSITION} scale={SCALE}>
+      {/* The head turns around the neck, not the middle of the chest */}
+      <group position={[0, NECK, 0]}>
+        <group ref={head}>
+          <points material={material} position={[0, -NECK, 0]} frustumCulled={false} renderOrder={-1}>
+            <bufferGeometry>
+              <bufferAttribute attach="attributes-position" args={[bust.positions, 3]} />
+              <bufferAttribute attach="attributes-aSeed" args={[bust.seeds, 1]} />
+              <bufferAttribute attach="attributes-aDir" args={[bust.dirs, 3]} />
+              <bufferAttribute attach="attributes-aShade" args={[bust.shade, 1]} />
+              <bufferAttribute attach="attributes-aNormal" args={[bust.normals, 3]} />
+            </bufferGeometry>
+          </points>
+        </group>
+      </group>
+    </group>
+  )
+}
