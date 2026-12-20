@@ -4,6 +4,18 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-20 — Portrait glows, ripples and follows the cursor
+Requested by the user (`src/scene/ParticleBust.tsx`, `src/scene/Scene.tsx`):
+- **Follows the cursor more than the platform does:** the bust now turns up to 0.6 rad left/right and 0.22 rad up/down towards the cursor (`FOLLOW_YAW`, `FOLLOW_PITCH`), while the camera's swing around the stage is halved to 0.12 rad (`ORBIT`).
+- **Glow instead of a hole:** dots under the cursor no longer get pushed away. They light up, grow and lift slightly towards the viewer (`GLOW_RADIUS`).
+- **Tap wave:** clicking or tapping on the portrait sends a bright ring outwards from that spot across the whole image. It travels 3.2 units/s, lasts 2.2 s and can run up to 3 waves at once. Taps outside the portrait, or on chapters where it is hidden, do nothing.
+- **Brighter particles:** base brightness up and dots slightly bigger, at full opacity.
+- The screen recording sent with this request could not be opened (macOS blocks its temporary folder), so this follows the written description.
+
+Verified in the browser: the glow follows the cursor, the tap wave spreads from where you click, and there are no console errors.
+
+---
+
 ## 2026-12-20 — Gurjeet's own dotted portrait, a clearer grid room, and a camera that orbits
 **Portrait from a photo:**
 - New `scripts/make-portrait.py` (needs only numpy and Pillow) turns a photo on a black background into `public/bust/portrait.png`:
