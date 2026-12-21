@@ -4,6 +4,24 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Live on Vercel: https://gurjeetsingh-dev.vercel.app
+Requested by the user: keep the code on GitHub (Gurjeet-1002/portfolio), deploy with Vercel connected to that repo, and pick the best URL.
+
+**The URL:**
+- Taken on Vercel: `gurjeet`, `gurjeetsingh`, `gurjeet-singh`, `gurjeet-portfolio`.
+- Chosen: **gurjeetsingh-dev.vercel.app**, the full name plus "dev". It's short and professional.
+- Free alternatives that were checked: `gurjeet-1002`, `gurjeetsingh-portfolio`.
+
+**Setup:**
+- `vercel.json` builds with Vite into `dist`. The hashed files in `assets/` are cached for a year, since their names change whenever their content does.
+- `.vercel` and `.env*` are ignored by git, so Vercel's local link and token never reach the public repo.
+- The Vercel project `gurjeetsingh-dev` was created and the first production deploy made from the CLI.
+- **Checked live:** title, every slide, the contact page, and no console errors.
+
+**Still to do:** connect the GitHub repo, so every push deploys by itself. Vercel refused because the Vercel account has no GitHub login connection yet. Once Gurjeet adds it in Vercel's settings, `vercel git connect` links the repo.
+
+---
+
 ## 2026-12-21 — Review and polish before deploying: start screen, glow, deploy-safe paths, phones
 Requested by the user: review the whole portfolio, fix any technical issues, enhance the 3D, simplify the start screen and make Enter large.
 
