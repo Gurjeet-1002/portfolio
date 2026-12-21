@@ -4,6 +4,16 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — JOURNEY years: 2008 — 2027…
+Requested by the user: the second slide's years are **2008 — 2027…**, with a symbol showing the journey continues (they picked the trailing dots), and the dash in orange for contrast.
+- `content.ts`: `years` is now `2008 — 2027…` (was `2022 — 2023`), and the timeline label above "Journey" is now **2008** (was 2022), to match.
+- `ChapterInfo.tsx`: in any chapter's years, the **— dash** and the **… dots** are drawn in the accent orange.
+- The all-dark-slides change was started and then stopped by the user before anything was edited, so the slides keep their current themes.
+
+Verified in the browser: "2008 — 2027…" with an orange dash and orange dots, and the timeline shows 2008.
+
+---
+
 ## 2026-12-21 — JOURNEY: no labels, glowing dots, hover and tap like the portrait; sound on arrival
 Requested by the user: no labels on the route, just glowing dots (a start dot, 2–3 checkpoint dots, and a bigger, brighter dot for "I am here"). The mountain should react to hover and tap exactly like the portrait on the hero. And the slide sound should play when the site arrives after Enter, as the portrait appears.
 - **Labels removed:** Start, Checkpoint, You are here and The peak are gone, together with `LANDMARKS`, `landmarkPositions` and the label code.
