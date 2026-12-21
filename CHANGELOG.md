@@ -4,6 +4,39 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — JOURNEY: a tilted journey map that opens and walks stop by stop
+Requested by the user: replace the "What I did" list with a small map lying tilted in 3D, with a zigzag path from 2008. Clicking it opens a panel (left side, since the slide's own column is on the right), and each scroll walks the line on to the next checkpoint.
+- **Content (`content.ts`):** a new `Stop` type and `stops` on the JOURNEY chapter, replacing `did`. The eight stops are: Born (2008) · CBSE 10th (92%) · CBSE 12th (88%) · Python (certified) · JEE Main (maths 93) · NSAT (cracked) · Sonipat (left home) · NST (now · 1st year). Each has a one-line story for the panel.
+- **The map (`JourneyMap.tsx`, new):**
+  - an SVG board with a faint grid;
+  - the path snakes left→right, down, right→left, down, with a dot at every corner;
+  - the whole road shows as a faint dotted line; the walked part is a glowing orange line that grows;
+  - the current stop pulses;
+  - after NST the road carries on as an orange dotted line with "…".
+- **The card (right column):**
+  - "Journey map · Click to explore ↗", with the board lying tilted (`rotateX(38deg) rotateZ(-6deg)`);
+  - its path draws itself when the slide opens;
+  - on hover it sits up and glows orange.
+  - Chapters without stops still show the "What I did" list.
+- **The panel:**
+  - opens on the left with the same opening as the resume: orange line, scan, corners, ✕/Esc/click outside, sounds;
+  - the mountain blasts apart behind it, like the portrait does for the resume.
+  - Inside: a big tilted map, and a story card for the current stop (01 / 08, title, note, sentence) that blurs in on each step, plus a progress bar with one segment per stop.
+  - **Each scroll** (one per flick, 550 ms apart), arrow key, space or swipe moves one stop. Clicking a stop or a bar jumps to it. It starts back at Born every time it opens.
+  - The page behind doesn't scroll.
+- **Sound (`sound.ts`):** `playMapStep`, a soft plucked note climbing a pentatonic scale, one note higher per stop, with a little swish of the line moving; softer going back.
+- **Shared panel (`PopPanel.tsx`, new):** the resume's opening/closing shell (animation, sounds, scroll lock, Esc, ✕, corners, `Rise`) moved out so the resume and the map share it. The resume looks and behaves the same. The panel background is a touch more solid (0.985) so the slide text doesn't show through.
+- **Fix (`CustomCursor.tsx`):** the "DRAG" hint ring showed over a panel when a 3D letter was behind it. It now shows only when the pointer is over the 3D scene itself.
+
+Verified in the browser:
+- the card draws in;
+- clicking opens the panel on the left;
+- scrolling steps 01 → 08 one stop at a time, and back up returns one stop;
+- arrow keys work, a note plays each step, and the page stays on slide 2;
+- `tsc` and the build pass.
+
+---
+
 ## 2026-12-21 — Fix: NSET → NSAT
 Requested by the user: the entrance exam is **NSAT**, not NSET. Fixed in both places on the JOURNEY slide (`content.ts`): the orange-highlighted word in the paragraph, and "Cracked NSAT and joined NST, Sonipat" in What I did.
 
