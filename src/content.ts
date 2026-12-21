@@ -200,8 +200,8 @@ export const chapters: Chapter[] = [
       { cmd: 'git push origin main', out: ['main → main ✓'], lights: ['Git', 'GitHub'] },
       { cmd: 'code portfolio/', out: [], lights: ['VS Code', 'HTML'] },
     ],
-    // The dash and the dots show in orange: from the first language to the one he solves problems in, and on
-    years: 'Python — C++…',
+    // A terminal prompt: the ">" shows in orange, with a blinking orange cursor after the word
+    years: '> Stack',
     role: 'Languages · data · tools',
     summary: 'The tools I reach for, and the ones I’m still learning.',
     description:

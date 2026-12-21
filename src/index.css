@@ -49,3 +49,14 @@ body {
   background: var(--color-accent);
   color: #fff;
 }
+
+/* The blinking cursor after a "> Stack" style headline */
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}

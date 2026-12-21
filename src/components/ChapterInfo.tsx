@@ -102,15 +102,19 @@ function ChapterText({ chapter }: { chapter: Chapter }) {
   return (
     <>
       <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">
-        {/* the dash and the trailing dots in orange */}
-        {chapter.years?.split(/(—|…)/).map((part, i) =>
-          part === '—' || part === '…' ? (
-            <span key={i} className="text-accent">
-              {part}
+        {/* the dash and the trailing dots in orange; a leading ">" is a terminal prompt (orange)
+            and gets a blinking cursor after the word */}
+        {chapter.years?.split(/(—|…|^> ?)/).map((part, i) =>
+          part === '—' || part === '…' || part.startsWith('>') ? (
+            <span key={i} className={part.startsWith('>') ? 'mr-1 font-mono text-accent' : 'text-accent'}>
+              {part.trim()}
             </span>
           ) : (
             part
           ),
+        )}
+        {chapter.years?.startsWith('>') && (
+          <span aria-hidden className="ml-1.5 inline-block h-[0.8em] w-[0.45em] translate-y-[0.06em] animate-[blink_1.1s_steps(1)_infinite] bg-accent" />
         )}
       </h2>
       <p className="mt-2 font-mono text-[11px] text-muted">{chapter.role}</p>
