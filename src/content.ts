@@ -275,8 +275,8 @@ export const chapters: Chapter[] = [
     certificates: [
       {
         name: 'Hackathon certificates',
-        issuer: 'Unstop · IIIT Delhi · DTU',
-        detail: 'Participation · 2 certificates',
+        issuer: 'Unstop · Craftora · IIIT Delhi · DTU · Rishihood',
+        detail: '4 certificates · participation and 2nd place',
         pages: [
           {
             label: 'HackIIITD',
@@ -287,6 +287,16 @@ export const chapters: Chapter[] = [
             label: 'Vivekananda Hack',
             image: '/certificates/hackathons/vivekananda-hackathon-2026.jpg',
             detail: 'Vivekananda Innovation Hackathon 2026, DTU · team VibeCoders',
+          },
+          {
+            label: 'Clone & Conquer · 2nd',
+            image: '/certificates/hackathons/clone-and-conquer-winner.jpg',
+            detail: 'Clone and Conquer, Rishihood · 2nd place · 29 Nov 2026',
+          },
+          {
+            label: 'Clone & Conquer',
+            image: '/certificates/hackathons/clone-and-conquer-participation.jpg',
+            detail: 'Clone and Conquer, Rishihood · participation · 29 Nov 2026',
           },
         ],
       },
