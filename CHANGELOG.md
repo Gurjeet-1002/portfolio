@@ -4,6 +4,21 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — HACKATHONS: the Clone & Conquer certificates
+Requested by the user: add his two Clone and Conquer certificates (sent again as phone screenshots), cropped and sized properly.
+- **The images** (`public/certificates/hackathons/clone-and-conquer-winner.jpg` and `…-participation.jpg`, 1752 × 1242):
+  - the black phone bars above and below are cropped off, leaving just the certificate with its blue border;
+  - enlarged 3× (Lanczos) with gentle sharpening, so they stay crisp in the pop-up and at full size.
+- **The pop-up's new pages** (`content.ts`):
+  - **03 · Clone & Conquer · 2nd**: "Certificate of Winner", 2nd place, 29 Nov 2026;
+  - **04 · Clone & Conquer**: "Certificate of Participation";
+  - each with its own detail line.
+- **The link** now reads "4 certificates · participation and 2nd place", and the issuers include Craftora and Rishihood.
+
+Verified in the browser: scrolling goes 01 → 02 → 03 → 04 (all images load), ↑ goes back, and the detail line and the "Back to…" hint update.
+
+---
+
 ## 2026-12-21 — HACKATHONS: the real hackathons, and their certificates
 Requested by the user: fill the fourth slide with his hackathons, and add the certificate photos at the end of the right column, opening like the Python certificate.
 
@@ -33,7 +48,7 @@ Requested by the user: fill the fourth slide with his hackathons, and add the ce
 
 **Timeline:** period 2025 → **2026**.
 
-**Not yet added:** the two Clone & Conquer certificates (winner and participation). They were sent as PDFs inside WhatsApp's private folder, which macOS doesn't let other apps open.
+**Not yet added** (added in the next entry): the two Clone & Conquer certificates. They were first sent as PDFs inside WhatsApp's private folder, which macOS doesn't let other apps open.
 
 Verified in the browser at 1440×810: the text and list show; the pop-up opens on HackIIITD and one scroll moves to the Vivekananda certificate, with the detail line and hint updating.
 
