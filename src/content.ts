@@ -20,6 +20,8 @@ export interface Chapter {
   label: string
   /** The big word made of 3D letters on the platform (Step 4) */
   word: string
+  /** A dotted scene shown behind the letters on this chapter (trial) */
+  dots?: 'journey'
   years?: string
   role?: string
   summary?: string
@@ -112,6 +114,7 @@ export const chapters: Chapter[] = [
     period: '2022',
     label: 'Journey',
     word: 'JOURNEY',
+    dots: 'journey',
     years: '2022 — 2023',
     role: 'Self-taught beginner',
     summary: 'Where it all started: tutorials, broken code and a lot of curiosity.',

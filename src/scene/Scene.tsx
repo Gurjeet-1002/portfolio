@@ -5,6 +5,7 @@ import { Suspense, useRef } from 'react'
 import { Vector3 } from 'three'
 import type { Chapter } from '../content'
 import { Letters } from './Letters'
+import { JourneyMountain } from './JourneyMountain'
 import { ParticleBust } from './ParticleBust'
 import { palette } from './palette'
 import { Platform } from './Platform'
@@ -73,6 +74,13 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
             dark={chapter.theme === 'dark'}
           />
         </Suspense>
+
+        {/* TRIAL: the JOURNEY slide's dotted map, mountains, route and flag */}
+        <JourneyMountain
+          visible={ready && chapter.dots === 'journey' && !burst}
+          color={colors.letter}
+          dark={chapter.theme === 'dark'}
+        />
 
         <Suspense fallback={null}>
           <Physics gravity={[0, -20, 0]}>
