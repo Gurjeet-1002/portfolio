@@ -4,6 +4,15 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Fix: the intro was skipped when opening the site
+Reported by the user: opening http://localhost:5173 went straight to the hero, with no Enter screen and no warp through the particles.
+- **Cause:** the previous fix remembered the visit for the whole tab, so *any* later load in that tab (opening the link again, reloading) counted as coming back.
+- **Fix** (`src/visit.ts`): the saved visit is used only when the page was loaded by the browser's **Back or Forward** button (`PerformanceNavigationTiming.type === 'back_forward'`). Opening the site or reloading always plays the full intro. Coming back from GitHub or another link with Back still skips it and keeps the resume open.
+
+Verified in the browser: opening shows the Enter screen. Leaving and pressing Back skips the intro with the resume still open. Opening the link again shows the Enter screen.
+
+---
+
 ## 2026-12-21 — Slide 2 becomes JOURNEY, and scrolling sounds like air and dust
 Requested by the user: the second slide's disc word is **JOURNEY**, with the same disc, letters, font and animations as the hero, and a sound when scrolling between slides, like air, dust and particles moving as the pages change.
 - **Slide 2** (`content.ts`, id `first-code`): word `JOURNEY` (was HELLO WORLD), theme **dark** (was light), so it has the same dark room, grey disc and white 3D letters dropping in as the hero. The timeline and "Next" link now say **Journey**. Its left and right text are still placeholders.
