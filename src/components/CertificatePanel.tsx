@@ -111,6 +111,7 @@ export function CertificatePanel({ cert, onClose }: { cert: Certificate | null; 
                 ))}
               </ol>
             )}
+            {current?.detail && <p className="mt-4 font-mono text-[10px] leading-relaxed text-[#f2f2f0]/55">{current.detail}</p>}
 
             <div className="mt-7 flex flex-wrap gap-2">
               {current && (
@@ -172,7 +173,7 @@ export function CertificatePanel({ cert, onClose }: { cert: Certificate | null; 
               >
                 {page < last ? (
                   <>
-                    Scroll for the {pages[page + 1].label.toLowerCase()}
+                    Scroll for {pages[page + 1].label}
                     <motion.span
                       className="text-base text-accent"
                       animate={{ y: [0, 4, 0] }}
@@ -183,7 +184,7 @@ export function CertificatePanel({ cert, onClose }: { cert: Certificate | null; 
                   </>
                 ) : (
                   <>
-                    <span className="text-base text-accent">↑</span> Back to the {pages[page - 1].label.toLowerCase()}
+                    <span className="text-base text-accent">↑</span> Back to {pages[page - 1].label}
                   </>
                 )}
               </button>

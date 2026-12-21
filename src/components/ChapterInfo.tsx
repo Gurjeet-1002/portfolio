@@ -158,7 +158,7 @@ function RightColumn({
         <JourneyMapCard stops={chapter.stops} onOpen={onOpenMap} />
       ) : (
         <>
-          <p className="font-mono text-[10px] text-muted">What I did</p>
+          <p className="font-mono text-[10px] text-muted">{chapter.didLabel ?? 'What I did'}</p>
           <ul className="mt-2 space-y-1.5">
             {chapter.did?.map((item) => (
               <li key={item} className="flex gap-2">

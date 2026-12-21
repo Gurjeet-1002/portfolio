@@ -36,7 +36,7 @@ export interface Certificate {
   issuer: string
   detail: string
   /** Its pages, in order (e.g. the certificate, then the scorecard): images in public/ */
-  pages: { label: string; image: string }[]
+  pages: { label: string; image: string; detail?: string }[]
   /** Where anyone can check it's genuine */
   verify?: { url: string; code: string }
 }
@@ -72,6 +72,8 @@ export interface Chapter {
   summary?: string
   description?: string
   did?: string[]
+  /** Heading over the did list (default "What I did") */
+  didLabel?: string
   /** Journey map stops, shown instead of "What I did" (opens into a panel you scroll through) */
   stops?: Stop[]
   stack?: string[]
@@ -249,25 +251,46 @@ export const chapters: Chapter[] = [
     id: 'project',
     kind: 'chapter',
     theme: 'dark',
-    period: '2025',
+    period: '2026',
     label: 'Hackathons',
     word: 'HACKATHONS',
     // A countdown clock that bursts into a laptop on a podium (DottedHackathon)
     dots: 'hackathon',
-    // placeholders until the real hackathon names are in
-    orbit: ['Hackathon 01', 'Hackathon 02', 'Hackathon 03', 'Hackathon 04', 'Idea', 'Build', 'Pitch', 'Ship'],
-    years: '2025',
-    role: 'Solo, full stack',
-    summary: 'A project I built end to end, from the first idea to deploy.',
+    // the tags orbiting it
+    orbit: ['HackIIITD', 'Vivekananda Hack', 'Clone & Conquer', 'Build & Break', 'IIIT Delhi', 'DTU', 'Rishihood', 'IIT Roorkee'],
+    // the … in orange: more are on the way
+    years: '4 hackathons…',
+    role: 'Teams · build · pitch',
+    summary: 'My first year, spent building with a team against the clock.',
     description:
-      'Placeholder text. What problem does it solve, who uses it, and what are you proudest of?',
+      'I started at *HackIIITD* (ESYA’26, IIIT Delhi) with team Ctrl Alt Elite, then the *Vivekananda Innovation Hackathon 2026* at DTU with VibeCoders, and *Clone & Conquer* at Rishihood, where we placed 2nd. Next is *Build & Break* at E-Summit’27, IIT Roorkee, with *many more registered*.',
+    didLabel: 'Hackathons',
     did: [
-      'Planned features and the data model',
-      'Built the API and the UI',
-      'Deployed it and got real users',
+      'HackIIITD · ESYA’26, IIIT Delhi',
+      'Vivekananda Innovation Hackathon 2026 · DTU',
+      'Clone & Conquer · Rishihood University (2nd place)',
+      'Build & Break · E-Summit’27, IIT Roorkee',
     ],
-    stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'Vercel'],
-    projects: [{ name: 'Side project', url: '#', hasCase: true }],
+    // the photos, last
+    certificates: [
+      {
+        name: 'Hackathon certificates',
+        issuer: 'Unstop · IIIT Delhi · DTU',
+        detail: 'Participation · 2 certificates',
+        pages: [
+          {
+            label: 'HackIIITD',
+            image: '/certificates/hackathons/hackiiitd-esya26.jpg',
+            detail: 'ESYA’26, IIIT Delhi · team Ctrl Alt Elite',
+          },
+          {
+            label: 'Vivekananda Hack',
+            image: '/certificates/hackathons/vivekananda-hackathon-2026.jpg',
+            detail: 'Vivekananda Innovation Hackathon 2026, DTU · team VibeCoders',
+          },
+        ],
+      },
+    ],
   },
   {
     id: 'now',
