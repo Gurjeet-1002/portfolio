@@ -4,6 +4,29 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — No more black screen when opening a certificate
+Reported by the user: sometimes the page turns black when they click a certificate on the Tech stack slide.
+
+**Why it happened:**
+- Opening or closing a certificate makes every dot on the slide burst apart at once, which briefly lowers the frame rate.
+- The automatic quality check from the earlier speed fix read that dip as "this laptop is slow" and switched to lite mode while the animation was still running. Lite mode removed the glow effect completely, and tearing it down mid-frame could leave the canvas black.
+- Reproduced here: the first certificate open switched this fast Mac into lite mode.
+- On weaker graphics chips, the browser can also drop the 3D drawing surface (a "lost context"), which leaves a black screen until the page is reloaded.
+
+**What changed (`src/scene/Scene.tsx`):**
+- **The quality check ignores the site's own moments.** For 3 s after a pop-up opens or closes, or a slide changes, the dip doesn't count.
+- **It only steps down when the laptop stays slow:** about 4 s of low frame rates, judged against the screen's refresh rate. It steps down once to 1× pixels, instead of resizing the canvas again and again.
+- **The glow is switched off instead of removed** in lite mode, so nothing is torn down mid-animation.
+- **Black-screen recovery:** if the browser drops the 3D, the site starts a fresh 3D view in lite mode straight away.
+- Lite mode no longer shrinks the shadows; that changed shadow textures mid-animation and saved little.
+
+**Checked:**
+- 8 quick opens and closes of the certificates: the site stays in high quality (before, it went to lite on the first).
+- Forcing the browser to drop the 3D: a new 3D view appeared within a second, the scene came back, and certificates still open and close normally.
+- No console errors.
+
+---
+
 ## 2026-12-21 — A hidden speed meter for testing on other laptops (?fps)
 Requested by the user: a way to see how smoothly the site runs on other laptops, such as a friend's Windows laptop.
 
