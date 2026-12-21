@@ -130,3 +130,20 @@ export function MagneticButton({ children, onClick, className }: { children: Rea
     </motion.button>
   )
 }
+
+/** Renders text where *wrapped words* are highlighted in the accent orange. */
+export function Highlighted({ text }: { text: string }) {
+  return (
+    <>
+      {text.split('*').map((part, i) =>
+        i % 2 === 1 ? (
+          <span key={i} className="font-medium text-accent">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  )
+}

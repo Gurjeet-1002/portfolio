@@ -39,8 +39,6 @@ export const site = {
   intro:
     'CS Builder at NST focused on *problem solving*, clean web apps, and shipping real work. Semester 1 brought an *8 SGPA*, *90+ Codeforces solves*, Python-to-C++ growth, and a *2nd-place hackathon* run. I’m also drawn to *open source* through Git and CLI workflows.',
   cta: 'Start the journey',
-  /** Resume PDF in public/ (a blank placeholder for now: replace public/resume.pdf with the real one). */
-  resume: '/resume.pdf',
   /** Numbers under the intro. They count up when the hero appears; `plus` adds an orange + after the number. */
   stats: [
     { value: 4, label: 'Hackathons' },
@@ -54,6 +52,47 @@ export const site = {
     { label: 'X', url: '#' },
     { label: 'Email', url: 'mailto:you@example.com' },
   ],
+}
+
+/**
+ * The resume shown in the pop-up panel (Resume button on the hero).
+ * Edit freely: every section renders whatever is in its list.
+ */
+export const resume = {
+  name: 'Gurjeet Singh',
+  role: 'CS Builder | Competitive Programming | Developer',
+  location: 'Ludhiana, Punjab → Sonipat, Haryana',
+  education: [
+    {
+      title: 'Computer Science',
+      place: 'Newton School of Technology, Rishihood Campus, Sonipat',
+      detail: 'Semester 1 · 8 SGPA',
+    },
+    { title: 'Class 12 · CBSE', place: 'Ludhiana', detail: '88%' },
+    { title: 'Class 10 · CBSE', place: 'Ludhiana', detail: '92%' },
+    { title: 'JEE Main', place: 'Mathematics', detail: '93' },
+  ],
+  achievements: [
+    '*2nd place* at a hackathon in my first semester',
+    'Took part in *4 hackathons* in semester 1',
+    'Solved *90+ problems* on Codeforces',
+  ],
+  projects: [
+    {
+      name: 'Global Health Insights Dashboard',
+      stack: 'Python · pandas · NumPy · matplotlib',
+      about:
+        'A menu-driven dashboard over country health data: search any country, rank the top 3 by mortality rate, and plot mortality and infection rates.',
+    },
+  ],
+  skills: [
+    { group: 'Languages', items: ['Python', 'C++ (learning)'] },
+    { group: 'Libraries', items: ['NumPy', 'pandas', 'matplotlib'] },
+    { group: 'Tools', items: ['Git', 'GitHub', 'CLI'] },
+    { group: 'Web', items: ['Build', 'Improve', 'Deploy'] },
+  ],
+  certificates: ['Python (before college)', 'Hackathon participation and 2nd place'],
+  interests: ['Open source', 'Competitive programming', 'Cricket', 'Basketball'],
 }
 
 export const chapters: Chapter[] = [

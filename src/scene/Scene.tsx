@@ -33,7 +33,7 @@ function CameraRig() {
   return null
 }
 
-export function Scene({ chapter, ready }: { chapter: Chapter; ready: boolean }) {
+export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: boolean; burst: boolean }) {
   const colors = palette[chapter.theme]
   return (
     <div className="fixed inset-0">
@@ -64,10 +64,11 @@ export function Scene({ chapter, ready }: { chapter: Chapter; ready: boolean }) 
 
         <Room color={colors.line} opacity={colors.lineOpacity} />
 
-        {/* Gurjeet's dotted bust, standing on the platform: shown on the intro and contact chapters */}
+        {/* Gurjeet's dotted bust, standing on the platform: shown on the intro and contact chapters.
+            It blasts apart while the resume panel is open (burst) and gathers again when it closes. */}
         <Suspense fallback={null}>
           <ParticleBust
-            visible={ready && chapter.kind !== 'chapter'}
+            visible={ready && chapter.kind !== 'chapter' && !burst}
             color={colors.letter}
             dark={chapter.theme === 'dark'}
           />

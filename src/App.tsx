@@ -8,6 +8,7 @@ import { TopBar } from './components/TopBar'
 import { chapters } from './content'
 import { useChapterScroll } from './hooks/useChapterScroll'
 import { Intro } from './intro/Intro'
+import { ResumePanel } from './components/ResumePanel'
 
 export default function App() {
   const { index, progress, goTo } = useChapterScroll(chapters.length)
@@ -17,6 +18,9 @@ export default function App() {
   // the portrait and the text only start their entrance once we arrive.
   const [ready, setReady] = useState(false)
   const arrive = useCallback(() => setReady(true), [])
+  // The resume pop-up. While it is open the portrait blasts apart behind it.
+  const [resumeOpen, setResumeOpen] = useState(false)
+  const closeResume = useCallback(() => setResumeOpen(false), [])
 
   // Each chapter decides whether the page is dark or light.
   useEffect(() => {
@@ -25,7 +29,7 @@ export default function App() {
 
   return (
     <>
-      <Scene chapter={chapter} ready={ready} />
+      <Scene chapter={chapter} ready={ready} burst={resumeOpen} />
 
       {/* Invisible full-screen blocks that give the page its scroll height and snap points. */}
       <div aria-hidden className="pointer-events-none relative">
@@ -39,13 +43,19 @@ export default function App() {
         {ready && (
           <>
             <TopBar />
-            <ChapterInfo chapter={chapter} next={next} onNext={() => goTo(next ? index + 1 : 0)} />
+            <ChapterInfo
+              chapter={chapter}
+              next={next}
+              onNext={() => goTo(next ? index + 1 : 0)}
+              onResume={() => setResumeOpen(true)}
+            />
             <ResetLetters />
             <Timeline chapters={chapters} active={index} progress={progress} onSelect={goTo} />
           </>
         )}
       </div>
 
+      <ResumePanel open={resumeOpen} onClose={closeResume} />
       <CustomCursor />
       <Intro onArrive={arrive} />
     </>

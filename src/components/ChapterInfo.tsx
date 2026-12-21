@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { site, type Chapter } from '../content'
-import { Appear, CountUp, MagneticButton, RevealLines } from './HeroBits'
+import { Appear, CountUp, Highlighted, MagneticButton, RevealLines } from './HeroBits'
 
 interface Props {
   chapter: Chapter
   next?: Chapter
   onNext: () => void
+  onResume: () => void
 }
 
 const fade = {
@@ -16,12 +17,12 @@ const fade = {
 }
 
 /** Left and right text columns plus the "Next" link, swapped per chapter. */
-export function ChapterInfo({ chapter, next, onNext }: Props) {
+export function ChapterInfo({ chapter, next, onNext, onResume }: Props) {
   return (
     <AnimatePresence mode="wait">
       <motion.div key={chapter.id} className="absolute inset-0" {...fade}>
         <div className="pointer-events-auto absolute top-[14vh] left-5 max-w-[29rem] md:left-6">
-          {chapter.kind === 'intro' && <IntroText onStart={onNext} />}
+          {chapter.kind === 'intro' && <IntroText onStart={onNext} onResume={onResume} />}
           {chapter.kind === 'chapter' && <ChapterText chapter={chapter} />}
           {chapter.kind === 'contact' && <ContactText chapter={chapter} />}
         </div>
@@ -41,7 +42,7 @@ export function ChapterInfo({ chapter, next, onNext }: Props) {
   )
 }
 
-function IntroText({ onStart }: { onStart: () => void }) {
+function IntroText({ onStart, onResume }: { onStart: () => void; onResume: () => void }) {
   return (
     <>
       <h1 className="text-[1.7rem] leading-[1.1] font-medium tracking-tight md:text-[2.15rem]">
@@ -65,18 +66,16 @@ function IntroText({ onStart }: { onStart: () => void }) {
             <span className="absolute -translate-y-[140%] transition-transform duration-300 group-hover:translate-y-0">↓</span>
           </span>
         </MagneticButton>
-        <a
-          href={site.resume}
-          target="_blank"
-          rel="noreferrer"
-          className="group flex items-center gap-2 rounded-full border border-fg/25 py-2 pr-2 pl-4 text-xs font-medium transition-colors hover:border-accent hover:text-accent"
+        <button
+          onClick={onResume}
+          className="group flex cursor-pointer items-center gap-2 rounded-full border border-fg/25 py-2 pr-2 pl-4 text-xs font-medium transition-colors hover:border-accent hover:text-accent"
         >
           Resume
           <span className="relative flex size-5 items-center justify-center overflow-hidden rounded-full border border-current">
             <span className="transition-transform duration-300 group-hover:-translate-y-[140%]">↗</span>
             <span className="absolute translate-y-[140%] transition-transform duration-300 group-hover:translate-y-0">↗</span>
           </span>
-        </a>
+        </button>
       </Appear>
 
       <Appear delay={0.95} className="mt-9 grid max-w-[22rem] grid-cols-3 border-t border-line pt-4">
@@ -90,23 +89,6 @@ function IntroText({ onStart }: { onStart: () => void }) {
           </div>
         ))}
       </Appear>
-    </>
-  )
-}
-
-/** Renders text where *wrapped words* are highlighted in the accent orange. */
-function Highlighted({ text }: { text: string }) {
-  return (
-    <>
-      {text.split('*').map((part, i) =>
-        i % 2 === 1 ? (
-          <span key={i} className="font-medium text-accent">
-            {part}
-          </span>
-        ) : (
-          part
-        ),
-      )}
     </>
   )
 }
