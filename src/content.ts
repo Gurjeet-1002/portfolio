@@ -121,13 +121,14 @@ export const chapters: Chapter[] = [
     summary: 'From school in Ludhiana to first year at NST.',
     /** Words wrapped in *asterisks* are highlighted in the accent orange. */
     description:
-      'Born in *Ludhiana* in 2008, I moved through CBSE 10th and 12th with strong scores, took on JEE, and cracked *NSET* to land at Newton School of Technology. Now at NST, I’m exploring everything, from competitions to building: four hackathons and a *2nd-place finish* in my first semester, *90+ Codeforces* problems, and a move from Python to C++. Off the screen, it’s cricket and basketball. Still low on the mountain, and *still climbing*.',
+      'Born in *Ludhiana* in 2008, I moved through CBSE 10th and 12th with strong scores, picked up *Python* before college, took on JEE, and cracked *NSET* to land at Newton School of Technology. Now at NST, I’m exploring everything, from competitions to building. Still low on the mountain, and *still climbing*.',
     did: [
+      // The semester-1 wins (hackathons, Codeforces, SGPA) are on the hero, so they aren't repeated here
+      'Grew up in Ludhiana, Punjab',
       'Scored 92% in CBSE 10th and 88% in 12th',
+      'Learned Python before college (certified)',
+      'Took on JEE Main',
       'Cracked NSET and joined NST, Sonipat',
-      'Finished semester 1 with an 8 SGPA',
-      'Entered 4 hackathons, placed 2nd in one',
-      'Solved 90+ problems on Codeforces',
     ],
     stack: ['Python', 'NumPy', 'pandas', 'matplotlib', 'C++', 'Git'],
     // Link it once the dashboard is on GitHub
