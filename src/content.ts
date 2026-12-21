@@ -20,6 +20,12 @@ export interface Stop {
   detail: string
 }
 
+/** One command in the TECH STACK terminal: what's typed, and what it prints. */
+export interface TerminalLine {
+  cmd: string
+  out: string[]
+}
+
 export interface Chapter {
   id: string
   kind: 'intro' | 'chapter' | 'contact'
@@ -31,7 +37,9 @@ export interface Chapter {
   /** The big word made of 3D letters on the platform (Step 4) */
   word: string
   /** A dotted scene shown behind the letters on this chapter (trial) */
-  dots?: 'journey'
+  dots?: 'journey' | 'terminal'
+  /** For the terminal: the commands it types and what they print */
+  terminal?: TerminalLine[]
   years?: string
   role?: string
   summary?: string
@@ -156,6 +164,21 @@ export const chapters: Chapter[] = [
     period: '2024',
     label: 'Tech stack',
     word: 'TECH STACK',
+    // A dotted terminal behind the letters types this out, then clears and types it again
+    dots: 'terminal',
+    terminal: [
+      { cmd: 'whoami', out: ['gurjeet · cs builder · competitive programmer'] },
+      {
+        cmd: 'cat stack.txt',
+        out: [
+          'languages   python · c++',
+          'data        numpy · pandas · matplotlib',
+          'practice    dsa · problem solving',
+          'tools       git · cli · open source',
+        ],
+      },
+      { cmd: 'g++ -O2 solve.cpp && ./a.out', out: ['Accepted ✓'] },
+    ],
     years: '2024',
     role: 'Frontend developer, team of four',
     summary: 'My first hackathon: 36 hours, one idea and almost no sleep.',

@@ -327,3 +327,30 @@ export function playMapStep(index: number, direction: 1 | -1) {
   glide(ac, out, t + 0.12, 0.7, 'triangle', f, f, 0.22)
   glide(ac, out, t + 0.12, 0.4, 'sine', f * 2, f * 2, 0.06)
 }
+
+/* ---------- Terminal: a soft key tick ---------- */
+
+let lastTick = 0
+/** One key of the dotted terminal being typed: a tiny, soft click (a short tap of filtered noise and a low knock). */
+export function playKeyTick() {
+  const ac = audio()
+  if (!ac) return
+  const now = performance.now()
+  if (now - lastTick < 40) return
+  lastTick = now
+  const t = ac.currentTime + 0.005
+  const out = panelOut(ac, 0.22 + Math.random() * 0.08)
+  const src = noise(ac)
+  const bp = ac.createBiquadFilter()
+  bp.type = 'bandpass'
+  bp.frequency.value = 2600 + Math.random() * 1400
+  bp.Q.value = 1.4
+  const g = ac.createGain()
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.exponentialRampToValueAtTime(0.5, t + 0.003)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035)
+  src.connect(bp).connect(g).connect(out)
+  src.start(t, Math.random() * 1.5)
+  src.stop(t + 0.05)
+  glide(ac, out, t, 0.04, 'sine', 180, 120, 0.12)
+}

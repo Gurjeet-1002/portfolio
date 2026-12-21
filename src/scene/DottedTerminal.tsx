@@ -1,0 +1,299 @@
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AdditiveBlending, Color, Group, NormalBlending, Ray, ShaderMaterial, Vector2, Vector3 } from 'three'
+import type { TerminalLine } from '../content'
+import { playKeyTick, playRipple } from '../sound/sound'
+import { buildTerminal, cursorAt, KIND, rayHitsTerminal, TERM, type TerminalShape } from './terminalShape'
+
+/**
+ * The TECH STACK slide's dotted scene: a 3D terminal window made of dots, floating behind the letters,
+ * that types out Gurjeet's stack. The prompt is orange, commands type themselves letter by letter
+ * with a block cursor, their output appears, and when the session is done it holds, clears and
+ * types again. A soft scan line sweeps down the screen.
+ *
+ * It reacts exactly like the portrait and the JOURNEY mountain:
+ * - Dots near the cursor glow (brighter, bigger, pushed out a little).
+ * - A tap on the window sends a wave of light out from that spot, with the same water-drop sound.
+ * - Gathers from dust when the slide comes on screen, and blows apart when you leave.
+ * While it types (the first time round each visit) each key makes a soft tick.
+ */
+
+const ACCENT = '#ff5b1f'
+const GLOW_RADIUS = 0.2
+const WAVES = 3
+const WAVE_SPEED = 0.75
+const WAVE_LIFE = 2.2
+/** The window leans back a little, like a screen on a desk */
+const TILT = -0.1
+/** and stands this far behind the letters */
+const Z = -2.4
+
+const vertexShader = /* glsl */ `
+  uniform float uTime;
+  uniform float uClock;      // seconds into the typing loop
+  uniform float uClear;      // 0..1: the typed text fading out before the loop starts again
+  uniform vec2 uCursor;      // where the cursor block is (window space)
+  uniform float uCursorOn;   // 0..1
+  uniform float uSize;
+  uniform float uExplode;
+  uniform float uAspect;
+  uniform vec2 uMouse;
+  uniform float uMouseOn;
+  uniform vec3 uWaves[${WAVES}];
+  attribute float aSeed;
+  attribute vec3 aDir;
+  attribute float aKind;
+  attribute float aAppear;
+  attribute float aTint;
+  varying float vAlpha;
+  varying float vAccent;
+
+  void main() {
+    vec3 p = position;
+    float t = uTime * (0.6 + aSeed * 0.8) + aSeed * 40.0;
+    p += vec3(sin(t), cos(t * 1.3), sin(t * 0.7)) * 0.006;
+
+    float isScreen = step(aKind, ${KIND.screen}.5);
+    float isFrame = step(${KIND.frame}.5, aKind + 1.0) * step(aKind, ${KIND.frame}.5);
+    float isBar = step(${KIND.bar}.5, aKind + 1.0) * step(aKind, ${KIND.bar}.5);
+    float isLight = step(${KIND.light}.5, aKind + 1.0) * step(aKind, ${KIND.light}.5);
+    float isText = step(${KIND.text}.5, aKind + 1.0) * step(aKind, ${KIND.text}.5);
+    float isCursor = step(${KIND.cursor}.5, aKind + 1.0) * step(aKind, ${KIND.cursor}.5);
+    float isBack = step(${KIND.back}.5, aKind + 1.0);
+
+    // Typed text: shown once the loop clock passes its moment; it pops in with a flash
+    float typed = aAppear < 0.0 ? 1.0 : step(aAppear, uClock) * (1.0 - uClear);
+    float since = uClock - aAppear;
+    float flash = aAppear < 0.0 ? 0.0 : exp(-max(since, 0.0) * 5.0) * step(0.0, since);
+    p.z += isText * flash * 0.25;
+
+    // The cursor block moves to where the next character goes
+    p.xy += isCursor * uCursor;
+
+    // A soft scan line sweeping down the screen
+    float scanY = ${(TERM.bottom + TERM.h).toFixed(2)} - fract(uTime * 0.12) * ${(TERM.h + 0.6).toFixed(2)};
+    float scan = exp(-pow((position.y - scanY) / 0.18, 2.0)) * (isScreen + isText * 0.6);
+
+    // The three title-bar lights breathe
+    float breathe = isLight * (0.5 + 0.5 * sin(uTime * 2.0 + position.x * 9.0));
+
+    // Where this dot is on screen, for the cursor glow and the tap waves
+    vec4 clip = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    vec2 screen = clip.xy / clip.w;
+    screen.x *= uAspect;
+
+    vec2 mouse = vec2(uMouse.x * uAspect, uMouse.y);
+    float glow = smoothstep(${GLOW_RADIUS.toFixed(2)}, 0.0, length(screen - mouse)) * uMouseOn;
+    glow *= glow;
+    p.z += glow * 0.18;
+
+    float wave = 0.0;
+    for (int i = 0; i < ${WAVES}; i++) {
+      float age = uWaves[i].z;
+      float radius = age * ${WAVE_SPEED.toFixed(2)};
+      vec2 at = vec2(uWaves[i].x * uAspect, uWaves[i].y);
+      float ring = (length(screen - at) - radius) / 0.06;
+      wave += exp(-ring * ring) * (1.0 - smoothstep(0.0, ${WAVE_LIFE.toFixed(2)}, age));
+    }
+    p.z += wave * 0.3;
+
+    // Explode, like the portrait
+    float e = uExplode * uExplode;
+    p += aDir * e * (2.5 + aSeed * 6.0);
+    float a = e * (aSeed - 0.5) * 2.0;
+    p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
+
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float big = 1.0;
+    big *= 1.0 - isScreen * 0.3 - isBack * 0.35;
+    big *= 1.0 + isText * 0.25 + isCursor * 0.35 + isLight * 0.4 + isFrame * 0.1;
+    gl_PointSize = uSize * big * (0.55 + aSeed * 0.9) * (1.0 + flash * 1.5 + glow * 1.1 + wave * 1.2 + scan * 0.6) / -mv.z;
+
+    // Cursor: solid while typing, blinking while it waits
+    float blink = uCursorOn;
+
+    float sparkle = step(0.985, fract(aSeed * 91.7 + floor(uTime * 1.5) * 0.13));
+    vAccent = aTint;
+    float base = 0.0;
+    base += isScreen * (0.1 + sparkle * 0.35);
+    base += isBack * 0.07;
+    base += isFrame * 0.75;
+    base += isBar * 0.22;
+    base += isLight * (1.0 + breathe * 0.9);
+    base += isText * typed * (1.05 + flash * 2.5);
+    base += isCursor * blink * 1.8;
+    vAlpha = (base + scan * 0.7 + (glow * 1.4 + min(wave, 1.0) * 1.8) * (1.0 - isCursor * (1.0 - blink)) * (1.0 - isText * (1.0 - typed))) * (1.0 - uExplode);
+  }
+`
+
+const fragmentShader = /* glsl */ `
+  uniform vec3 uColor;
+  uniform vec3 uAccent;
+  varying float vAlpha;
+  varying float vAccent;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    if (d > 0.5) discard;
+    float edge = smoothstep(0.5, 0.25, d);
+    gl_FragColor = vec4(mix(uColor, uAccent, vAccent), vAlpha * edge);
+  }
+`
+
+const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt))
+
+export function DottedTerminal({
+  visible,
+  color,
+  dark,
+  lines,
+}: {
+  visible: boolean
+  color: string
+  dark: boolean
+  lines: TerminalLine[]
+}) {
+  const group = useRef<Group>(null)
+  const inner = useRef<Group>(null) // the window itself, placed and tilted
+  const { gl, camera, raycaster } = useThree()
+
+  // The text is drawn with the site's mono font, so build once the fonts are ready
+  const [shape, setShape] = useState<TerminalShape | null>(null)
+  useEffect(() => {
+    let live = true
+    document.fonts.ready.then(() => live && setShape(buildTerminal(lines)))
+    return () => {
+      live = false
+    }
+  }, [lines])
+
+  const material = useMemo(
+    () =>
+      new ShaderMaterial({
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uClock: { value: 0 },
+          uClear: { value: 0 },
+          uCursor: { value: new Vector2() },
+          uCursorOn: { value: 0 },
+          uSize: { value: 60 },
+          uExplode: { value: 1 },
+          uAspect: { value: 1 },
+          uMouse: { value: new Vector2(9, 9) },
+          uMouseOn: { value: 0 },
+          uWaves: { value: Array.from({ length: WAVES }, () => new Vector3(0, 0, 99)) },
+          uColor: { value: new Color(color) },
+          uAccent: { value: new Color(ACCENT) },
+        },
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+
+  /** Is this screen point (-1..1) over the window? */
+  const tmp = useMemo(() => ({ ray: new Ray(), ndc: new Vector2() }), [])
+  const overWindow = (ndc: Vector2) => {
+    const g = inner.current
+    if (!g) return false
+    raycaster.setFromCamera(ndc, camera)
+    tmp.ray.copy(raycaster.ray).applyMatrix4(g.matrixWorld.clone().invert())
+    return rayHitsTerminal(tmp.ray.origin, tmp.ray.direction)
+  }
+
+  // Tap on the window → a wave from there and the water-drop sound
+  const visibleRef = useRef(visible)
+  visibleRef.current = visible
+  useEffect(() => {
+    const canvas = gl.domElement
+    const onDown = (e: PointerEvent) => {
+      if (!visibleRef.current) return
+      const rect = canvas.getBoundingClientRect()
+      const ndc = new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1)
+      if (!overWindow(ndc)) return
+      const waves = material.uniforms.uWaves.value as Vector3[]
+      const oldest = waves.reduce((a, b) => (b.z > a.z ? b : a))
+      oldest.set(ndc.x, ndc.y, 0)
+      playRipple(ndc.x)
+    }
+    canvas.addEventListener('pointerdown', onDown)
+    return () => canvas.removeEventListener('pointerdown', onDown)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, camera, raycaster, material])
+
+  const frame = useRef(0)
+  const hovering = useRef(false)
+  // The typing loop: restarts each time the slide comes on screen. Key ticks only on the first pass.
+  const loop = useRef({ clock: 0, pass: 0, lastKey: -1 })
+  const wasVisible = useRef(false)
+
+  useFrame(({ clock, pointer, size }, dt) => {
+    const u = material.uniforms
+    u.uTime.value = clock.elapsedTime
+    u.uSize.value = 26 * gl.getPixelRatio() * (size.height / 800)
+    u.uAspect.value = size.width / size.height
+    u.uExplode.value = damp(u.uExplode.value, visible ? 0 : 1, visible ? 1.4 : 2.4, dt)
+    ;(u.uColor.value as Color).lerp(new Color(color), 1 - Math.exp(-6 * dt))
+    for (const w of u.uWaves.value as Vector3[]) w.z += dt
+    material.blending = dark ? AdditiveBlending : NormalBlending
+
+    const g = group.current
+    if (g) g.rotation.y = damp(g.rotation.y, pointer.x * 0.18, 2.5, dt)
+
+    if (!shape) return
+
+    // Typing
+    const L = loop.current
+    if (visible && !wasVisible.current) Object.assign(L, { clock: 0, pass: 0, lastKey: -1 })
+    wasVisible.current = visible
+    if (visible) {
+      L.clock += dt
+      if (L.clock > shape.loop) {
+        L.clock = 0
+        L.pass++
+      }
+    }
+    u.uClock.value = L.clock
+    // the text fades out over the last half second of the hold, then the loop starts again
+    u.uClear.value = Math.min(1, Math.max(0, (L.clock - (shape.loop - 0.5)) / 0.5))
+    const cur = cursorAt(shape, L.clock)
+    ;(u.uCursor.value as Vector2).set(cur.x, cur.y)
+    const blinkOn = cur.typing || Math.sin(clock.elapsedTime * 6.5) > -0.2
+    u.uCursorOn.value = cur.shown && blinkOn && u.uClear.value < 0.5 ? 1 : 0
+    // a soft key tick for each typed character (first pass only, so it never nags)
+    if (visible && L.pass === 0 && cur.index !== L.lastKey && cur.typing) {
+      if (L.lastKey >= 0) playKeyTick()
+      L.lastKey = cur.index
+    }
+
+    // Cursor glow, only while the cursor is over the window
+    if (visible && frame.current++ % 3 === 0) {
+      tmp.ndc.set(pointer.x, pointer.y)
+      hovering.current = overWindow(tmp.ndc)
+    }
+    ;(u.uMouse.value as Vector2).lerp(pointer, 1 - Math.exp(-14 * dt))
+    u.uMouseOn.value = damp(u.uMouseOn.value, hovering.current && visible ? 1 : 0, 5, dt)
+  })
+
+  return (
+    <group ref={group}>
+      <group ref={inner} position={[0, 0, Z]} rotation={[TILT, 0, 0]}>
+        {shape && (
+          <points material={material} frustumCulled={false} renderOrder={-1}>
+            <bufferGeometry>
+              <bufferAttribute attach="attributes-position" args={[shape.positions, 3]} />
+              <bufferAttribute attach="attributes-aSeed" args={[shape.seeds, 1]} />
+              <bufferAttribute attach="attributes-aDir" args={[shape.dirs, 3]} />
+              <bufferAttribute attach="attributes-aKind" args={[shape.kind, 1]} />
+              <bufferAttribute attach="attributes-aAppear" args={[shape.appear, 1]} />
+              <bufferAttribute attach="attributes-aTint" args={[shape.accent, 1]} />
+            </bufferGeometry>
+          </points>
+        )}
+      </group>
+    </group>
+  )
+}

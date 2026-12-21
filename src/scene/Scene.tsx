@@ -3,8 +3,9 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
 import { Suspense, useRef } from 'react'
 import { Vector3 } from 'three'
-import type { Chapter } from '../content'
+import { chapters, type Chapter } from '../content'
 import { Letters } from './Letters'
+import { DottedTerminal } from './DottedTerminal'
 import { JourneyMountain } from './JourneyMountain'
 import { ParticleBust } from './ParticleBust'
 import { palette } from './palette'
@@ -33,6 +34,9 @@ function CameraRig() {
   })
   return null
 }
+
+/** What the TECH STACK terminal types (from the chapter that has one) */
+const TERMINAL_LINES = chapters.find((c) => c.terminal)?.terminal
 
 export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: boolean; burst: boolean }) {
   const colors = palette[chapter.theme]
@@ -81,6 +85,17 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
           color={colors.letter}
           dark={chapter.theme === 'dark'}
         />
+
+        {/* The TECH STACK slide's dotted terminal, typing out the stack */}
+        {/* (always mounted, so it can blow apart as you leave the slide, like the mountain) */}
+        {TERMINAL_LINES && (
+          <DottedTerminal
+            visible={ready && chapter.dots === 'terminal' && !burst}
+            color={colors.letter}
+            dark={chapter.theme === 'dark'}
+            lines={TERMINAL_LINES}
+          />
+        )}
 
         <Suspense fallback={null}>
           <Physics gravity={[0, -20, 0]}>
