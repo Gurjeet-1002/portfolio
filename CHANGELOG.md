@@ -4,6 +4,16 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — TECH STACK headline: "> Stack"
+Requested by the user: replace "Python — C++…" with "My Stack" or ">Stack", whichever suits best. Chose **> Stack**: it reads like a terminal prompt, matches the dotted terminal right next to it, and doesn't repeat the disc word the way "My Stack" would.
+- `content.ts`: `years: '> Stack'`.
+- `ChapterInfo.tsx`: a headline starting with ">" draws it as an orange mono prompt, followed by a **blinking orange block cursor** after the word. Other slides' headlines are unchanged (the orange dash and dots still work).
+- `index.css`: a `blink` keyframe for the cursor.
+
+Verified in the browser: the orange ">", "Stack", and the cursor blinking.
+
+---
+
 ## 2026-12-21 — TECH STACK: the slide's text rewritten
 Requested by the user: the third slide's placeholder hackathon text is replaced with text about the tech stack (`content.ts`):
 - **Headline:** **Python — C++…** (the dash and dots in orange): from the first language to the one he solves problems in, and on.
