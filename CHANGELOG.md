@@ -4,6 +4,41 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — HACKATHONS: the real hackathons, and their certificates
+Requested by the user: fill the fourth slide with his hackathons, and add the certificate photos at the end of the right column, opening like the Python certificate.
+
+**The hackathons** (`content.ts`, chapter `project`), in order:
+1. **HackIIITD** of ESYA'26, IIIT Delhi (team Ctrl Alt Elite)
+2. **Vivekananda Innovation Hackathon 2026**, DTU (team VibeCoders)
+3. **Clone & Conquer** at Rishihood University (2nd place)
+4. **Build & Break**, E-Summit'27 at IIT Roorkee (certificate still to come), with many more registered
+
+**Slide text:**
+- headline "**4 hackathons…**" (the … in orange: more on the way); role "Teams · build · pitch";
+- summary "My first year, spent building with a team against the clock.";
+- a paragraph naming each one, with the event names in orange. The 2nd place is mentioned in plain text, not highlighted, as he asked.
+
+**Right column:**
+- the list heading is now **Hackathons** (new optional `didLabel`), listing the four;
+- the placeholder Stack and Projects are removed;
+- **Certificates**, last: "Hackathon certificates ↗".
+
+**Certificates pop-up** (same `CertificatePanel` as the Python one):
+- one page per certificate: 01 · HackIIITD, 02 · Vivekananda Hack (`public/certificates/hackathons/`);
+- scroll, the arrow, keys or swipe move between them;
+- each page can now carry its own detail line (event, place, team) under the page list (`pages[].detail`);
+- the hint reads "Scroll for <page>" / "Back to <page>".
+
+**Orbiting tags:** the placeholders are replaced with HackIIITD, Vivekananda Hack, Clone & Conquer, Build & Break, IIIT Delhi, DTU, Rishihood, IIT Roorkee.
+
+**Timeline:** period 2025 → **2026**.
+
+**Not yet added:** the two Clone & Conquer certificates (winner and participation). They were sent as PDFs inside WhatsApp's private folder, which macOS doesn't let other apps open.
+
+Verified in the browser at 1440×810: the text and list show; the pop-up opens on HackIIITD and one scroll moves to the Vivekananda certificate, with the detail line and hint updating.
+
+---
+
 ## 2026-12-21 — HACKATHONS: a countdown clock that bursts into a laptop on a podium
 Requested by the user: the dotted scene for the fourth slide, the countdown clock + trophy idea. He asked not to make his 2nd place the centre of it (it's already on the hero and in the certificates), and to mix in a laptop and the podium, so the scene shows "winning" without a big "2".
 
