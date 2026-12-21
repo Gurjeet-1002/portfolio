@@ -20,7 +20,7 @@ export function ChapterInfo({ chapter, next, onNext }: Props) {
   return (
     <AnimatePresence mode="wait">
       <motion.div key={chapter.id} className="absolute inset-0" {...fade}>
-        <div className="pointer-events-auto absolute top-[14vh] left-5 max-w-[22rem] md:left-6">
+        <div className="pointer-events-auto absolute top-[14vh] left-5 max-w-[26rem] md:left-6">
           {chapter.kind === 'intro' && <IntroText onStart={onNext} />}
           {chapter.kind === 'chapter' && <ChapterText chapter={chapter} />}
           {chapter.kind === 'contact' && <ContactText chapter={chapter} />}
@@ -45,7 +45,7 @@ function IntroText({ onStart }: { onStart: () => void }) {
   return (
     <>
 
-      <h1 className="text-[1.7rem] leading-[1.08] font-medium tracking-tight md:text-[2.1rem]">
+      <h1 className="text-[1.5rem] leading-[1.12] font-medium tracking-tight md:text-[1.85rem]">
         <RevealLines text={site.headline} delay={0.25} />
       </h1>
 

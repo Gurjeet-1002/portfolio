@@ -31,7 +31,10 @@ export interface Chapter {
 
 export const site = {
   name: 'Gurjeet',
-  headline: 'Developer,\nhackathon builder.',
+  /** Shown in the top-left corner */
+  fullName: 'Gurjeet Singh',
+  /** One part per line; the | dividers are drawn in the accent orange. */
+  headline: 'CS Builder |\nCompetitive Programming |\nDeveloper',
   intro:
     'I build things fast and ship them before the timer runs out. Below are the places, projects and hackathons that shaped me, in order.',
   cta: 'Start the journey',

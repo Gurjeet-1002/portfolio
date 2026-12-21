@@ -55,7 +55,13 @@ export function RevealLines({ text, delay = 0, className }: { text: string; dela
             animate={{ y: 0 }}
             transition={{ duration: 0.9, ease: EASE, delay: delay + i * 0.12 }}
           >
-            {line}
+            {/* "|" dividers in the accent colour */}
+            {line.split('|').map((part, j, all) => (
+              <span key={j}>
+                {part}
+                {j < all.length - 1 && <span className="text-accent">|</span>}
+              </span>
+            ))}
           </motion.span>
         </span>
       ))}
