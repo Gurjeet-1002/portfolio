@@ -4,6 +4,23 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Faster on other laptops, and certificates open instantly
+Reported by the user: the site runs slowly on other people's laptops, and certificates take time to load.
+
+**What was slow, and what changed:**
+- **Every slide's 3D scene was drawn on every frame, even hidden ones.** The six dotted scenes (about 150,000 dots in all) only faded out when you left their slide, so the graphics card kept processing all of them. Each scene now switches itself off once it has blown away, and back on when you return. This is the biggest saving for weaker laptops.
+- **Quality now adapts to the laptop.**
+  - It starts sharp (at most 1.5× pixels, down from 2×).
+  - If the frame rate keeps dropping, it renders fewer pixels, turns off the glow and vignette, and uses smaller shadows, so slower laptops stay smooth.
+  - Shadow maps are 1024 px (512 in lite mode), down from 2048.
+- **The start screen appears almost at once.** The 3D code (three.js, physics, glow) is now a separate download that loads while the visitor is on the start screen. The page needs 140 KB compressed before it shows, down from 1.27 MB.
+- **Certificates:**
+  - Converted to WebP, at most 1500 px on the long side, which is still sharper than the pop-up shows them: 2.3 MB → 648 KB in total. The Python scorecard went from 943 KB to 249 KB.
+  - All certificates and project screenshots are fetched in the background, 3 s after arriving, while the visitor reads the first slide. A slide's own pictures are fetched as soon as it's reached. Checked: all 7 certificates were loaded before the click, and the pop-up showed its image straight away.
+- **Checked:** every slide in the production build, going forward and back (scenes switch off and come back), the certificate pop-up, and no console errors.
+
+---
+
 ## 2026-12-21 — Live on Vercel: https://gurjeetsingh-dev.vercel.app
 Requested by the user: keep the code on GitHub (Gurjeet-1002/portfolio), deploy with Vercel connected to that repo, and pick the best URL.
 
