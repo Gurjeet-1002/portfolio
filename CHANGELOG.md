@@ -4,6 +4,46 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — First project on the PROJECTS slide: Global Health Insights, with a 3D showcase
+Requested by the user: add the project with its README write-up, its link, and 3D screenshots.
+
+**The project:** Gurjeet's menu-driven pandas script (`healthcae_database.py`) has been turned into a website.
+- `analysis.py` (pandas and numpy) exports `data.json`.
+- The site has a country search, a top 3 podium, bar, bubble and donut charts drawn in SVG, and a sortable table.
+- It has its own public repo, [Gurjeet-1002/global-health-insights](https://github.com/Gurjeet-1002/global-health-insights), and is live on GitHub Pages at https://gurjeet-1002.github.io/global-health-insights/.
+
+**Slide 5 text** (`content.ts`), written from the README:
+- the headline is "Projects…" (the orange dots mean more are coming);
+- "Built, deployed and open source";
+- a summary and description of the project;
+- "What it does" (4 points);
+- its stack (Python · pandas · numpy · HTML · CSS · JavaScript · SVG · GitHub Pages).
+
+**Project card on the right** (`ChapterInfo.tsx`, `ProjectCard`):
+- The project's screenshot leans towards the cursor in 3D, with a glare, and a second screenshot sits behind it in depth.
+- It has an "Open 3D view ↗" tag, plus Live site ↗ and Code ↗ links.
+- "This portfolio" stays as a plain link below.
+
+**3D showcase pop-up** (`ProjectPanel.tsx`, new; same orange-line pop-up as the certificates):
+- **Left, the README:** the tagline, about, Live site and Code on GitHub buttons, what it does, "How it works" as a glowing 3-step pipeline (analysis.py → data.json → the website), and the stack.
+- **Right, a 3D stage:**
+  - five screenshots (Overview, Search, Top 3, Charts, Data) as browser-window cards;
+  - the front card faces you with a glare that follows the cursor;
+  - the others fan out on both sides, turned away and pushed back in depth;
+  - each card reflects on an orange perspective grid floor, with a glow behind it;
+  - the whole stack floats and leans towards the cursor.
+- **Moving between shots:** scroll, ← →, swipe, or click a card or label, with a note on each turn. There's a caption for each shot.
+- **Like the other pop-ups:** the dotted scene blasts apart behind it, and Esc, ✕ or a click outside closes it.
+
+**Screenshots:** captured from the live site at 1440 px (2×) in Chrome, with the animations finished. They're cropped per section to 1600×1000 in `public/projects/global-health/` (about 430 KB in all).
+
+Verified in the browser at 1440×810:
+- the slide text, the card and its links;
+- the showcase opens, moves to the Charts card with the keys, and closes with Esc;
+- all images load, and there are no console errors.
+
+---
+
 ## 2026-12-21 — PROJECTS: blueprint → build → exploded view → gallery (replaces the globe)
 Requested by the user: the globe didn't say "projects", so he picked a mix of three ideas: a blueprint that builds, an exploded app, and a gallery of project cards.
 
