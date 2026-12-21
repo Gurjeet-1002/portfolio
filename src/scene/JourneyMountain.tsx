@@ -1,13 +1,15 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { AdditiveBlending, Color, Group, NormalBlending, ShaderMaterial, Vector3 } from 'three'
-import { buildJourney, FLAG_LABEL, landmarkPositions, MILESTONES } from './journeyShape'
+import { buildJourney, LANDMARKS, landmarkPositions, ME_ALONG } from './journeyShape'
 
 /**
  * TRIAL: the JOURNEY slide's dotted scene, a mix of a map route and a mountain with a flag.
  * A round topographic map lies on the platform behind the letters; its back rises into mountains.
- * An orange dotted route climbs from Ludhiana past each milestone to a waving flag on the summit,
- * and a glow keeps travelling up the route. Gathers like the portrait does, and blows apart when you leave.
+ * The route climbs from the start, past a checkpoint, to "You are here" (first year, low on the
+ * mountain): that walked part is orange, with a glow that keeps walking up it into a pulsing "me".
+ * Beyond, the route goes on as a faint dotted line to a white flag on the summit, not reached yet,
+ * and a soft shimmer keeps running ahead up that path. Gathers like the portrait, and blows apart when you leave.
  */
 
 const COUNT = 52000
@@ -17,10 +19,11 @@ const vertexShader = /* glsl */ `
   uniform float uTime;
   uniform float uSize;
   uniform float uExplode;
+  uniform float uMe;       // how far along the route "me" is (0..1)
   attribute float aSeed;
   attribute vec3 aDir;
   attribute float aShade;
-  attribute float aKind;   // 0 terrain, 1 route, 2 pin, 3 flag cloth, 4 flag pole
+  attribute float aKind;   // 0 terrain, 1 route, 2 pin, 3 flag cloth, 4 flag pole, 5 me, 6 me ripple
   attribute float aAlong;  // route: 0..1 from Ludhiana to the summit; flag: 0 at the pole, 1 at the end
   varying float vAlpha;
   varying float vAccent;
@@ -36,11 +39,24 @@ const vertexShader = /* glsl */ `
     p.z += isFlag * w * 0.16;
     p.y += isFlag * w * 0.03;
 
-    // A glow travelling up the route, again and again
+    // The walked part: a glow keeps walking from the start up to "me"
     float isRoute = step(0.5, aKind) * step(aKind, 1.5);
-    float head = fract(uTime * 0.12);
-    float trail = clamp(1.0 - (head - aAlong) / 0.12, 0.0, 1.0) * step(aAlong, head);
-    float pulse = isRoute * trail * trail;
+    float walked = step(aAlong, uMe);
+    float head = fract(uTime * 0.22) * uMe * 1.08;
+    float trail = clamp(1.0 - (head - aAlong) / 0.1, 0.0, 1.0) * step(aAlong, head);
+    float pulse = isRoute * walked * trail * trail;
+    // The path ahead: a soft shimmer running on towards the peak
+    float ahead = isRoute * (1.0 - walked);
+    float head2 = uMe + fract(uTime * 0.09) * (1.0 - uMe);
+    float lure = ahead * exp(-pow((aAlong - head2) / 0.05, 2.0));
+
+    // Me: a ball that breathes, with a ring of light that keeps spreading from it
+    float isMe = step(4.5, aKind) * step(aKind, 5.5);
+    float meBeat = 0.5 + 0.5 * sin(uTime * 3.2);
+    float isRing = step(5.5, aKind);
+    float ringT = fract(uTime * 0.55 + aSeed * 0.04);
+    float ang = aAlong * 6.2832;
+    p.xz += isRing * vec2(cos(ang), sin(ang)) * (0.12 + ringT * 0.7);
 
     // Pins breathe
     float isPin = step(1.5, aKind) * step(aKind, 2.5);
@@ -55,11 +71,19 @@ const vertexShader = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float big = aKind > 0.5 ? 1.35 : 1.0;
-    gl_PointSize = uSize * big * (0.55 + aSeed * 0.9) * (1.0 + pulse * 1.4) / -mv.z;
+    big *= 1.0 - ahead * 0.15;          // the path ahead is a little finer
+    big *= 1.0 + isMe * (0.4 + meBeat * 0.5);
+    gl_PointSize = uSize * big * (0.55 + aSeed * 0.9) * (1.0 + pulse * 1.4 + lure * 0.8) / -mv.z;
 
     float sparkle = step(0.985, fract(aSeed * 91.7 + floor(uTime * 1.5) * 0.13));
-    vAccent = aKind > 0.5 && aKind < 3.5 ? 1.0 : 0.0; // route, pins and the flag cloth are orange
-    float base = aKind > 0.5 ? 0.9 + pulse * 2.0 + breathe * 0.6 : 0.12 + aShade * 1.1 + sparkle * 0.5;
+    // Orange: the walked route, the pins and me. White: the path ahead and the flag (not reached yet).
+    vAccent = (isRoute * walked + isPin + isMe + isRing) > 0.5 ? 1.0 : 0.0;
+    vAccent = max(vAccent, ahead * 0.6); // the path ahead: a pale orange, the same route but not walked yet
+    float base = 0.12 + aShade * 1.1 + sparkle * 0.5;                                  // terrain
+    if (aKind > 0.5) base = 0.9 + pulse * 2.0 + breathe * 0.6;                         // route, pins, flag
+    base = mix(base, 0.85 + lure * 1.8, ahead);                                        // the path ahead, faint
+    base = mix(base, 1.6 + meBeat * 1.2, isMe);                                        // me
+    base = mix(base, (1.0 - ringT) * 1.2, isRing);                                     // the spreading ring
     vAlpha = base * (1.0 - uExplode);
   }
 `
@@ -96,6 +120,7 @@ export function JourneyMountain({ visible, color, dark }: { visible: boolean; co
           uTime: { value: 0 },
           uSize: { value: 60 },
           uExplode: { value: 1 },
+          uMe: { value: ME_ALONG },
           uColor: { value: new Color(color) },
           uAccent: { value: new Color(ACCENT) },
         },
@@ -110,15 +135,17 @@ export function JourneyMountain({ visible, color, dark }: { visible: boolean; co
     const host = gl.domElement.parentElement
     if (!host) return
     const items = [
-      ...MILESTONES.map((m, i) => ({ title: m.title, note: m.note, anchor: marks.milestones[i], flag: false })),
-      { ...FLAG_LABEL, anchor: marks.flag, flag: true },
+      { ...LANDMARKS.start, anchor: marks.start, flag: false },
+      { ...LANDMARKS.checkpoint, anchor: marks.checkpoint, flag: false },
+      { ...LANDMARKS.me, anchor: marks.me, flag: true },
+      { ...LANDMARKS.peak, anchor: marks.peak, flag: false },
     ]
     labels.current = items.map((item) => {
       const el = document.createElement('div')
       el.className =
         'pointer-events-none absolute top-0 left-0 whitespace-nowrap rounded-full border bg-[#0b0b0c]/80 px-2 py-0.5 font-mono text-[10px] text-[#f2f2f0] opacity-0 backdrop-blur-sm transition-opacity duration-700 ' +
         (item.flag ? 'border-accent/50' : 'border-[#f2f2f0]/15')
-      el.innerHTML = `${item.title} <span class="text-accent">· ${item.note}</span>`
+      el.innerHTML = item.note ? `${item.title} <span class="text-accent">· ${item.note}</span>` : item.title
       host.appendChild(el)
       return { el, anchor: item.anchor }
     })

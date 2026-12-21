@@ -2,11 +2,12 @@ import { CatmullRomCurve3, Vector3 } from 'three'
 
 /**
  * The JOURNEY slide's dotted scene: a round topographic map lying on the platform, whose back half
- * rises into mountains. An orange dotted route winds from Ludhiana at the foot, past the milestones,
- * up to a flag on the highest peak.
+ * rises into mountains. A route climbs from the start, past a checkpoint, to where Gurjeet is now
+ * (first year, still low on the mountain), and on up to a flag on the summit he hasn't reached yet.
+ * The walked part of the route is orange; the part still ahead is faint.
  *
  * Everything is in world units on the platform (its top is y = 0, radius 6.6).
- * Each dot gets a "kind": 0 terrain, 1 route, 2 milestone pin, 3 flag cloth, 4 flag pole.
+ * Each dot gets a "kind": 0 terrain, 1 route, 2 pin, 3 flag cloth, 4 flag pole, 5 "me", 6 "me" ripple ring.
  */
 
 const MAP_RADIUS = 6.2 // the map stays on the platform
@@ -36,31 +37,36 @@ export function heightAt(x: number, z: number) {
   return Math.max(0, h)
 }
 
-/** The route, through these points (x, z). Milestones sit on some of them. */
-// It stays at the back of the map, so the letters in front never hide it.
+/**
+ * The route, through these points (x, z): one long climb with switchbacks up the main mountain,
+ * so how far along you are is how high you are. It stays at the back so the letters never hide it.
+ */
 const ROUTE = [
-  [-5.0, -4.2], // Ludhiana, at the foot of the hills
-  [-4.1, -4.5],
-  [-3.3, -4.0], // JEE, up the left hill
-  [-2.2, -3.5],
-  [-0.9, -3.2], // down through the valley
-  [1.0, -2.9],
-  [2.9, -3.3], // NST, on the right hill
-  [2.3, -4.0],
-  [0.4, -3.9], // Hackathon, high on the summit's shoulder
-  [0.7, -4.3],
-  [1.0, -4.4], // the summit and the flag
+  [-4.8, -3.9], // start, at the foot
+  [-3.5, -3.7],
+  [-2.0, -3.4], // checkpoint
+  [-0.6, -3.1],
+  [0.9, -2.9],
+  [2.3, -3.0], // me, now: first year, still low on the mountain
+  [2.5, -3.6],
+  [1.2, -3.4],
+  [-0.1, -3.7],
+  [0.2, -4.15],
+  [1.3, -4.05],
+  [1.0, -4.4], // the summit: the top of my career, not reached yet
 ] as const
 
-/** Milestones along the route: which route point, and its label. The last one is the flag. */
-export const MILESTONES = [
-  { at: 0, title: 'Ludhiana', note: '10th 92% · 12th 88%' },
-  { at: 2, title: 'JEE Main', note: 'Maths 93' },
-  { at: 6, title: 'NST, Sonipat', note: 'Semester 1 · 8 SGPA' },
-  { at: 8, title: 'Hackathon', note: '2nd place' },
-] as const
+const START = 0
+const CHECKPOINT = 2
+const ME = 5
 
-export const FLAG_LABEL = { title: 'Next peak', note: 'C++ · open source' }
+/** Labels on the map. */
+export const LANDMARKS = {
+  start: { title: 'Start', note: '' },
+  checkpoint: { title: 'Checkpoint', note: '' },
+  me: { title: 'You are here', note: '1st year' },
+  peak: { title: 'The peak', note: 'still climbing' },
+}
 
 const lift = 0.07 // the route floats just above the ground
 
@@ -69,16 +75,37 @@ function routeCurve() {
   return new CatmullRomCurve3(pts, false, 'centripetal')
 }
 
-/** World positions of the milestones and the flag top (for the labels). */
+/** Where along the route (0..1) a route point is. */
+function alongAt(curve: CatmullRomCurve3, index: number) {
+  const [x, z] = ROUTE[index]
+  let best = 0
+  let bestD = Infinity
+  for (let k = 0; k <= 400; k++) {
+    const p = curve.getPointAt(k / 400)
+    const d = (p.x - x) ** 2 + (p.z - z) ** 2
+    if (d < bestD) {
+      bestD = d
+      best = k / 400
+    }
+  }
+  return best
+}
+
+/** How far along the route "me" is (0..1): the walked part ends here. */
+export const ME_ALONG = alongAt(routeCurve(), ME)
+
+/** World positions for the labels. */
 export function landmarkPositions() {
+  const ground = (i: number, up: number) => {
+    const [x, z] = ROUTE[i]
+    return new Vector3(x, heightAt(x, z) + up, z)
+  }
   const summit = ROUTE[ROUTE.length - 1]
-  const top = heightAt(summit[0], summit[1])
   return {
-    milestones: MILESTONES.map((m) => {
-      const [x, z] = ROUTE[m.at]
-      return new Vector3(x, heightAt(x, z) + 0.75, z)
-    }),
-    flag: new Vector3(summit[0] + 0.5, top + 1.75, summit[1]),
+    start: ground(START, 0.75),
+    checkpoint: ground(CHECKPOINT, 0.75),
+    me: ground(ME, 0.6),
+    peak: new Vector3(summit[0] + 0.5, heightAt(summit[0], summit[1]) + 1.75, summit[1]),
   }
 }
 
@@ -111,14 +138,15 @@ export function buildJourney(count: number) {
   const routeDots = Math.floor(count * 0.08)
   for (let i = 0; i < routeDots; i++) {
     const u = Math.random()
-    if ((u * 60) % 1 > 0.55) continue // gaps between dashes, like a route on a map
+    // walked: dashes, like a route on a map; still ahead: a finer dotted line
+    if (u <= ME_ALONG ? (u * 60) % 1 > 0.55 : (u * 110) % 1 > 0.3) continue
     const p = curve.getPointAt(u)
     put(p.x + (Math.random() - 0.5) * 0.06, p.y + Math.random() * 0.04, p.z + (Math.random() - 0.5) * 0.06, 1, 1, u)
   }
 
-  // --- Milestone pins: a little stick and a ring on the ground
-  for (const m of MILESTONES) {
-    const [x, z] = ROUTE[m.at]
+  // --- Pins at the start and the checkpoint: a little stick, a ring on the ground and a round head
+  for (const at of [START, CHECKPOINT]) {
+    const [x, z] = ROUTE[at]
     const g = heightAt(x, z)
     for (let i = 0; i < 260; i++) put(x, g + Math.random() * 0.55, z, 1, 2) // stick
     for (let i = 0; i < 180; i++) {
@@ -133,11 +161,29 @@ export function buildJourney(count: number) {
     }
   }
 
+  // --- Me: a glowing ball of dots on the route, and dots for a ripple ring that keeps spreading from it
+  {
+    const [x, z] = ROUTE[ME]
+    const g = heightAt(x, z) + 0.18
+    for (let i = 0; i < 700; i++) {
+      const v = new Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5)
+        .normalize()
+        .multiplyScalar(0.06 + Math.random() * 0.1)
+      put(x + v.x, g + v.y, z + v.z, 1, 5)
+    }
+    for (let i = 0; i < 500; i++) put(x, g - 0.15, z, 1, 6, Math.random()) // spread out in the shader
+  }
+
+  // A trail is worn into the ground: no terrain dots right on the route, so the path reads clearly
+  const trail = Array.from({ length: 300 }, (_, k) => curve.getPointAt(k / 299))
+  const onTrail = (x: number, z: number) => trail.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 0.13 * 0.13)
+
   // --- Terrain: fill the map, more dots on contour lines (topographic map look) and on the mountains
   while (n < flagFrom) {
     const x = (Math.random() * 2 - 1) * MAP_RADIUS
     const z = BACK_EDGE - Math.random() * (MAP_RADIUS + BACK_EDGE + 0.6) * 1.8
     if (x * x + z * z > MAP_RADIUS * MAP_RADIUS || z > BACK_EDGE) continue
+    if (onTrail(x, z)) continue
     const h = heightAt(x, z)
     // contour lines every 0.45 units of height
     const c = Math.abs(((h / 0.45) % 1) - 0.5) * 2 // 1 on a contour line, 0 between
