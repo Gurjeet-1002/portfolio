@@ -26,7 +26,7 @@ export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap, onOpen
       <motion.div key={chapter.id} className="absolute inset-0" {...fade}>
         {/* The text column is a little narrower beside the TECH STACK terminal, so it never runs under it */}
         <div
-          className={`pointer-events-auto absolute top-[14vh] left-5 md:left-6 ${chapter.dots === 'terminal' ? 'max-w-[24rem]' : 'max-w-[29rem]'}`}
+          className={`pointer-events-auto absolute top-[14vh] left-5 md:left-6 ${chapter.dots === 'terminal' || chapter.dots === 'hackathon' ? 'max-w-[24rem]' : 'max-w-[29rem]'}`}
         >
           {chapter.kind === 'intro' && <IntroText onStart={onNext} onResume={onResume} />}
           {chapter.kind === 'chapter' && <ChapterText chapter={chapter} />}

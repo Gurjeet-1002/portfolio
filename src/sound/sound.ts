@@ -354,3 +354,29 @@ export function playKeyTick() {
   src.stop(t + 0.05)
   glide(ac, out, t, 0.04, 'sine', 180, 120, 0.12)
 }
+
+/* ---------- Hackathon clock ---------- */
+
+/** One of the last ten seconds on the hackathon clock: a short, clean "tock", higher as it nears zero. */
+export function playClockTick(left: number) {
+  const ac = audio()
+  if (!ac) return
+  const t = ac.currentTime + 0.005
+  const out = panelOut(ac, 0.3)
+  const f = 880 + (10 - Math.max(0, Math.min(10, left))) * 45
+  glide(ac, out, t, 0.09, 'square', f, f * 0.98, 0.05)
+  glide(ac, out, t, 0.05, 'sine', 240, 160, 0.14)
+}
+
+/** The clock hits zero and the work is in: a soft rising three-note "submitted" chime with a shimmer. */
+export function playSubmit() {
+  const ac = audio()
+  if (!ac) return
+  const t = ac.currentTime + 0.01
+  const out = panelOut(ac, 0.5)
+  ;[659.3, 830.6, 987.8].forEach((f, i) => {
+    glide(ac, out, t + i * 0.09, 0.9 - i * 0.1, 'triangle', f, f, 0.2)
+    glide(ac, out, t + i * 0.09, 0.5, 'sine', f * 2, f * 2, 0.05)
+  })
+  sweep(ac, out, t + 0.2, 0.9, 'bandpass', 1800, 6000, 0.08)
+}

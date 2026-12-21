@@ -58,7 +58,9 @@ export interface Chapter {
   /** The big word made of 3D letters on the platform (Step 4) */
   word: string
   /** A dotted scene shown behind the letters on this chapter (trial) */
-  dots?: 'journey' | 'terminal'
+  dots?: 'journey' | 'terminal' | 'hackathon'
+  /** Tags orbiting the HACKATHONS slide's dotted clock */
+  orbit?: string[]
   /** For the terminal: the commands it types and what they print */
   terminal?: TerminalLine[]
   /** For the terminal: the tech tags floating around it */
@@ -250,6 +252,10 @@ export const chapters: Chapter[] = [
     period: '2025',
     label: 'Hackathons',
     word: 'HACKATHONS',
+    // A countdown clock that bursts into a laptop on a podium (DottedHackathon)
+    dots: 'hackathon',
+    // placeholders until the real hackathon names are in
+    orbit: ['Hackathon 01', 'Hackathon 02', 'Hackathon 03', 'Hackathon 04', 'Idea', 'Build', 'Pitch', 'Ship'],
     years: '2025',
     role: 'Solo, full stack',
     summary: 'A project I built end to end, from the first idea to deploy.',

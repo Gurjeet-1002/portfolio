@@ -5,6 +5,7 @@ import { Suspense, useRef } from 'react'
 import { Vector3 } from 'three'
 import { chapters, type Chapter } from '../content'
 import { Letters } from './Letters'
+import { DottedHackathon } from './DottedHackathon'
 import { DottedTerminal } from './DottedTerminal'
 import { JourneyMountain } from './JourneyMountain'
 import { ParticleBust } from './ParticleBust'
@@ -38,6 +39,8 @@ function CameraRig() {
 /** What the TECH STACK terminal types (from the chapter that has one) */
 const TERMINAL_LINES = chapters.find((c) => c.terminal)?.terminal
 const TERMINAL_TAGS = chapters.find((c) => c.tags)?.tags ?? []
+/** The tags orbiting the HACKATHONS clock */
+const HACKATHON_TAGS = chapters.find((c) => c.orbit)?.orbit ?? []
 
 export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: boolean; burst: boolean }) {
   const colors = palette[chapter.theme]
@@ -98,6 +101,14 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
             tags={TERMINAL_TAGS}
           />
         )}
+
+        {/* The HACKATHONS slide: a countdown clock that bursts into a laptop on a podium */}
+        <DottedHackathon
+          visible={ready && chapter.dots === 'hackathon' && !burst}
+          color={colors.letter}
+          dark={chapter.theme === 'dark'}
+          tags={HACKATHON_TAGS}
+        />
 
         <Suspense fallback={null}>
           <Physics gravity={[0, -20, 0]}>
