@@ -4,6 +4,13 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — TECH STACK: a Stack row in the right column
+Requested by the user: add the "Stack" heading with his stack as chips on the third slide (`content.ts`, `stack` on the TECH STACK chapter). It sits between "What I did" and "Certificates", in the same outlined mono chips as before, and lists the same ten tools as the tags orbiting the terminal: **Python, C++, NumPy, pandas, matplotlib, Git, GitHub, HTML, VS Code, Terminal**.
+
+Verified in the browser: the heading and all ten chips show, fitting in two rows.
+
+---
+
 ## 2026-12-21 — Slide 4 becomes HACKATHONS, in the dark theme
 Requested by the user: start on the fourth slide by giving it the same theme as slides 1–3, with HACKATHONS on the disc (`content.ts`, chapter `project`):
 - `theme: 'light'` → **`'dark'`**: the same black background, grid room, white letters and disc as the first three slides.
