@@ -4,6 +4,22 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — JOURNEY: no labels, glowing dots, hover and tap like the portrait; sound on arrival
+Requested by the user: no labels on the route, just glowing dots (a start dot, 2–3 checkpoint dots, and a bigger, brighter dot for "I am here"). The mountain should react to hover and tap exactly like the portrait on the hero. And the slide sound should play when the site arrives after Enter, as the portrait appears.
+- **Labels removed:** Start, Checkpoint, You are here and The peak are gone, together with `LANDMARKS`, `landmarkPositions` and the label code.
+- **Glowing dots on the route** (`journeyShape.ts`): the old pins (stick, ring, head) are replaced by small **orange balls of dots** that gently breathe, at the start and two checkpoints (`CHECKPOINTS = [0, 2, 4]`). The **"me" dot** is bigger (1,100 dots, up to 0.22 units across) and the **brightest** thing on the map, beating, with its ring of light still spreading.
+- **Hover glow** (`JourneyMountain.tsx`): dots near the cursor get brighter, bigger and lift slightly, like on the portrait. It only shows while the cursor is over the map or mountains. That is a ray march against the terrain height (`rayHitsMap` in `journeyShape.ts`), checked every third frame.
+- **Tap wave and sound:** a tap on the mountain sends a bright ring of light out from that spot across the whole scene (up to 3 at once, 2.2 s each) and plays the same **water-drop sound** (`playRipple`), panned to the side you tapped. Clicks on empty space do nothing. Glow and waves are measured on screen, so they feel the same as on the portrait.
+- **Arrival sound** (`App.tsx`): when the intro ends and the portrait gathers, the same **gust of air and dust** as changing slides plays (`playScrollAir`). Silent after "Enter without sound".
+
+Verified in the browser:
+- after a real Enter click, the arrival gust plays (42 sound pieces, with the audio running);
+- JOURNEY shows no labels, only the start, two checkpoint dots and the bigger "me" dot;
+- hovering lights up the dots under the cursor;
+- a tap on the mountain makes the wave and the water-drop sound (9 tones), while a click on empty space makes neither.
+
+---
+
 ## 2026-12-21 — JOURNEY trial reframed: "You are here", the peak not reached yet; louder tap sound
 Requested by the user: drop the Ludhiana / JEE / NST / Hackathon labels, and show instead that, as a first-year student, Gurjeet is still on the way: a start, a checkpoint, where he is now, and the top of his career still ahead. Also reported: no sound when tapping the portrait on the first slide.
 
