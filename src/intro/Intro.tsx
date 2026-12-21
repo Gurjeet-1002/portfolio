@@ -303,13 +303,15 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
               onClick={() => enter(true)}
               className="group relative flex size-20 cursor-pointer items-center justify-center rounded-full border border-[#f2f2f0]/60 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors hover:bg-[#f2f2f0] hover:text-[#0b0b0c]"
             >
-              <span className="absolute inset-0 animate-ping rounded-full border border-[#f2f2f0]/30 [animation-duration:2.2s]" />
+              {/* The pulsing ring grows past the button, so it must not catch clicks meant for other buttons */}
+              <span className="pointer-events-none absolute inset-0 animate-ping rounded-full border border-[#f2f2f0]/30 [animation-duration:2.2s]" />
               Enter
             </button>
             <button
               onClick={() => enter(false)}
-              className="mt-5 cursor-pointer font-mono text-[10px] tracking-wide text-[#f2f2f0]/45 transition-colors hover:text-[#f2f2f0]"
+              className="mt-20 flex cursor-pointer items-center gap-2 rounded-full border border-[#f2f2f0]/15 px-3 py-1.5 font-mono text-[10px] tracking-wide text-[#f2f2f0]/50 transition-colors hover:border-[#f2f2f0]/40 hover:text-[#f2f2f0]"
             >
+              <span aria-hidden>🔇</span>
               Enter without sound
             </button>
             <p className="absolute bottom-6 font-mono text-[10px] text-[#f2f2f0]/35">Best with sound on 🎧</p>
