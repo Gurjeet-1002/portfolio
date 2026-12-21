@@ -4,6 +4,20 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Python certificate: the certificate first, then the scorecard
+Requested by the user: add the Python certificate itself next to the scorecard. The certificate opens first, and an arrow or scrolling takes you to the scorecard.
+- **The image** (`public/certificates/python-certificate.jpg`, 1800 × 2503, new): the Ivy Institute of Advanced Education "Certified that…" certificate, Grade A+. It got the same clean-up as the scorecard: straightened from the photo (the paper's corners mapped onto a rectangle, the blanket around it cropped off), evenly lit like a scan, and sharpened; the QR code, signatures and verification number are crisp. The scorecard is renamed `python-scorecard.jpg`.
+- **Data** (`content.ts`): a certificate now has `pages` (label + image, in order: Certificate, Scorecard) instead of one `image`, and `verify` (the institute's verify page and verification no. 37CCI537).
+- **The pop-up** (`CertificatePanel.tsx`):
+  - always opens on the certificate;
+  - **scroll down**, press **↓ / → / Page Down / Space**, swipe up, or click **"Scroll for the scorecard ↓"** (the arrow bobs) to go to the scorecard; on the scorecard it reads **"↑ Back to the certificate"**, and scrolling up / ↑ goes back;
+  - the pages slide up and away like paper in a stack (slight turn and scale), with a soft note each turn (`playMapStep`);
+  - the left column lists **01 · Certificate / 02 · Scorecard** with an orange line on the current one (click to jump), "Open full size ↗" for the page you're on, and a **Verify ↗** button to the institute's verification page with the verification number under it.
+
+Verified in the browser at 1440×810: opens on the certificate with the hint; one scroll goes to the scorecard (2 oscillators, the hint turns to "Back"); ↑ returns; clicking the arrow goes forward again; closing and reopening starts on the certificate.
+
+---
+
 ## 2026-12-21 — TECH STACK: the health data project removed
 Requested by the user: remove everything about the health data project (Global Health Insights Dashboard) from the third slide (`content.ts`):
 - **Terminal:** `python3 health_dashboard.py` → "loading data · plotting insights… / dashboard ready ✓" is replaced by **`python3 -m pip list`** → **"matplotlib · numpy · pandas ✓"**. It still lights up the Python, NumPy, pandas and matplotlib tags.
