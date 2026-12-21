@@ -4,6 +4,34 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Certificate pop-up made reliable on any laptop
+Reported by the user: the Core Python certificate still sometimes doesn't load, and sometimes the whole screen goes black, even though the frame rate is fine. They asked for a strict fix for every kind of PC.
+
+**Why:**
+- Opening a pop-up asked the graphics card for the most work at exactly that moment. It drew the 3D scene bursting apart behind the panel, with the glow effect at 4× anti-aliasing. It also animated the panel and decoded the certificate on top.
+- The previous change also kept every preloaded picture decoded in memory, about 100 MB on a low-memory laptop.
+- When a browser's graphics process runs out of room it drops its work, and the whole tab flashes black or pictures fail to appear.
+- If the picture download failed or stalled, the panel just stayed black, with nothing to tell you or try again.
+
+**What changed:**
+- **The 3D freezes behind any pop-up** (`src/scene/Scene.tsx`). Once its dots have blown apart (1.3 s), the scene stops rendering: the last frame stays on screen and the graphics card does no work. It comes back when the pop-up closes, with its clock reset so the dots gather smoothly instead of jumping.
+- **Lighter glow:** 2× anti-aliasing instead of 4×.
+- **Pictures are no longer held decoded in memory** (`src/App.tsx`). They are only downloaded ahead into the browser's cache, which is still instant to show and costs no memory.
+- **The certificate never shows as a black box** (`src/components/CertificatePanel.tsx`):
+  - a spinner with "Loading certificate…" while it downloads;
+  - an automatic retry if it fails or stalls for 6 s, up to 3 tries;
+  - if all tries fail, "Couldn't load the picture here" with a link to open it in a new tab;
+  - the picture stays hidden until it has really loaded, so a broken-image icon never shows.
+
+**Checked:**
+- Core Python certificate: the picture is visible 7 ms after the click, and its scorecard page works too.
+- All 5 hackathon certificates show.
+- After closing a pop-up, the 3D unfreezes and the dots gather back smoothly.
+- With the file deliberately missing: the loader showed, then 2 retries, then the fallback link. The broken-image icon stayed hidden.
+- No console errors.
+
+---
+
 ## 2026-12-21 — Certificates show up straight away, not after a black second
 Reported by the user: on their Mac, in Chrome, opening a certificate still shows a black page, and the image loads late.
 
