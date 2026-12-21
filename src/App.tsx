@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ChapterInfo } from './components/ChapterInfo'
 import { CustomCursor } from './components/CustomCursor'
+import { FpsMeter, showFps } from './components/FpsMeter'
 import { ResetLetters } from './components/LetterControls'
 import { Timeline } from './components/Timeline'
 import { TopBar } from './components/TopBar'
@@ -132,6 +133,8 @@ export default function App() {
       <ProjectPanel project={project} number={projectNumber(project)} onClose={closeProject} />
       <JourneyMapPanel open={mapOpen} onClose={closeMap} stops={chapters.find((c) => c.stops)?.stops ?? []} />
       <CustomCursor />
+      {/* a speed meter for testing on other laptops: only with ?fps on the link */}
+      {showFps && <FpsMeter />}
       <Intro onArrive={arrive} />
     </>
   )

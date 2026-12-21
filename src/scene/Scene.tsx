@@ -13,6 +13,7 @@ import { DottedTerminal } from './DottedTerminal'
 import { JourneyMountain } from './JourneyMountain'
 import { ParticleBust } from './ParticleBust'
 import { palette } from './palette'
+import { renderInfo } from '../components/FpsMeter'
 import { Platform } from './Platform'
 import { Room } from './Room'
 
@@ -54,12 +55,23 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
   // so slower laptops stay smooth.
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1.5))
   const [lite, setLite] = useState(false)
+  // for the ?fps speed meter
+  renderInfo.quality = lite ? 'lite' : 'high'
+  renderInfo.dpr = dpr
   return (
     <div className="fixed inset-0">
       <Canvas
         shadows
         dpr={dpr}
         gl={{ powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => {
+          // the graphics chip's name, for the ?fps speed meter
+          const ctx = gl.getContext()
+          const info = ctx.getExtension('WEBGL_debug_renderer_info')
+          renderInfo.gpu = String(info ? ctx.getParameter(info.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER))
+            .replace(/^ANGLE \((.*)\)$/, '$1')
+            .replace(/, (or similar|Unspecified Version).*$/, '')
+        }}
         camera={{ position: [0, 6.2, 19], fov: 36 }}
       >
         <PerformanceMonitor
