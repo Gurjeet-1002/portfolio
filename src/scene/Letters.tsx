@@ -7,7 +7,7 @@ import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js'
 import { letterStore, useLetterStore } from './letterStore'
 import { PLATFORM, ROOM } from './palette'
 
-const FONT_URL = '/fonts/anton.typeface.json'
+const FONT_URL = `${import.meta.env.BASE_URL}fonts/anton.typeface.json`
 
 // Layout
 // The word's width never goes past this. Short words (GURJEET, JOURNEY) are limited by MAX_HEIGHT

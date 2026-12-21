@@ -3,6 +3,9 @@
 
 export type Theme = 'dark' | 'light'
 
+/** A file from public/, wherever the site is served from (e.g. /portfolio/ on GitHub Pages) */
+const asset = (path: string) => import.meta.env.BASE_URL + path
+
 export interface Project {
   name: string
   url?: string
@@ -296,8 +299,8 @@ export const chapters: Chapter[] = [
         detail: 'Apr – Jun 2026 · Grade A+ · 848 / 1000',
         // the originals, straightened and cleaned up from photos: the certificate first, then the scorecard
         pages: [
-          { label: 'Certificate', image: '/certificates/python-certificate.jpg' },
-          { label: 'Scorecard', image: '/certificates/python-scorecard.jpg' },
+          { label: 'Certificate', image: asset('certificates/python-certificate.jpg') },
+          { label: 'Scorecard', image: asset('certificates/python-scorecard.jpg') },
         ],
         verify: { url: 'https://www.ivyinstitute.in/verify-certificate', code: '37CCI537' },
       },
@@ -337,27 +340,27 @@ export const chapters: Chapter[] = [
         pages: [
           {
             label: 'HackIIITD',
-            image: '/certificates/hackathons/hackiiitd-esya26.jpg',
+            image: asset('certificates/hackathons/hackiiitd-esya26.jpg'),
             detail: 'ESYA’26, IIIT Delhi · team Ctrl Alt Elite',
           },
           {
             label: 'Vivekananda Hack',
-            image: '/certificates/hackathons/vivekananda-hackathon-2026.jpg',
+            image: asset('certificates/hackathons/vivekananda-hackathon-2026.jpg'),
             detail: 'Vivekananda Innovation Hackathon 2026, DTU · team VibeCoders',
           },
           {
             label: 'Clone & Conquer · 2nd',
-            image: '/certificates/hackathons/clone-and-conquer-winner.jpg',
+            image: asset('certificates/hackathons/clone-and-conquer-winner.jpg'),
             detail: 'Clone and Conquer, Rishihood · 2nd place · 29 Nov 2026',
           },
           {
             label: 'Clone & Conquer',
-            image: '/certificates/hackathons/clone-and-conquer-participation.jpg',
+            image: asset('certificates/hackathons/clone-and-conquer-participation.jpg'),
             detail: 'Clone and Conquer, Rishihood · participation · 29 Nov 2026',
           },
           {
             label: 'On stage',
-            image: '/certificates/hackathons/clone-and-conquer-team.jpg',
+            image: asset('certificates/hackathons/clone-and-conquer-team.jpg'),
             detail: 'Clone and Conquer at Rishihood, with the OSEN × Craftora team · 29 Nov 2026',
           },
         ],
@@ -412,11 +415,11 @@ export const chapters: Chapter[] = [
           live: 'https://gurjeet-1002.github.io/global-health-insights/',
           repo: 'https://github.com/Gurjeet-1002/global-health-insights',
           shots: [
-            { label: 'Overview', image: '/projects/global-health/overview.jpg', caption: 'The headline and the totals: 7 countries, 282M cases, 2.9M deaths, 1.03% overall mortality.' },
-            { label: 'Search', image: '/projects/global-health/search.jpg', caption: 'Look up a country: its numbers, its ranks, and ▲▼ against the overall rate.' },
-            { label: 'Top 3', image: '/projects/global-health/top3.jpg', caption: 'The three highest mortality rates, as a podium. Click one to open it.' },
-            { label: 'Charts', image: '/projects/global-health/charts.jpg', caption: 'Bars, bubbles and a donut, all drawn by hand in SVG and CSS. No chart library.' },
-            { label: 'Data', image: '/projects/global-health/table.jpg', caption: 'Every number in one table, sortable by any column.' },
+            { label: 'Overview', image: asset('projects/global-health/overview.jpg'), caption: 'The headline and the totals: 7 countries, 282M cases, 2.9M deaths, 1.03% overall mortality.' },
+            { label: 'Search', image: asset('projects/global-health/search.jpg'), caption: 'Look up a country: its numbers, its ranks, and ▲▼ against the overall rate.' },
+            { label: 'Top 3', image: asset('projects/global-health/top3.jpg'), caption: 'The three highest mortality rates, as a podium. Click one to open it.' },
+            { label: 'Charts', image: asset('projects/global-health/charts.jpg'), caption: 'Bars, bubbles and a donut, all drawn by hand in SVG and CSS. No chart library.' },
+            { label: 'Data', image: asset('projects/global-health/table.jpg'), caption: 'Every number in one table, sortable by any column.' },
           ],
         },
       },
@@ -444,12 +447,12 @@ export const chapters: Chapter[] = [
           live: 'https://gurjeet-1002.github.io/codeforces-tracker/',
           repo: 'https://github.com/Gurjeet-1002/codeforces-tracker',
           shots: [
-            { label: 'Overview', image: '/projects/codeforces-tracker/overview.jpg', caption: 'Search any handle. It opens on mine: newbie, 398 after the first rated contest.' },
-            { label: 'Activity', image: '/projects/codeforces-tracker/activity.jpg', caption: '85 problems solved, 52% acceptance, an 11-day best streak, and a year of activity.' },
-            { label: 'Rating', image: '/projects/codeforces-tracker/rating.jpg', caption: 'An interactive chart: every solve by date and difficulty, the average-difficulty trend, contest rating and a goal line for Pupil. Hover for details, click to open, zoom and switch layers.' },
-            { label: 'Difficulty', image: '/projects/codeforces-tracker/difficulty.jpg', caption: 'Solves at each rating from 800 up, coloured by rank.' },
-            { label: 'Topics', image: '/projects/codeforces-tracker/topics.jpg', caption: 'Most-solved tags, weak topics by acceptance, and common topics still to learn.' },
-            { label: 'Recent', image: '/projects/codeforces-tracker/recent.jpg', caption: 'The latest new solves, each a link to the problem on Codeforces.' },
+            { label: 'Overview', image: asset('projects/codeforces-tracker/overview.jpg'), caption: 'Search any handle. It opens on mine: newbie, 398 after the first rated contest.' },
+            { label: 'Activity', image: asset('projects/codeforces-tracker/activity.jpg'), caption: '85 problems solved, 52% acceptance, an 11-day best streak, and a year of activity.' },
+            { label: 'Rating', image: asset('projects/codeforces-tracker/rating.jpg'), caption: 'An interactive chart: every solve by date and difficulty, the average-difficulty trend, contest rating and a goal line for Pupil. Hover for details, click to open, zoom and switch layers.' },
+            { label: 'Difficulty', image: asset('projects/codeforces-tracker/difficulty.jpg'), caption: 'Solves at each rating from 800 up, coloured by rank.' },
+            { label: 'Topics', image: asset('projects/codeforces-tracker/topics.jpg'), caption: 'Most-solved tags, weak topics by acceptance, and common topics still to learn.' },
+            { label: 'Recent', image: asset('projects/codeforces-tracker/recent.jpg'), caption: 'The latest new solves, each a link to the problem on Codeforces.' },
           ],
         },
       },
@@ -477,12 +480,12 @@ export const chapters: Chapter[] = [
           live: 'https://gurjeet-1002.github.io/dsa-visualizer/',
           repo: 'https://github.com/Gurjeet-1002/dsa-visualizer',
           shots: [
-            { label: 'Overview', image: '/projects/dsa-visualizer/overview.jpg', caption: 'Pick an algorithm, press play, and watch the bars and the Python move together.' },
-            { label: 'Quick sort', image: '/projects/dsa-visualizer/quick.jpg', caption: 'Quick sort with the first number as the pivot: i and j close in, and line 7 of my partition() is running.' },
-            { label: 'Merge sort', image: '/projects/dsa-visualizer/merge.jpg', caption: 'Merge sort writes a merged range back in order, with its result list shown underneath.' },
-            { label: 'Race', image: '/projects/dsa-visualizer/race.jpg', caption: 'All five sorts race on the same numbers. Merge and quick sort are already done.' },
-            { label: 'Rotate by k', image: '/projects/dsa-visualizer/rotate.jpg', caption: 'Rotate by k with three reversals: left and right swap the ends and move inwards.' },
-            { label: 'Compare', image: '/projects/dsa-visualizer/compare.jpg', caption: 'Every algorithm side by side: best, average and worst time, space, stability and real operation counts.' },
+            { label: 'Overview', image: asset('projects/dsa-visualizer/overview.jpg'), caption: 'Pick an algorithm, press play, and watch the bars and the Python move together.' },
+            { label: 'Quick sort', image: asset('projects/dsa-visualizer/quick.jpg'), caption: 'Quick sort with the first number as the pivot: i and j close in, and line 7 of my partition() is running.' },
+            { label: 'Merge sort', image: asset('projects/dsa-visualizer/merge.jpg'), caption: 'Merge sort writes a merged range back in order, with its result list shown underneath.' },
+            { label: 'Race', image: asset('projects/dsa-visualizer/race.jpg'), caption: 'All five sorts race on the same numbers. Merge and quick sort are already done.' },
+            { label: 'Rotate by k', image: asset('projects/dsa-visualizer/rotate.jpg'), caption: 'Rotate by k with three reversals: left and right swap the ends and move inwards.' },
+            { label: 'Compare', image: asset('projects/dsa-visualizer/compare.jpg'), caption: 'Every algorithm side by side: best, average and worst time, space, stability and real operation counts.' },
           ],
         },
       },

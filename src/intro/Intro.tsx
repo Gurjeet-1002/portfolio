@@ -307,12 +307,12 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="mb-8 font-mono text-[10px] tracking-[0.3em] text-[#f2f2f0]/45 uppercase">
-              Gurjeet · Portfolio · {new Date().getFullYear()}
+            <p className="mb-10 font-mono text-xs tracking-[0.35em] text-[#f2f2f0]/55 uppercase">
+              Gurjeet Portfolio
             </p>
             <button
               onClick={() => enter(true)}
-              className="group relative flex size-20 cursor-pointer items-center justify-center rounded-full border border-[#f2f2f0]/60 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors hover:bg-[#f2f2f0] hover:text-[#0b0b0c]"
+              className="group relative flex size-36 cursor-pointer items-center justify-center rounded-full border-2 border-[#f2f2f0]/70 font-mono text-base font-semibold tracking-[0.3em] uppercase shadow-[0_0_60px_rgba(255,91,31,0.18)] transition-all duration-300 hover:scale-105 hover:border-accent hover:bg-accent hover:text-[#0b0b0c] hover:shadow-[0_0_80px_rgba(255,91,31,0.55)] md:size-44 md:text-lg"
             >
               {/* The pulsing ring grows past the button, so it must not catch clicks meant for other buttons */}
               <span className="pointer-events-none absolute inset-0 animate-ping rounded-full border border-[#f2f2f0]/30 [animation-duration:2.2s]" />
@@ -320,7 +320,7 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
             </button>
             <button
               onClick={() => enter(false)}
-              className="mt-20 flex cursor-pointer items-center gap-2 rounded-full border border-[#f2f2f0]/15 px-3 py-1.5 font-mono text-[10px] tracking-wide text-[#f2f2f0]/50 transition-colors hover:border-[#f2f2f0]/40 hover:text-[#f2f2f0]"
+              className="mt-16 flex cursor-pointer items-center gap-2 rounded-full border border-[#f2f2f0]/15 px-3 py-1.5 font-mono text-[10px] tracking-wide text-[#f2f2f0]/50 transition-colors hover:border-[#f2f2f0]/40 hover:text-[#f2f2f0]"
             >
               <span aria-hidden>🔇</span>
               Enter without sound
@@ -373,7 +373,7 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: WARP_AFTER - HOLD - 0.1 }}
             >
-              Gurjeet · Portfolio · {new Date().getFullYear()}
+              Gurjeet Portfolio
             </motion.p>
           </motion.div>
         )}

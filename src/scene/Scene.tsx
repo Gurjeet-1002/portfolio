@@ -1,5 +1,6 @@
 import { Environment, Lightformer } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
+import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import { Physics } from '@react-three/rapier'
 import { Suspense, useRef } from 'react'
 import { Vector3 } from 'three'
@@ -29,8 +30,10 @@ function CameraRig() {
     const k = 1 - Math.exp(-delta * 2.2)
     const o = orbit.current
     const aspect = size.width / size.height
-    o.yaw += (-pointer.x * ORBIT - o.yaw) * k
-    o.height += (5.6 + pointer.y * 1.2 - o.height) * k
+    // a slow drift on top, so the stage keeps breathing even when the cursor is still
+    const t = performance.now() / 1000
+    o.yaw += (-pointer.x * ORBIT + Math.sin(t * 0.17) * 0.035 - o.yaw) * k
+    o.height += (5.6 + pointer.y * 1.2 + Math.sin(t * 0.23) * 0.18 - o.height) * k
     o.distance += (Math.min(55, Math.max(20, 34 / aspect)) - o.distance) * k
     camera.position.set(Math.sin(o.yaw) * o.distance, o.height, Math.cos(o.yaw) * o.distance)
     camera.lookAt(LOOK_AT)
@@ -136,6 +139,13 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
         </Suspense>
 
         <CameraRig />
+
+        {/* A soft glow on everything bright (the dots, sparks, orange accents and letter highlights),
+            and darker corners that pull the eye to the middle of the stage */}
+        <EffectComposer multisampling={4}>
+          <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.78} luminanceSmoothing={0.2} radius={0.65} />
+          <Vignette offset={0.28} darkness={0.62} eskil={false} />
+        </EffectComposer>
       </Canvas>
     </div>
   )

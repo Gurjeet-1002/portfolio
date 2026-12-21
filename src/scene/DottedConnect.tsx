@@ -415,15 +415,16 @@ export function DottedConnect({
     if (inner.current) inner.current.rotation.y = Math.sin(t * 0.3) * 0.12
     // the halo behind the core swells on each beat
     if (halo.current) {
-      const k = 5.2 + u.uBeat.value * 1.6
+      const k = 3.6 + u.uBeat.value * 1.4
       halo.current.scale.set(k, k, 1)
-      haloMat.opacity = (dark ? 0.55 + u.uBeat.value * 0.45 : 0) * (1 - u.uExplode.value)
+      haloMat.opacity = (dark ? 0.16 + u.uBeat.value * 0.3 : 0) * (1 - u.uExplode.value)
     }
 
     // the icons ride their orbits (they slow down while one is hovered)
     const icons = u.uIcons.value as Vector3[]
     const hots = u.uHot.value as number[]
-    const shown = 1 - u.uExplode.value
+    // on phones the slide lists every app as an icon grid, so the orbiting ones step aside
+    const shown = (1 - u.uExplode.value) * (size.width < 640 ? 0 : 1)
     contacts.forEach((_, i) => {
       const { p: o, a: ang } = iconOrbit(i, contacts.length, t)
       icons[i].copy(o)

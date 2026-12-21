@@ -177,10 +177,30 @@ function ContactText({ chapter }: { chapter: Chapter }) {
     <>
       <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">{chapter.summary}</h2>
       <p className="mt-4 text-sm text-fg/75">{chapter.description}</p>
-      {/* Profiles on the left; email and phone on the right (below them on smaller screens) */}
-      <ContactList side="online" title="Find me online" from={-1} />
-      <div className="lg:hidden">
-        <ContactList side="direct" title="Write or call" from={-1} />
+      {/* Profiles on the left; email and phone on the right (below them on tablets) */}
+      <div className="hidden sm:block">
+        <ContactList side="online" title="Find me online" from={-1} />
+        <div className="lg:hidden">
+          <ContactList side="direct" title="Write or call" from={-1} />
+        </div>
+      </div>
+      {/* On phones: every app as an icon, four to a row, so it all fits above the timeline */}
+      <div className="mt-6 grid grid-cols-4 gap-x-2 gap-y-4 sm:hidden">
+        {contacts.map((c, i) => (
+          <motion.a
+            key={c.id}
+            href={c.url}
+            target={c.url.startsWith('http') ? '_blank' : undefined}
+            rel="noreferrer"
+            initial={{ opacity: 0, y: 14, rotateX: 50 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.15 + i * 0.05 }}
+            className="flex flex-col items-center gap-1.5 text-center"
+          >
+            <SocialIcon id={c.id} className="size-12 rounded-[12px] shadow-[0_8px_18px_rgba(0,0,0,0.55)]" />
+            <span className="font-mono text-[9px] leading-tight text-fg/70">{c.label}</span>
+          </motion.a>
+        ))}
       </div>
     </>
   )
