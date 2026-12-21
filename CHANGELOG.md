@@ -4,6 +4,16 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Hero: full name and new role line
+Requested by the user:
+- **Top-left name** is now **"Gurjeet Singh"** (new `site.fullName` in `content.ts`), a little bigger and bolder: 13px, or 14px on wider screens, semibold, up from 11px regular (`TopBar.tsx`). It still scrambles on load and on hover.
+- **Role line** is now **"CS Builder | Competitive Programming | Developer"** (`site.headline`). It is shown one part per line, so it fits the text column and keeps the line-by-line reveal. The **"|" dividers are in the accent orange** (`RevealLines` in `HeroBits.tsx`).
+- To fit "Competitive Programming |" on one line, the headline is slightly smaller (1.85rem on desktop, was 2.1rem) and the text column wider (26rem, was 22rem).
+
+Verified in the browser.
+
+---
+
 ## 2026-12-21 — Hero: badge and portrait caption removed
 Requested by the user, the first edit of the hero:
 - Removed the **"Open to hackathon teams"** badge above the headline (`ChapterInfo.tsx`, and `site.status` in `content.ts`). The headline now starts at the top of the text column.
