@@ -35,8 +35,10 @@ export interface Certificate {
   /** Who issued it, when, and the result */
   issuer: string
   detail: string
-  /** The image, in public/ */
-  image: string
+  /** Its pages, in order (e.g. the certificate, then the scorecard): images in public/ */
+  pages: { label: string; image: string }[]
+  /** Where anyone can check it's genuine */
+  verify?: { url: string; code: string }
 }
 
 /** A floating tech tag around the TECH STACK terminal. Big ones are the core of the stack. */
@@ -231,8 +233,12 @@ export const chapters: Chapter[] = [
         name: 'Certificate in Core Python',
         issuer: 'Ivy Institute, Ludhiana',
         detail: 'Apr – Jun 2026 · Grade A+ · 848 / 1000',
-        // the original, straightened and cleaned up from a photo
-        image: '/certificates/python-core.jpg',
+        // the originals, straightened and cleaned up from photos: the certificate first, then the scorecard
+        pages: [
+          { label: 'Certificate', image: '/certificates/python-certificate.jpg' },
+          { label: 'Scorecard', image: '/certificates/python-scorecard.jpg' },
+        ],
+        verify: { url: 'https://www.ivyinstitute.in/verify-certificate', code: '37CCI537' },
       },
     ],
   },
