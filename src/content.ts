@@ -111,11 +111,12 @@ export const chapters: Chapter[] = [
     kind: 'chapter',
     // Same look as the hero: dark room, white letters on the disc
     theme: 'dark',
-    period: '2022',
+    period: '2008',
     label: 'Journey',
     word: 'JOURNEY',
     dots: 'journey',
-    years: '2022 — 2023',
+    // The … says it's still going; the dash and the dots show in orange
+    years: '2008 — 2027…',
     role: 'Self-taught beginner',
     summary: 'Where it all started: tutorials, broken code and a lot of curiosity.',
     description:

@@ -96,7 +96,18 @@ function IntroText({ onStart, onResume }: { onStart: () => void; onResume: () =>
 function ChapterText({ chapter }: { chapter: Chapter }) {
   return (
     <>
-      <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">{chapter.years}</h2>
+      <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">
+        {/* the dash and the trailing dots in orange */}
+        {chapter.years?.split(/(—|…)/).map((part, i) =>
+          part === '—' || part === '…' ? (
+            <span key={i} className="text-accent">
+              {part}
+            </span>
+          ) : (
+            part
+          ),
+        )}
+      </h2>
       <p className="mt-2 font-mono text-[11px] text-muted">{chapter.role}</p>
       <p className="mt-5 text-lg leading-snug font-medium">{chapter.summary}</p>
       <p className="mt-3 text-[13px] leading-snug text-fg/75">{chapter.description}</p>
