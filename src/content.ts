@@ -342,17 +342,17 @@ export const chapters: Chapter[] = [
     // the trailing dots are drawn in orange: more projects are on the way
     years: 'Projects…',
     role: 'Built, deployed and open source',
-    summary: 'Two dashboards, both live: one for health data, one for my Codeforces journey.',
+    summary: 'Three projects, all live: health data, my Codeforces journey, and the algorithms I practise.',
     description:
-      '*Global Health Insights* turns my *pandas* analysis into a website with a live search, a podium and *hand-drawn SVG charts*. *Codeforces Tracker* pulls any profile from the *Codeforces API*: rating history, a year of activity, solves by difficulty and topic, and the weak topics to work on. Both are plain *JavaScript*, live on *GitHub Pages*.',
+      '*Global Health Insights* turns my *pandas* analysis into a website with a live search, a podium and *hand-drawn SVG charts*. *Codeforces Tracker* pulls any profile from the *Codeforces API*: rating history, a year of activity, solves by difficulty and topic, and the weak topics to work on. *DSA Visualizer* plays my own *sorting algorithms* step by step, with the *Python* lighting up line by line. All three are plain *JavaScript*, live on *GitHub Pages*.',
     didLabel: 'Highlights',
     did: [
       'Live data from the Codeforces API, any handle',
-      'Activity heatmap, streaks and weak topics',
+      'Sorting algorithms played step by step, with a race',
       'pandas + numpy analysis exported for the web',
       'Every chart drawn by hand in SVG, no library',
     ],
-    stack: ['Python', 'pandas', 'numpy', 'JavaScript', 'HTML', 'CSS', 'SVG', 'REST API', 'GitHub Pages'],
+    stack: ['Python', 'pandas', 'numpy', 'JavaScript', 'HTML', 'CSS', 'SVG', 'REST API', 'DSA', 'GitHub Pages'],
     projects: [
       {
         name: 'Global Health Insights',
@@ -415,6 +415,39 @@ export const chapters: Chapter[] = [
             { label: 'Difficulty', image: '/projects/codeforces-tracker/difficulty.jpg', caption: 'Solves at each rating from 800 up, coloured by rank.' },
             { label: 'Topics', image: '/projects/codeforces-tracker/topics.jpg', caption: 'Most-solved tags, weak topics by acceptance, and common topics still to learn.' },
             { label: 'Recent', image: '/projects/codeforces-tracker/recent.jpg', caption: 'The latest new solves, each a link to the problem on Codeforces.' },
+          ],
+        },
+      },
+      {
+        name: 'DSA Visualizer',
+        url: 'https://gurjeet-1002.github.io/dsa-visualizer/',
+        showcase: {
+          tagline: 'Watch the algorithms think.',
+          about:
+            'Five sorting algorithms and three array problems from my own DSA practice, played step by step. The bars move as the numbers do, a sentence explains each step, and my Python code lights up line by line, so you can see exactly why each step happens.',
+          features: [
+            'Selection, bubble, insertion, merge and quick sort, plus remove duplicates, rotate by k and move zeros',
+            'Play, pause, step backwards or forwards, or drag to any step, at any speed',
+            'The running Python line highlighted, with pointers (i, j, pivot…) under the bars',
+            'Live counts of comparisons and swaps, and each algorithm’s time and space',
+            'Type your own numbers, or turn on sound that rises with each value',
+            'A race: all five sorts on the same numbers. Whoever needs the fewest operations wins',
+          ],
+          pipeline: [
+            { step: 'my Python', note: 'the sorts and array problems from my DSA practice' },
+            { step: 'algorithms.js', note: 'runs each one and records every step' },
+            { step: 'the player', note: 'plays the steps forwards or backwards, any speed' },
+          ],
+          stack: ['JavaScript', 'HTML', 'CSS', 'Python', 'Algorithms', 'GitHub Pages'],
+          live: 'https://gurjeet-1002.github.io/dsa-visualizer/',
+          repo: 'https://github.com/Gurjeet-1002/dsa-visualizer',
+          shots: [
+            { label: 'Overview', image: '/projects/dsa-visualizer/overview.jpg', caption: 'Pick an algorithm, press play, and watch the bars and the Python move together.' },
+            { label: 'Quick sort', image: '/projects/dsa-visualizer/quick.jpg', caption: 'Quick sort with the first number as the pivot: i and j close in, and line 7 of my partition() is running.' },
+            { label: 'Merge sort', image: '/projects/dsa-visualizer/merge.jpg', caption: 'Merge sort writes a merged range back in order, with its result list shown underneath.' },
+            { label: 'Race', image: '/projects/dsa-visualizer/race.jpg', caption: 'All five sorts race on the same numbers. Merge and quick sort are already done.' },
+            { label: 'Rotate by k', image: '/projects/dsa-visualizer/rotate.jpg', caption: 'Rotate by k with three reversals: left and right swap the ends and move inwards.' },
+            { label: 'Compare', image: '/projects/dsa-visualizer/compare.jpg', caption: 'Every algorithm side by side: best, average and worst time, space, stability and real operation counts.' },
           ],
         },
       },

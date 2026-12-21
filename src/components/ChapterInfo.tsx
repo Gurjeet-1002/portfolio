@@ -217,7 +217,7 @@ function RightColumn({
         <>
           <p className="mt-6 font-mono text-[10px] text-muted">Projects</p>
           {/* A project with a showcase gets a 3D card that opens it */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-2.5">
             {chapter.projects
               .filter((p) => p.showcase)
               .map((p) => (
@@ -318,7 +318,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
           <img src={shots[0].image} alt={`${project.name}: screenshot`} className="block w-full" />
           <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: glare }} />
           <span className="absolute right-1 bottom-1 rounded-sm bg-accent px-1 py-px font-mono text-[8px] text-[#0b0b0c]">
-            3D view ↗
+            3D ↗
           </span>
         </div>
         <p className="mt-1.5 text-[12px] leading-tight font-medium underline underline-offset-2 transition-colors group-hover:text-accent" style={{ transform: 'translateZ(20px)' }}>
