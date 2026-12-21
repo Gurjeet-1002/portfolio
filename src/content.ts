@@ -10,6 +10,16 @@ export interface Project {
   hasCase?: boolean
 }
 
+/** One stop on the journey map (JOURNEY slide). */
+export interface Stop {
+  /** Short label on the map */
+  title: string
+  /** Small orange note under it, e.g. a year or a score */
+  note: string
+  /** A sentence shown in the open map when you reach this stop */
+  detail: string
+}
+
 export interface Chapter {
   id: string
   kind: 'intro' | 'chapter' | 'contact'
@@ -27,6 +37,8 @@ export interface Chapter {
   summary?: string
   description?: string
   did?: string[]
+  /** Journey map stops, shown instead of "What I did" (opens into a panel you scroll through) */
+  stops?: Stop[]
   stack?: string[]
   projects?: Project[]
 }
@@ -122,13 +134,16 @@ export const chapters: Chapter[] = [
     /** Words wrapped in *asterisks* are highlighted in the accent orange. */
     description:
       'Born in *Ludhiana* in 2008, I moved through CBSE 10th and 12th with strong scores, picked up *Python* before college, took on JEE, and cracked *NSAT* to land at Newton School of Technology. Now at NST, I’m exploring everything, from competitions to building. Still low on the mountain, and *still climbing*.',
-    did: [
-      // The semester-1 wins (hackathons, Codeforces, SGPA) are on the hero, so they aren't repeated here
-      'Grew up in Ludhiana, Punjab',
-      'Scored 92% in CBSE 10th and 88% in 12th',
-      'Learned Python before college (certified)',
-      'Took on JEE Main',
-      'Cracked NSAT and joined NST, Sonipat',
+    // The road to NST, as a zigzag map. The semester-1 wins are on the hero, so they aren't repeated here.
+    stops: [
+      { title: 'Born', note: '2008', detail: 'Born in Ludhiana, Punjab. Where the story starts.' },
+      { title: 'CBSE 10th', note: '92%', detail: 'Finished class 10 in Ludhiana with 92%.' },
+      { title: 'CBSE 12th', note: '88%', detail: 'Finished class 12 with 88%, with my eyes on engineering.' },
+      { title: 'Python', note: 'certified', detail: 'Learned Python before college and earned my first certificate in code.' },
+      { title: 'JEE Main', note: 'maths 93', detail: 'Took on JEE Main and scored 93 in mathematics.' },
+      { title: 'NSAT', note: 'cracked', detail: 'Cracked NSAT, the entrance test for Newton School of Technology.' },
+      { title: 'Sonipat', note: 'left home', detail: 'Packed up and moved from Ludhiana to the Rishihood campus in Sonipat.' },
+      { title: 'NST', note: 'now · 1st year', detail: 'First year of computer science at NST. The path keeps going…' },
     ],
     stack: ['Python', 'NumPy', 'pandas', 'matplotlib', 'C++', 'Git'],
     // Link it once the dashboard is on GitHub

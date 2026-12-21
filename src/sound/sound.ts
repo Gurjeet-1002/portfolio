@@ -307,3 +307,23 @@ export function playScrollAir(direction: 1 | -1 = 1) {
   // 3. The page settling: a soft, low "whump".
   glide(ac, out, t + 0.45, 0.35, 'sine', 120, 60, 0.22)
 }
+
+/* ---------- Journey map: one note per stop ---------- */
+
+// A major pentatonic scale climbing up, one note per stop, so walking the path sounds like rising
+const STEP_NOTES = [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5]
+
+/**
+ * Reaching a stop on the journey map: a soft plucked note (higher for each later stop),
+ * a little sparkle on top and a tiny swish of the line moving. Going back plays it softer.
+ */
+export function playMapStep(index: number, direction: 1 | -1) {
+  const ac = audio()
+  if (!ac) return
+  const t = ac.currentTime + 0.01
+  const out = panelOut(ac, direction === 1 ? 0.55 : 0.35)
+  const f = STEP_NOTES[Math.max(0, Math.min(STEP_NOTES.length - 1, index))]
+  sweep(ac, out, t, 0.35, 'bandpass', direction === 1 ? 900 : 2400, direction === 1 ? 2400 : 900, 0.12)
+  glide(ac, out, t + 0.12, 0.7, 'triangle', f, f, 0.22)
+  glide(ac, out, t + 0.12, 0.4, 'sine', f * 2, f * 2, 0.06)
+}

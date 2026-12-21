@@ -9,6 +9,7 @@ import { chapters } from './content'
 import { useChapterScroll } from './hooks/useChapterScroll'
 import { Intro } from './intro/Intro'
 import { ResumePanel } from './components/ResumePanel'
+import { JourneyMapPanel } from './components/JourneyMap'
 import { isSoundEnabled, playScrollAir } from './sound/sound'
 import { loadVisit, saveVisit } from './visit'
 
@@ -32,6 +33,9 @@ export default function App() {
     if (ready) saveVisit({ resume: resumeOpen })
   }, [ready, resumeOpen])
   const closeResume = useCallback(() => setResumeOpen(false), [])
+  // The journey map pop-up (JOURNEY slide). The mountain blasts apart behind it, like the portrait does for the resume.
+  const [mapOpen, setMapOpen] = useState(false)
+  const closeMap = useCallback(() => setMapOpen(false), [])
 
   // A gust of air and dust each time the slide changes (not on load, and not before the intro ends).
   const lastIndex = useRef(index)
@@ -49,7 +53,7 @@ export default function App() {
 
   return (
     <>
-      <Scene chapter={chapter} ready={ready} burst={resumeOpen} />
+      <Scene chapter={chapter} ready={ready} burst={resumeOpen || mapOpen} />
 
       {/* Invisible full-screen blocks that give the page its scroll height and snap points. */}
       <div aria-hidden className="pointer-events-none relative">
@@ -68,6 +72,7 @@ export default function App() {
               next={next}
               onNext={() => goTo(next ? index + 1 : 0)}
               onResume={() => setResumeOpen(true)}
+              onOpenMap={() => setMapOpen(true)}
             />
             <ResetLetters />
             <Timeline chapters={chapters} active={index} progress={progress} onSelect={goTo} />
@@ -76,6 +81,7 @@ export default function App() {
       </div>
 
       <ResumePanel open={resumeOpen} onClose={closeResume} />
+      <JourneyMapPanel open={mapOpen} onClose={closeMap} stops={chapters.find((c) => c.stops)?.stops ?? []} />
       <CustomCursor />
       <Intro onArrive={arrive} />
     </>

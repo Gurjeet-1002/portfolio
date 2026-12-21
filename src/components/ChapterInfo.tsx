@@ -1,12 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { site, type Chapter } from '../content'
 import { Appear, CountUp, Highlighted, MagneticButton, RevealLines } from './HeroBits'
+import { JourneyMapCard } from './JourneyMap'
 
 interface Props {
   chapter: Chapter
   next?: Chapter
   onNext: () => void
   onResume: () => void
+  onOpenMap: () => void
 }
 
 const fade = {
@@ -17,7 +19,7 @@ const fade = {
 }
 
 /** Left and right text columns plus the "Next" link, swapped per chapter. */
-export function ChapterInfo({ chapter, next, onNext, onResume }: Props) {
+export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap }: Props) {
   return (
     <AnimatePresence mode="wait">
       <motion.div key={chapter.id} className="absolute inset-0" {...fade}>
@@ -27,7 +29,7 @@ export function ChapterInfo({ chapter, next, onNext, onResume }: Props) {
           {chapter.kind === 'contact' && <ContactText chapter={chapter} />}
         </div>
 
-        {chapter.kind === 'chapter' && <RightColumn chapter={chapter} />}
+        {chapter.kind === 'chapter' && <RightColumn chapter={chapter} onOpenMap={onOpenMap} />}
 
         {chapter.kind === 'intro' && <ScrollHint />}
 
@@ -132,18 +134,25 @@ function ContactText({ chapter }: { chapter: Chapter }) {
   )
 }
 
-function RightColumn({ chapter }: { chapter: Chapter }) {
+function RightColumn({ chapter, onOpenMap }: { chapter: Chapter; onOpenMap: () => void }) {
   return (
     <div className="pointer-events-auto absolute top-[14vh] right-5 hidden w-[18rem] text-[13px] leading-snug lg:block md:right-6">
-      <p className="font-mono text-[10px] text-muted">What I did</p>
-      <ul className="mt-2 space-y-1.5">
-        {chapter.did?.map((item) => (
-          <li key={item} className="flex gap-2">
-            <span className="text-muted">–</span>
-            {item}
-          </li>
-        ))}
-      </ul>
+      {/* A journey map (click to open it) when the chapter has stops, otherwise the "What I did" list */}
+      {chapter.stops ? (
+        <JourneyMapCard stops={chapter.stops} onOpen={onOpenMap} />
+      ) : (
+        <>
+          <p className="font-mono text-[10px] text-muted">What I did</p>
+          <ul className="mt-2 space-y-1.5">
+            {chapter.did?.map((item) => (
+              <li key={item} className="flex gap-2">
+                <span className="text-muted">–</span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       {chapter.stack && (
         <>
