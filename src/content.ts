@@ -228,6 +228,7 @@ export const chapters: Chapter[] = [
       'Keep my projects in Git and on GitHub',
       'Learning now: building and deploying websites',
     ],
+    stack: ['Python', 'C++', 'NumPy', 'pandas', 'matplotlib', 'Git', 'GitHub', 'HTML', 'VS Code', 'Terminal'],
     certificates: [
       {
         name: 'Certificate in Core Python',
