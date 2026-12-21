@@ -4,6 +4,16 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Resume button (placeholder PDF)
+Requested by the user: a Resume button connected to a blank PDF, to be replaced later.
+- **`public/resume.pdf`:** a blank one-page A4 placeholder (titled "Gurjeet Singh - Resume"). To update it, replace this file with the real resume under the same name; no code change is needed.
+- **Resume button** next to "Start the journey" (`ChapterInfo.tsx`): an outlined pill with a ↗ arrow that rolls on hover and turns orange. It opens the PDF in a new tab. The link lives in `site.resume` in `content.ts`.
+- The small "or scroll down" text there was removed to make room; the "Scroll down" mouse hint at the bottom centre still shows.
+
+Verified in the browser: the button shows next to the main button, and `/resume.pdf` is served as `application/pdf`.
+
+---
+
 ## 2026-12-21 — Bigger name in the corner
 Requested by the user: "Gurjeet Singh" in the top-left corner is now **20px bold** on desktop (16px on small screens), up from 14px semibold (`TopBar.tsx`). It still scrambles on load and on hover.
 
