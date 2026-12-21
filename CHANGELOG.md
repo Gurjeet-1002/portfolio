@@ -4,6 +4,24 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — TRIAL: dotted map, mountains and flag on the JOURNEY slide
+Requested by the user as a trial (not final): a mix of the "map route" and "mountain and flag" ideas, as dots behind the JOURNEY letters.
+- **New `src/scene/journeyShape.ts`** builds about 52,000 dots:
+  - **Terrain:** a round topographic map lying on the back half of the platform, rising into four peaks. Dots crowd onto **contour lines**, like a relief map, and slopes are lit from the upper left so it reads as 3D.
+  - **Route:** an orange **dashed line** that winds from the foot of the hills up to the summit. It stays at the back so the letters never hide it.
+  - **Milestones:** orange pins (a stick, a ring and a head) at **Ludhiana** (10th 92%, 12th 88%), **JEE Main** (maths 93), **NST, Sonipat** (8 SGPA) and **Hackathon** (2nd place).
+  - **Flag:** a pole and an orange cloth on the summit, labelled **Next peak** (C++, open source).
+- **New `src/scene/JourneyMountain.tsx`** draws them with the portrait's dot style:
+  - the flag **waves**, a **glow travels up the route** again and again, and the pins **breathe**;
+  - the map turns slightly with the cursor;
+  - it **gathers from dust** when JOURNEY comes on screen and **blows apart** when you leave.
+  - **Labels** are small dark pills that follow their 3D spot and fade in once the dots have gathered. They are plain DOM elements positioned every frame, because drei's `Html` left the first label empty.
+- Turned on by `dots: 'journey'` on the chapter (`content.ts`, new optional `dots` field) and placed in `Scene.tsx`.
+
+Verified in the browser: the mountain, route, five labels and flag show on JOURNEY. Going back to the hero, the mountain blows into dust while the portrait gathers, and the labels hide.
+
+---
+
 ## 2026-12-21 — Fix: the intro was skipped when opening the site
 Reported by the user: opening http://localhost:5173 went straight to the hero, with no Enter screen and no warp through the particles.
 - **Cause:** the previous fix remembered the visit for the whole tab, so *any* later load in that tab (opening the link again, reloading) counted as coming back.
