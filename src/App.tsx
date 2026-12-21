@@ -5,11 +5,12 @@ import { ResetLetters } from './components/LetterControls'
 import { Scene } from './scene/Scene'
 import { Timeline } from './components/Timeline'
 import { TopBar } from './components/TopBar'
-import { chapters } from './content'
+import { chapters, type Certificate } from './content'
 import { useChapterScroll } from './hooks/useChapterScroll'
 import { Intro } from './intro/Intro'
 import { ResumePanel } from './components/ResumePanel'
 import { JourneyMapPanel } from './components/JourneyMap'
+import { CertificatePanel } from './components/CertificatePanel'
 import { isSoundEnabled, playScrollAir } from './sound/sound'
 import { loadVisit, saveVisit } from './visit'
 
@@ -36,6 +37,9 @@ export default function App() {
   // The journey map pop-up (JOURNEY slide). The mountain blasts apart behind it, like the portrait does for the resume.
   const [mapOpen, setMapOpen] = useState(false)
   const closeMap = useCallback(() => setMapOpen(false), [])
+  // A certificate pop-up (TECH STACK slide)
+  const [cert, setCert] = useState<Certificate | null>(null)
+  const closeCert = useCallback(() => setCert(null), [])
 
   // A gust of air and dust each time the slide changes (not on load, and not before the intro ends).
   const lastIndex = useRef(index)
@@ -53,7 +57,7 @@ export default function App() {
 
   return (
     <>
-      <Scene chapter={chapter} ready={ready} burst={resumeOpen || mapOpen} />
+      <Scene chapter={chapter} ready={ready} burst={resumeOpen || mapOpen || !!cert} />
 
       {/* Invisible full-screen blocks that give the page its scroll height and snap points. */}
       <div aria-hidden className="pointer-events-none relative">
@@ -73,6 +77,7 @@ export default function App() {
               onNext={() => goTo(next ? index + 1 : 0)}
               onResume={() => setResumeOpen(true)}
               onOpenMap={() => setMapOpen(true)}
+              onOpenCert={setCert}
             />
             <ResetLetters />
             <Timeline chapters={chapters} active={index} progress={progress} onSelect={goTo} />
@@ -81,6 +86,7 @@ export default function App() {
       </div>
 
       <ResumePanel open={resumeOpen} onClose={closeResume} />
+      <CertificatePanel cert={cert} onClose={closeCert} />
       <JourneyMapPanel open={mapOpen} onClose={closeMap} stops={chapters.find((c) => c.stops)?.stops ?? []} />
       <CustomCursor />
       <Intro onArrive={arrive} />

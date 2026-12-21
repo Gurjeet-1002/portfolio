@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { site, type Chapter } from '../content'
+import { site, type Certificate, type Chapter } from '../content'
 import { Appear, CountUp, Highlighted, MagneticButton, RevealLines } from './HeroBits'
 import { JourneyMapCard } from './JourneyMap'
 
@@ -9,6 +9,7 @@ interface Props {
   onNext: () => void
   onResume: () => void
   onOpenMap: () => void
+  onOpenCert: (cert: Certificate) => void
 }
 
 const fade = {
@@ -19,7 +20,7 @@ const fade = {
 }
 
 /** Left and right text columns plus the "Next" link, swapped per chapter. */
-export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap }: Props) {
+export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap, onOpenCert }: Props) {
   return (
     <AnimatePresence mode="wait">
       <motion.div key={chapter.id} className="absolute inset-0" {...fade}>
@@ -32,7 +33,7 @@ export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap }: Prop
           {chapter.kind === 'contact' && <ContactText chapter={chapter} />}
         </div>
 
-        {chapter.kind === 'chapter' && <RightColumn chapter={chapter} onOpenMap={onOpenMap} />}
+        {chapter.kind === 'chapter' && <RightColumn chapter={chapter} onOpenMap={onOpenMap} onOpenCert={onOpenCert} />}
 
         {chapter.kind === 'intro' && <ScrollHint />}
 
@@ -141,7 +142,15 @@ function ContactText({ chapter }: { chapter: Chapter }) {
   )
 }
 
-function RightColumn({ chapter, onOpenMap }: { chapter: Chapter; onOpenMap: () => void }) {
+function RightColumn({
+  chapter,
+  onOpenMap,
+  onOpenCert,
+}: {
+  chapter: Chapter
+  onOpenMap: () => void
+  onOpenCert: (cert: Certificate) => void
+}) {
   return (
     <div className="pointer-events-auto absolute top-[13vh] right-5 hidden w-[18rem] text-[13px] leading-snug lg:block md:right-8">
       {/* A journey map (click to open it) when the chapter has stops, otherwise the "What I did" list */}
@@ -193,6 +202,30 @@ function RightColumn({ chapter, onOpenMap }: { chapter: Chapter; onOpenMap: () =
                 {p.hasCase && (
                   <span className="rounded-sm border border-line px-1 font-mono text-[9px]">case</span>
                 )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {/* Proof: each certificate opens in a pop-up */}
+      {chapter.certificates && (
+        <>
+          <p className="mt-6 font-mono text-[10px] text-muted">Certificates</p>
+          <ul className="mt-2 space-y-1.5">
+            {chapter.certificates.map((c) => (
+              <li key={c.name} className="flex gap-2">
+                <span className="text-muted">–</span>
+                <button
+                  onClick={() => onOpenCert(c)}
+                  className="group cursor-pointer text-left"
+                >
+                  <span className="underline underline-offset-2 transition-colors group-hover:text-accent">
+                    {c.name}
+                  </span>{' '}
+                  <span className="text-accent">↗</span>
+                  <span className="mt-0.5 block font-mono text-[10px] text-muted">{c.detail}</span>
+                </button>
               </li>
             ))}
           </ul>

@@ -28,6 +28,17 @@ export interface TerminalLine {
   lights?: string[]
 }
 
+/** A certificate shown as proof: a link on the slide that opens the image in a pop-up. */
+export interface Certificate {
+  /** Short name on the link */
+  name: string
+  /** Who issued it, when, and the result */
+  issuer: string
+  detail: string
+  /** The image, in public/ */
+  image: string
+}
+
 /** A floating tech tag around the TECH STACK terminal. Big ones are the core of the stack. */
 export interface TechTag {
   name: string
@@ -50,6 +61,8 @@ export interface Chapter {
   terminal?: TerminalLine[]
   /** For the terminal: the tech tags floating around it */
   tags?: TechTag[]
+  /** Certificates for this chapter, opened in a pop-up from the right column */
+  certificates?: Certificate[]
   years?: string
   role?: string
   summary?: string
@@ -123,7 +136,7 @@ export const resume = {
     { group: 'Tools', items: ['Git', 'GitHub', 'CLI'] },
     { group: 'Web', items: ['Build', 'Improve', 'Deploy'] },
   ],
-  certificates: ['Python (before college)', 'Hackathon participation and 2nd place'],
+  certificates: ['Certificate in Core Python, Ivy Institute (Grade A+, 848/1000)', 'Hackathon participation and 2nd place'],
   interests: ['Open source', 'Competitive programming', 'Cricket', 'Basketball'],
 }
 
@@ -215,6 +228,15 @@ export const chapters: Chapter[] = [
       'Learning now: building and deploying websites',
     ],
     projects: [{ name: 'Global Health Insights Dashboard', url: '#' }],
+    certificates: [
+      {
+        name: 'Certificate in Core Python',
+        issuer: 'Ivy Institute, Ludhiana',
+        detail: 'Apr – Jun 2026 · Grade A+ · 848 / 1000',
+        // the original, straightened and cleaned up from a photo
+        image: '/certificates/python-core.jpg',
+      },
+    ],
   },
   {
     id: 'project',
