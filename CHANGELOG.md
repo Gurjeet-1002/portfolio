@@ -4,6 +4,20 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Water-drop sound when you tap the portrait
+Requested by the user: a sound when tapping the bust, "the most relatable" one. Since the tap sends a ripple of light across the face, the sound is a **drop landing in still water** (new `src/sound/sound.ts`, `playRipple`), generated live with the Web Audio API:
+1. **Drop:** a quick sine "plip" that rises in pitch (×2.7 in 60 ms), as a real water drop does.
+2. **Shimmer:** three soft, glassy sine tones (a random one of three chords) with a gentle wobble, ringing out over about 1.9 s, as long as the light wave lasts.
+3. **Spread:** a soft airy swish that gets duller as the ring travels outwards (low-pass from 4 kHz to 500 Hz).
+- **Panned** to where you tap: the left side of the face sounds from the left.
+- **Respects the visitor's choice:** after "Enter without sound" taps are silent. The intro now saves the choice with `setSoundEnabled()`.
+- One shared AudioContext, created on the first tap (browsers allow sound inside a tap).
+- Hooked into the existing tap handler in `ParticleBust.tsx`, so only taps on the portrait make the sound.
+
+Verified in the browser by counting sound nodes: a tap on the face creates the sound, a click on empty space does not, and after "Enter without sound" a tap on the face creates none.
+
+---
+
 ## 2026-12-20 — The portrait blinks
 Requested by the user: the eyes blink through the movement of the dots, every 6 seconds (`src/scene/ParticleBust.tsx`).
 - **Eye positions** were measured from `public/bust/portrait.png`: the pupils are at pixels (150, 188) and (209, 188) of the 400 px map, which is (−0.588, 3.241) and (0.106, 3.241) in bust units (`EYES`).
