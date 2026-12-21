@@ -171,7 +171,7 @@ export const chapters: Chapter[] = [
     id: 'hackathon-1',
     kind: 'chapter',
     theme: 'dark',
-    period: '2024',
+    period: 'Today',
     label: 'Tech stack',
     word: 'TECH STACK',
     // A dotted terminal behind the letters types this out, then clears and types it again
@@ -200,18 +200,21 @@ export const chapters: Chapter[] = [
       { cmd: 'git push origin main', out: ['main → main ✓'], lights: ['Git', 'GitHub'] },
       { cmd: 'code portfolio/', out: [], lights: ['VS Code', 'HTML'] },
     ],
-    years: '2024',
-    role: 'Frontend developer, team of four',
-    summary: 'My first hackathon: 36 hours, one idea and almost no sleep.',
+    // The dash and the dots show in orange: from the first language to the one he solves problems in, and on
+    years: 'Python — C++…',
+    role: 'Languages · data · tools',
+    summary: 'The tools I reach for, and the ones I’m still learning.',
     description:
-      'Placeholder text. What was the challenge, what did your team build, and what did you take away from it?',
+      '*Python* was my first language, the one I think in. With *NumPy*, *pandas* and *matplotlib* I turn raw data into charts and dashboards. *C++* is where I practise DSA and solve problems fast. *Git* and the terminal sit under everything I build, and next I’m learning to *build and deploy websites*.',
+    // The tags around the terminal already show the stack, so the column lists what it's used for instead
     did: [
-      'Designed and built the frontend',
-      'Connected it to a REST API',
-      'Pitched the demo to the judges',
+      'Turned raw health data into charts with pandas and matplotlib',
+      'Practised DSA, loops and patterns in Python',
+      'Solve competitive programming problems in C++',
+      'Keep my projects in Git and on GitHub',
+      'Learning now: building and deploying websites',
     ],
-    stack: ['React', 'Tailwind', 'Node.js', 'Firebase'],
-    projects: [{ name: 'Hackathon project', url: '#', hasCase: true }],
+    projects: [{ name: 'Global Health Insights Dashboard', url: '#' }],
   },
   {
     id: 'project',

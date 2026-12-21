@@ -23,7 +23,10 @@ export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap }: Prop
   return (
     <AnimatePresence mode="wait">
       <motion.div key={chapter.id} className="absolute inset-0" {...fade}>
-        <div className="pointer-events-auto absolute top-[14vh] left-5 max-w-[29rem] md:left-6">
+        {/* The text column is a little narrower beside the TECH STACK terminal, so it never runs under it */}
+        <div
+          className={`pointer-events-auto absolute top-[14vh] left-5 md:left-6 ${chapter.dots === 'terminal' ? 'max-w-[24rem]' : 'max-w-[29rem]'}`}
+        >
           {chapter.kind === 'intro' && <IntroText onStart={onNext} onResume={onResume} />}
           {chapter.kind === 'chapter' && <ChapterText chapter={chapter} />}
           {chapter.kind === 'contact' && <ContactText chapter={chapter} />}
