@@ -29,7 +29,6 @@ export function ChapterInfo({ chapter, next, onNext }: Props) {
         {chapter.kind === 'chapter' && <RightColumn chapter={chapter} />}
 
         {chapter.kind === 'intro' && <ScrollHint />}
-        {chapter.kind === 'intro' && <PortraitCaption />}
 
         <button
           onClick={onNext}
@@ -45,17 +44,8 @@ export function ChapterInfo({ chapter, next, onNext }: Props) {
 function IntroText({ onStart }: { onStart: () => void }) {
   return (
     <>
-      <Appear delay={0.1}>
-        <span className="inline-flex items-center gap-2 rounded-full border border-line px-2.5 py-1 font-mono text-[10px] tracking-wide uppercase">
-          <span className="relative flex size-1.5">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-75" />
-            <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
-          </span>
-          {site.status}
-        </span>
-      </Appear>
 
-      <h1 className="mt-5 text-[1.7rem] leading-[1.08] font-medium tracking-tight md:text-[2.1rem]">
+      <h1 className="text-[1.7rem] leading-[1.08] font-medium tracking-tight md:text-[2.1rem]">
         <RevealLines text={site.headline} delay={0.25} />
       </h1>
 
@@ -89,23 +79,6 @@ function IntroText({ onStart }: { onStart: () => void }) {
         ))}
       </Appear>
     </>
-  )
-}
-
-/** A small mono caption on the right, pointing at the dotted portrait and telling you what it does. */
-function PortraitCaption() {
-  return (
-    <Appear delay={1.2} className="pointer-events-none absolute top-[38vh] right-5 hidden w-72 md:block md:right-6">
-      <div className="flex items-center gap-2">
-        <span className="h-px w-10 bg-fg/40" />
-        <span className="font-mono text-[10px] whitespace-nowrap text-muted">{site.portraitCaption}</span>
-      </div>
-      <p className="mt-2 pl-12 font-mono text-[10px] leading-relaxed text-fg/80">
-        Hover to light it up
-        <br />
-        Tap to send a ripple
-      </p>
-    </Appear>
   )
 }
 

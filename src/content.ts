@@ -35,16 +35,12 @@ export const site = {
   intro:
     'I build things fast and ship them before the timer runs out. Below are the places, projects and hackathons that shaped me, in order.',
   cta: 'Start the journey',
-  /** Small badge above the headline, with a pulsing dot. */
-  status: 'Open to hackathon teams',
   /** Numbers under the intro (placeholders: put your real ones in). They count up when the hero appears. */
   stats: [
     { value: 5, label: 'Hackathons' },
     { value: 12, label: 'Projects shipped' },
     { value: 2022, label: 'Coding since', plain: true },
   ],
-  /** Caption next to the dotted portrait on the hero. */
-  portraitCaption: 'Fig. 01 — Gurjeet, in 60,000 dots',
   email: 'you@example.com',
   links: [
     { label: 'GitHub', url: 'https://github.com/Gurjeet-1002' },
