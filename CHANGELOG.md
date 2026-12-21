@@ -4,6 +4,41 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Second project: Codeforces Tracker, on the PROJECTS slide
+Requested by the user: build the Codeforces project, push it as its own repo, and add it to the portfolio like the first one.
+
+**The project:** a live dashboard of any Codeforces profile, built on the public Codeforces API.
+- It's plain HTML, CSS and JavaScript, with the charts drawn by hand in SVG and CSS.
+- It opens on Gurjeet's profile, `Gurjeet_Singh1002`.
+- **Sections:**
+  - profile in its rank colour;
+  - the numbers: solved, submissions, acceptance, active days, current and best streak;
+  - a year-long activity heatmap;
+  - rating over the coloured rank bands, plus the latest contests;
+  - solves by difficulty;
+  - topics: most solved, weak topics and next to learn;
+  - verdicts and languages;
+  - recently solved.
+- It handles a wrong handle, Codeforces' rate limit, and profiles with few contests.
+- It has its own public repo, [Gurjeet-1002/codeforces-tracker](https://github.com/Gurjeet-1002/codeforces-tracker), and is live at https://gurjeet-1002.github.io/codeforces-tracker/.
+
+**Slide 5:**
+- The text now covers both projects: "Two dashboards, both live…".
+- "Highlights" replaces "What it does", and REST API is added to the stack.
+- The right column shows the two 3D project cards side by side (Live ↗ · Code ↗ under each).
+- The tracker's showcase has the README write-up, a 3-step pipeline (Codeforces API → app.js → the page) and 6 screenshots: Overview, Activity, Rating, Difficulty, Topics, Recent. They were captured from the live site with Gurjeet's real data, in `public/projects/codeforces-tracker/`.
+
+**The showcase pop-up works for any project now:**
+- "Project · 01/02" comes from the project's place in the list.
+- The address in the browser bar comes from its live link.
+
+Verified in the browser at 1440×810:
+- the slide shows both cards;
+- the tracker's showcase opens as Project · 02 with its own address and all 6 shots, and moves with the keys;
+- the build passes.
+
+---
+
 ## 2026-12-21 — First project on the PROJECTS slide: Global Health Insights, with a 3D showcase
 Requested by the user: add the project with its README write-up, its link, and 3D screenshots.
 
