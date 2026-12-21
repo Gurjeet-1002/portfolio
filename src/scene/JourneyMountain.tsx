@@ -112,7 +112,11 @@ const vertexShader = /* glsl */ `
     big *= 1.0 - ahead * 0.15;                  // the path ahead is a little finer
     big *= 1.0 + isPoint * 0.4;                 // checkpoint dots
     big *= 1.0 + isMe * (0.9 + meBeat * 0.7);   // me: the biggest
-    gl_PointSize = uSize * big * (0.55 + aSeed * 0.9) * (1.0 + pulse * 1.4 + lure * 0.8 + glow * 1.1 + wave * 1.2) / -mv.z;
+    // Capped: bursting dots can fly right up to the camera, and an uncapped size there made
+    // thousands of huge glowing dots, a frame heavy enough to crash Safari's graphics (black page).
+    gl_PointSize = min(uSize * big * (0.55 + aSeed * 0.9) * (1.0 + pulse * 1.4 + lure * 0.8 + glow * 1.1 + wave * 1.2) / max(-mv.z, 2.0), uSize * 0.75);
+    // nearly blown away and faded: don't draw these dots at all
+    if (uExplode > 0.9) { gl_PointSize = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }
 
     float sparkle = step(0.985, fract(aSeed * 91.7 + floor(uTime * 1.5) * 0.13));
     // Orange: the walked route, the checkpoints and me. Pale orange: the path ahead. White: terrain and the flag.

@@ -126,7 +126,11 @@ const vertexShader = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * (0.55 + aSeed * 0.9) * (1.0 + glow * 1.1 + wave * 1.2) / -mv.z;
+    // Capped: bursting dots can fly right up to the camera, and an uncapped size there made
+    // thousands of huge glowing dots, a frame heavy enough to crash Safari's graphics (black page).
+    gl_PointSize = min(uSize * (0.55 + aSeed * 0.9) * (1.0 + glow * 1.1 + wave * 1.2) / max(-mv.z, 2.0), uSize * 0.75);
+    // nearly blown away and faded: don't draw these dots at all
+    if (uExplode > 0.9) { gl_PointSize = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }
 
     // Lit dots are brighter; a few random dots sparkle.
     float sparkle = step(0.985, fract(aSeed * 91.7 + floor(uTime * 1.5) * 0.13));

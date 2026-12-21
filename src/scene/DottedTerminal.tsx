@@ -138,7 +138,11 @@ const vertexShader = /* glsl */ `
     big *= 1.0 - isScreen * 0.3 - isBack * 0.35;
     big *= 1.0 + isText * 0.25 + isCursor * 0.35 + isLight * 0.4 + isFrame * 0.1;
     big *= 1.0 - isChipBody * 0.35 + isChipText * 0.15 + isChipLight * 0.5 + hot * 0.3;
-    gl_PointSize = uSize * big * (0.55 + aSeed * 0.9) * (1.0 + flash * 1.5 + glow * 1.1 + wave * 1.2 + scan * 0.6) / -mv.z;
+    // Capped: bursting dots can fly right up to the camera, and an uncapped size there made
+    // thousands of huge glowing dots, a frame heavy enough to crash Safari's graphics (black page).
+    gl_PointSize = min(uSize * big * (0.55 + aSeed * 0.9) * (1.0 + flash * 1.5 + glow * 1.1 + wave * 1.2 + scan * 0.6) / max(-mv.z, 2.0), uSize * 0.75);
+    // nearly blown away and faded: don't draw these dots at all
+    if (uExplode > 0.9) { gl_PointSize = 0.0; gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }
 
     // Cursor: solid while typing, blinking while it waits
     float blink = uCursorOn;
