@@ -276,7 +276,7 @@ export const chapters: Chapter[] = [
       {
         name: 'Hackathon certificates',
         issuer: 'Unstop · Craftora · IIIT Delhi · DTU · Rishihood',
-        detail: '4 certificates · participation and 2nd place',
+        detail: '4 certificates and a photo',
         pages: [
           {
             label: 'HackIIITD',
@@ -297,6 +297,11 @@ export const chapters: Chapter[] = [
             label: 'Clone & Conquer',
             image: '/certificates/hackathons/clone-and-conquer-participation.jpg',
             detail: 'Clone and Conquer, Rishihood · participation · 29 Nov 2026',
+          },
+          {
+            label: 'On stage',
+            image: '/certificates/hackathons/clone-and-conquer-team.jpg',
+            detail: 'Clone and Conquer at Rishihood, with the OSEN × Craftora team · 29 Nov 2026',
           },
         ],
       },
