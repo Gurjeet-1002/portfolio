@@ -110,7 +110,9 @@ function ChapterText({ chapter }: { chapter: Chapter }) {
       </h2>
       <p className="mt-2 font-mono text-[11px] text-muted">{chapter.role}</p>
       <p className="mt-5 text-lg leading-snug font-medium">{chapter.summary}</p>
-      <p className="mt-3 text-[13px] leading-snug text-fg/75">{chapter.description}</p>
+      <p className="mt-3 text-[13px] leading-relaxed text-fg/75 md:text-sm">
+        {chapter.description && <Highlighted text={chapter.description} />}
+      </p>
     </>
   )
 }

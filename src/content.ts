@@ -119,8 +119,9 @@ export const chapters: Chapter[] = [
     years: '2008 — 2027…',
     role: 'Self-taught beginner',
     summary: 'Where it all started: tutorials, broken code and a lot of curiosity.',
+    /** Words wrapped in *asterisks* are highlighted in the accent orange. */
     description:
-      'Placeholder text. Describe how you got into programming, what you learned first and what you built with it.',
+      'Born in *Ludhiana* in 2008, I moved through CBSE 10th and 12th with strong scores, took on JEE, and cracked *NSET* to land at Newton School of Technology. Now at NST, I’m exploring everything, from competitions to building: four hackathons and a *2nd-place finish* in my first semester, *90+ Codeforces* problems, and a move from Python to C++. Off the screen, it’s cricket and basketball. Still low on the mountain, and *still climbing*.',
     did: [
       'Learned HTML, CSS and JavaScript',
       'Built my first small websites',
