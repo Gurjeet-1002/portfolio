@@ -4,6 +4,17 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Slide 4 becomes HACKATHONS, in the dark theme
+Requested by the user: start on the fourth slide by giving it the same theme as slides 1–3, with HACKATHONS on the disc (`content.ts`, chapter `project`):
+- `theme: 'light'` → **`'dark'`**: the same black background, grid room, white letters and disc as the first three slides.
+- The disc word **SIDE PROJECT → HACKATHONS**, with the same letters, drop-in and dragging as the others.
+- The timeline label **Side project → Hackathons** (also used by slide 3's "Next:" link).
+- The slide's text is still the old placeholder; it's rewritten next.
+
+Verified in the browser at 1440×810: slide 4 is dark and HACKATHONS sits on the disc.
+
+---
+
 ## 2026-12-21 — Python certificate: the certificate first, then the scorecard
 Requested by the user: add the Python certificate itself next to the scorecard. The certificate opens first, and an arrow or scrolling takes you to the scorecard.
 - **The image** (`public/certificates/python-certificate.jpg`, 1800 × 2503, new): the Ivy Institute of Advanced Education "Certified that…" certificate, Grade A+. It got the same clean-up as the scorecard: straightened from the photo (the paper's corners mapped onto a rectangle, the blanket around it cropped off), evenly lit like a scan, and sharpened; the QR code, signatures and verification number are crisp. The scorecard is renamed `python-scorecard.jpg`.
