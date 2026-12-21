@@ -245,10 +245,10 @@ export const chapters: Chapter[] = [
   {
     id: 'project',
     kind: 'chapter',
-    theme: 'light',
+    theme: 'dark',
     period: '2025',
-    label: 'Side project',
-    word: 'SIDE PROJECT',
+    label: 'Hackathons',
+    word: 'HACKATHONS',
     years: '2025',
     role: 'Solo, full stack',
     summary: 'A project I built end to end, from the first idea to deploy.',
