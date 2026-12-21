@@ -4,6 +4,18 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — TECH STACK: the health data project removed
+Requested by the user: remove everything about the health data project (Global Health Insights Dashboard) from the third slide (`content.ts`):
+- **Terminal:** `python3 health_dashboard.py` → "loading data · plotting insights… / dashboard ready ✓" is replaced by **`python3 -m pip list`** → **"matplotlib · numpy · pandas ✓"**. It still lights up the Python, NumPy, pandas and matplotlib tags.
+- **Paragraph:** "…I turn raw data into charts and dashboards." → "…I **explore data and turn it into charts**."
+- **What I did:** "Turned raw health data into charts with pandas and matplotlib" removed (four items left).
+- **Projects:** the Global Health Insights Dashboard link and its heading are removed; the column now ends with Certificates.
+- Not on this slide, so left as they are: the project in the resume panel, and the (hidden) project entry on the JOURNEY chapter.
+
+Verified in the browser: slide 3's text has no mention of health or the dashboard, and the new command types and prints.
+
+---
+
 ## 2026-12-21 — Proof: the Python certificate, in a pop-up
 Requested by the user: add his Python certificate as proof. He chose to show the **original with every detail** (a blurred version was offered first).
 - **The image** (`public/certificates/python-core.jpg`, 1800 × 2486): his Ivy Institute "Result-cum-Detailed Marks Certificate", Certificate in Core Python. It was cleaned up from a phone photo:
