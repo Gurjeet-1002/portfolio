@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { setSoundEnabled } from '../sound/sound'
 import { createClacker } from './clack'
 import { createWind, type Wind } from './wind'
 
@@ -100,6 +101,7 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
   const enter = useCallback(
     (withSound: boolean) => {
       if (phaseRef.current !== 'gate') return
+      setSoundEnabled(withSound) // remembered for the rest of the visit (e.g. the portrait's tap sound)
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (reduced) {
         // Straight to the arrival, no drops, no warp.

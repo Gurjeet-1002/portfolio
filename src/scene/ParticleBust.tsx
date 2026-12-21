@@ -13,6 +13,7 @@ import {
   Vector2,
   Vector3,
 } from 'three'
+import { playRipple } from '../sound/sound'
 import { buildPortrait } from './portraitShape'
 
 /**
@@ -216,6 +217,7 @@ export function ParticleBust({ visible, color, dark }: { visible: boolean; color
       const waves = material.uniforms.uWaves.value as Vector3[]
       const oldest = waves.reduce((a, b) => (b.z > a.z ? b : a))
       oldest.set(at.x, at.y, 0)
+      playRipple(ndc.x) // water-drop sound, from the side of the screen you tapped
     }
     canvas.addEventListener('pointerdown', onDown)
     return () => canvas.removeEventListener('pointerdown', onDown)
