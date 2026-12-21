@@ -4,6 +4,33 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Review and polish before deploying: start screen, glow, deploy-safe paths, phones
+Requested by the user: review the whole portfolio, fix any technical issues, enhance the 3D, simplify the start screen and make Enter large.
+
+**Start screen:**
+- The line above the button reads **"Gurjeet Portfolio"**, without the year (also on the welcome screen).
+- **Enter** is now a large round button (144 px, 176 px on wide screens) with an orange glow that fills orange on hover.
+
+**3D, across every slide:**
+- **Bloom:** the dots, sparks, orange accents and letter highlights now glow softly. `@react-three/postprocessing` was already installed, but nothing used it.
+- **Vignette:** darker corners pull the eye to the stage.
+- **Camera:** it drifts slowly even when the cursor is still, so the stage keeps breathing.
+- **Contact burst:** its halo is toned down so it reads as a glow, not a disc.
+
+**Technical fixes:**
+- **Deploy-safe paths.** Every image and font used an absolute path (`/projects/…`, `/certificates/…`, `/fonts/…`), which would have broken on GitHub Pages, where the site lives at `/portfolio/`. Images now go through `asset()`, the 3D font uses `BASE_URL`, and Vite builds with `base: './'`. Checked by serving the build at `/portfolio/`: all 18 images, the fonts and the portrait load, with no console errors.
+- **Contact page on phones.** The eight contact cards ran into the timeline. Phones now get a 4×2 grid of app icons, and the orbiting icons step aside there.
+- **Share preview and search:** a page description, Open Graph tags (title, description, image), a theme colour, and the title "Gurjeet Singh — Portfolio".
+
+**Previous step, not logged at the time:**
+- Codeforces (Gurjeet_Singh1002) added to the contacts with its own icon.
+- The contacts were split in two: profiles on the left ("Find me online"), email, WhatsApp and phone on the right ("Write or call").
+- **Contact cards:** they flip in from their side and tilt towards the cursor with a glare.
+- **Burst:** it gained atom-like rings with racing sparks, a beating halo, and a lean towards the cursor.
+- **Orbiting icons:** they turn like a carousel and look like thick, glossy tiles.
+
+---
+
 ## 2026-12-21 — Contact slide: CONNECT, a dotted burst with orbiting app icons, and all the links
 Requested by the user: replace the "…" after Projects with an animated symbol, and turn the last page into a contact page with every social link, a fitting word and a dotted burst with app icons going round it.
 
