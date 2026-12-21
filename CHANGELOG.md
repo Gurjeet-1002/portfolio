@@ -4,6 +4,15 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Hero: badge and portrait caption removed
+Requested by the user, the first edit of the hero:
+- Removed the **"Open to hackathon teams"** badge above the headline (`ChapterInfo.tsx`, and `site.status` in `content.ts`). The headline now starts at the top of the text column.
+- Removed the caption on the right of the portrait, **"Fig. 01 — Gurjeet, in 60,000 dots"** with "Hover to light it up / Tap to send a ripple" (the `PortraitCaption` component, and `site.portraitCaption` in `content.ts`).
+
+Verified in the browser: neither text appears on the hero.
+
+---
+
 ## 2026-12-21 — Fix: "Enter without sound" was entering with sound
 Reported by the user: "Enter without sound" didn't work (`src/intro/Intro.tsx`).
 - **Cause:** the pulsing ring around the Enter button (`animate-ping`) grows to twice its size as it animates. It sat on top of "Enter without sound", so clicks there landed on the ring, which is part of the **Enter** button, and the visitor entered with sound.
