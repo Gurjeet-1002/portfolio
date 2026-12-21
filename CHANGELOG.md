@@ -4,6 +4,18 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Slide 3 becomes TECH STACK
+Requested by the user: the third slide is about the tech stack, so its disc word changes from HACKATHON to **TECH STACK**, looking and behaving exactly like the first two slides. It uses the same dark theme, room, disc, font, white letters, drop-in, drag physics and Reset letters.
+- `content.ts`: `word: 'TECH STACK'`. The timeline label is now **Tech stack** too, so the timeline and "Next: …" link match. The rest of the slide's text is still placeholder, to be edited next.
+- `Letters.tsx`: a two-word title is much wider than GURJEET or JOURNEY. At the old width limit (9) it was shrunk to 74% of their letter height, and simply allowing it wider made the end letters bunch up and overlap where the curve turns away from the camera. Now:
+  - `MAX_WIDTH` is 10.4, so TECH STACK is drawn at 86% of the GURJEET/JOURNEY letter height, the largest that fits the front of the disc;
+  - words wider than `CURVE_WIDTH` (9) get "flat" spacing: each letter goes where it would land on screen if the word were on a straight line (`asin`), so the letters stay evenly spaced right to the ends.
+  - GURJEET and JOURNEY are below that width and limited by height, so they're exactly as before.
+
+Verified in the browser at 1440×810: TECH STACK sits evenly across the disc with no overlapping letters, and the timeline shows "Tech stack".
+
+---
+
 ## 2026-12-21 — Journey map in real 3D
 Requested by the user: more 3D on the map. Both the small card and the open map are now a 3D object built with CSS 3D transforms (`Board3D` in `JourneyMap.tsx`):
 - **A thick board:** 10 thin slices stacked under the surface (about 18 px deep), with the bottom edge lit orange, so it reads as a slab and not a flat card.
