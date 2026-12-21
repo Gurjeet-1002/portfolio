@@ -4,6 +4,28 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — JOURNEY trial reframed: "You are here", the peak not reached yet; louder tap sound
+Requested by the user: drop the Ludhiana / JEE / NST / Hackathon labels, and show instead that, as a first-year student, Gurjeet is still on the way: a start, a checkpoint, where he is now, and the top of his career still ahead. Also reported: no sound when tapping the portrait on the first slide.
+
+**JOURNEY dots** (`journeyShape.ts`, `JourneyMountain.tsx`), still a trial:
+- **Route** is now one long climb with switchbacks up the main mountain, so how far along you are is how high you are. Labels: **Start** → **Checkpoint** → **You are here · 1st year** (low on the mountain) → **The peak · still climbing**.
+- **Walked part** (start to "you are here"): orange dashes, with a glow that keeps walking up it into "me".
+- **"Me":** a glowing orange ball of dots that breathes, with a ring of light that keeps spreading from it (new kinds 5 and 6).
+- **Path still ahead:** a finer, pale-orange dotted line, with a soft shimmer that keeps running on towards the peak.
+- **A trail is worn into the ground:** no terrain dots right on the route, so the path stands out from the mountain.
+- **The flag** on the summit is now **white**, because it isn't reached yet.
+- The personal milestones were removed from the dots. That content is still in the resume panel.
+
+**Tap sound on the portrait** (`playRipple` in `sound.ts`): in the browser the sound did play (the audio was running and 7 tones started per tap), but it was short, high and quiet, easy to miss on laptop speakers next to the louder newer sounds. It is now fuller and louder:
+- a new low **"bloop"** body under the plip (260 → 130 Hz);
+- a longer drop (0.28 s, was 0.18 s), and a louder shimmer and swish;
+- overall volume 0.9 (was 0.55);
+- the sound starts 10 ms ahead, so no envelope starts in the past.
+
+Verified in the browser: the four labels show, the walked route, "me" and the path ahead are visible, and the white flag shows at the peak. A real Enter click followed by a real tap on the face starts the sound, with the audio running.
+
+---
+
 ## 2026-12-21 — TRIAL: dotted map, mountains and flag on the JOURNEY slide
 Requested by the user as a trial (not final): a mix of the "map route" and "mountain and flag" ideas, as dots behind the JOURNEY letters.
 - **New `src/scene/journeyShape.ts`** builds about 52,000 dots:
