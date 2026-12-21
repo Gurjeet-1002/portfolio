@@ -4,6 +4,15 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — TECH STACK letters as tall as GURJEET and JOURNEY
+Requested by the user: TECH STACK looked shorter than the other titles. Now every disc word gets the **same letter height and depth** (`MAX_HEIGHT / tallest`). A word too long to fit the disc at that size is squeezed only sideways instead of being shrunk overall (`Letters.tsx`: `geometry.scale(scale, tall, tall)`, physics half-sizes to match).
+- TECH STACK's letters are full height and about 14% narrower.
+- GURJEET and JOURNEY fit without squeezing, so they're unchanged.
+
+Verified in the browser: JOURNEY and TECH STACK letters stand the same height on the disc.
+
+---
+
 ## 2026-12-21 — Slide 3 becomes TECH STACK
 Requested by the user: the third slide is about the tech stack, so its disc word changes from HACKATHON to **TECH STACK**, looking and behaving exactly like the first two slides. It uses the same dark theme, room, disc, font, white letters, drop-in, drag physics and Reset letters.
 - `content.ts`: `word: 'TECH STACK'`. The timeline label is now **Tech stack** too, so the timeline and "Next: …" link match. The rest of the slide's text is still placeholder, to be edited next.
