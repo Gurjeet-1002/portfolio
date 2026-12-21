@@ -4,6 +4,34 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — PROJECTS: blueprint → build → exploded view → gallery (replaces the globe)
+Requested by the user: the globe didn't say "projects", so he picked a mix of three ideas: a blueprint that builds, an exploded app, and a gallery of project cards.
+
+**The loop** (`DottedProjects.tsx` and `projectsShape.ts`, both rewritten; about 16 s):
+1. **Blueprint:** a dotted grid sweeps across a drafting board tilted towards you (the first time you arrive), with a border, orange dimension lines, and the flat plans of an app screen's five layers drawn on it, slightly offset like a stack of sheets.
+2. **Build:** the layers lift off the board one at a time, arc up, stand upright and land in place, each with an orange flash and a rising note. The board fades back to a faint floor.
+3. **Exploded view:** the finished screen turns to three-quarters and pulls apart into its five layers, 0.85 apart. Dotted lines join their corners, and the back layers dim so the depth reads. Then it snaps back together. The layers, back to front:
+   - **code:** `export function Project() { … <Hero title="Projects" /> … }`;
+   - **background:** the window, title bar and lights;
+   - **layout grid:** 12 dashed columns;
+   - **images and cards:** a hero image with a sun and mountains, and three cards;
+   - **text and buttons:** nav, a "Projects" heading, body text, an orange button and card captions.
+4. **Gallery:** a ring of eight small project cards (dashboard, code, graph and page minis) circles behind the screen. It lights up and turns one step to the next project, with a note.
+5. **Fold:** the screen folds back down onto the board, layer by layer, and it builds again.
+
+**Digital and 3D touches:**
+- a scan line runs down the standing screen;
+- glitches make a slice jump sideways with an orange split;
+- the whole scene sways a little, turns with the cursor, and is drawn 20% bigger than the other scenes.
+
+**Same as the other dotted scenes:** cursor glow, tap → wave and water-drop sound, gathers from dust on arrival and blows apart on leaving. Sounds (landing notes, a whoosh opening and closing, the gallery note) play on the first loop only.
+
+Verified in the browser at 1440×810:
+- the blueprint, the layers rising, the turned exploded view, the closed screen with the lit gallery, and the fold back all render, with no shader errors;
+- the landing notes play.
+
+---
+
 ## 2026-12-21 — Slide 5 becomes PROJECTS, with a dotted digital globe
 Requested by the user: turn the fifth slide into Projects, with PROJECTS on the disc and a dotted scene with strong 3D and digital effects.
 
