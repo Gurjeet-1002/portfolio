@@ -205,8 +205,8 @@ export const chapters: Chapter[] = [
     terminal: [
       { cmd: 'whoami', out: ['gurjeet · cs builder'], lights: ['Terminal'] },
       {
-        cmd: 'python3 health_dashboard.py',
-        out: ['loading data · plotting insights…', 'dashboard ready ✓'],
+        cmd: 'python3 -m pip list',
+        out: ['matplotlib · numpy · pandas ✓'],
         lights: ['Python', 'NumPy', 'pandas', 'matplotlib'],
       },
       { cmd: 'g++ -O2 solve.cpp && ./a.out', out: ['Accepted ✓'], lights: ['C++'] },
@@ -218,16 +218,14 @@ export const chapters: Chapter[] = [
     role: 'Languages · data · tools',
     summary: 'The tools I reach for, and the ones I’m still learning.',
     description:
-      '*Python* was my first language, the one I think in. With *NumPy*, *pandas* and *matplotlib* I turn raw data into charts and dashboards. *C++* is where I practise DSA and solve problems fast. *Git* and the terminal sit under everything I build, and next I’m learning to *build and deploy websites*.',
+      '*Python* was my first language, the one I think in. With *NumPy*, *pandas* and *matplotlib* I explore data and turn it into charts. *C++* is where I practise DSA and solve problems fast. *Git* and the terminal sit under everything I build, and next I’m learning to *build and deploy websites*.',
     // The tags around the terminal already show the stack, so the column lists what it's used for instead
     did: [
-      'Turned raw health data into charts with pandas and matplotlib',
       'Practised DSA, loops and patterns in Python',
       'Solve competitive programming problems in C++',
       'Keep my projects in Git and on GitHub',
       'Learning now: building and deploying websites',
     ],
-    projects: [{ name: 'Global Health Insights Dashboard', url: '#' }],
     certificates: [
       {
         name: 'Certificate in Core Python',
