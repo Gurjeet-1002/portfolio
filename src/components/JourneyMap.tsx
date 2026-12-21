@@ -1,5 +1,5 @@
-import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState, type WheelEvent } from 'react'
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
 import type { Stop } from '../content'
 import { playMapStep } from '../sound/sound'
 import { CONTENT_AT, EASE, PopPanel, Rise } from './PopPanel'
@@ -40,6 +40,7 @@ function MapBoard({
   big,
   reveal,
   onPick,
+  layer,
   className = 'block h-auto w-full',
 }: {
   stops: Stop[]
@@ -49,6 +50,8 @@ function MapBoard({
   /** Hide what hasn't been reached yet: only the stops walked so far, and a hint of the road ahead */
   reveal?: boolean
   onPick?: (i: number) => void
+  /** The board and roads lie flat; the stops are drawn in their own layer that floats above it */
+  layer: 'base' | 'stops'
   className?: string
 }) {
   const drawn = reached < 0 ? 0 : ALONG[Math.min(reached, LAST)]
@@ -58,7 +61,13 @@ function MapBoard({
   // In reveal mode a stop appears once the line has nearly reached it
   const shown = (i: number) => !reveal || i <= reached
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={`overflow-visible ${className}`}>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className={`overflow-visible ${className}`}
+      style={{ pointerEvents: layer === 'base' ? 'none' : undefined }}
+    >
+      {layer === 'base' && (
+      <>
       {/* The board: a faint grid in a frame, like the room around it */}
       <defs>
         <pattern id={`grid-${id}`} width="15" height="15" patternUnits="userSpaceOnUse">
@@ -117,8 +126,24 @@ function MapBoard({
         />
       ))}
 
-      {/* The stops */}
-      {POINTS.map(([x, y], i) => {
+      {/* Where each pin stands: a soft orange footprint on the board under the floating stop */}
+      {POINTS.map(([x, y], i) => (
+        <circle
+          key={i}
+          cx={x}
+          cy={y}
+          r="5"
+          fill="#ff5b1f"
+          filter={`url(#glow-${id})`}
+          opacity={shown(i) ? (i <= reached ? 0.6 : 0.25) : 0}
+          style={{ transition: 'opacity 0.5s ease 0.35s' }}
+        />
+      ))}
+      </>
+      )}
+
+      {/* The stops (floating layer) */}
+      {layer === 'stops' && POINTS.map(([x, y], i) => {
         const done = i <= reached
         const here = i === reached
         const left = isLeft(i)
@@ -182,6 +207,165 @@ function MapBoard({
   )
 }
 
+/** How many thin slices make up the board's thickness */
+const SLICES = 10
+
+type Tilt = { x: number; z: number; y: number }
+
+/**
+ * The map as a real 3D object: a thick board in perspective, the road printed on it, and every stop
+ * a glowing pin standing up off the surface on a little stem. It leans towards the cursor, a light
+ * sheen follows the cursor across it, and its shadow floats underneath. Pins grow up out of the
+ * board as they are revealed.
+ */
+function Board3D({
+  stops,
+  reached,
+  big,
+  reveal,
+  onPick,
+  base,
+  hover: hoverTilt,
+  fit,
+}: {
+  stops: Stop[]
+  reached: number
+  big?: boolean
+  reveal?: boolean
+  onPick?: (i: number) => void
+  /** Resting angle */
+  base: Tilt
+  /** Angle while hovered (optional) */
+  hover?: Tilt
+  /** Size by the container's width (card) or height (panel) */
+  fit: 'width' | 'height'
+}) {
+  const [hovered, setHovered] = useState(false)
+  const tilt = hovered && hoverTilt ? hoverTilt : base
+
+  // Cursor position over the map, -0.5..0.5, eased with a spring
+  const mx = useMotionValue(0)
+  const my = useMotionValue(0)
+  const sx = useSpring(mx, { stiffness: 140, damping: 18 })
+  const sy = useSpring(my, { stiffness: 140, damping: 18 })
+  // The resting angle eases too, so hovering the card lifts it smoothly
+  const bx = useSpring(base.x, { stiffness: 90, damping: 16 })
+  const bz = useSpring(base.z, { stiffness: 90, damping: 16 })
+  const by = useSpring(base.y, { stiffness: 90, damping: 16 })
+  useEffect(() => {
+    bx.set(tilt.x)
+    bz.set(tilt.z)
+    by.set(tilt.y)
+  }, [tilt.x, tilt.z, tilt.y, bx, bz, by])
+
+  const rotateX = useTransform([bx, sy], ([b, v]: number[]) => b - v * 20)
+  const rotateY = useTransform(sx, (v) => v * 26)
+  const gx = useTransform(sx, (v) => (v + 0.5) * 100)
+  const gy = useTransform(sy, (v) => (v + 0.5) * 100)
+  const glare = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,0.13), rgba(255,91,31,0.05) 30%, transparent 60%)`
+
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    mx.set((e.clientX - r.left) / r.width - 0.5)
+    my.set((e.clientY - r.top) / r.height - 0.5)
+  }
+  const onLeave = () => {
+    mx.set(0)
+    my.set(0)
+    setHovered(false)
+  }
+
+  const shown = (i: number) => !reveal || i <= reached
+  // How high the stops float above the board, in px
+  const LIFT = big ? 38 : 22
+  const sizing = fit === 'width' ? 'w-full' : 'mx-auto h-full w-fit'
+
+  return (
+    <div
+      className={`[perspective:1100px] ${fit === 'height' ? 'h-full' : ''}`}
+      onPointerMove={onMove}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={onLeave}
+    >
+      <motion.div
+        className={`relative origin-bottom ${sizing}`}
+        style={{ rotateX, rotateY, rotateZ: bz, y: by, transformStyle: 'preserve-3d' }}
+      >
+        {/* Its shadow on the "table", floating below */}
+        <div
+          className={`pointer-events-none absolute inset-3 rounded-2xl blur-2xl transition-colors duration-700 ${hovered ? 'bg-accent/25' : 'bg-black/80'}`}
+          style={{ transform: 'translateZ(-40px)' }}
+        />
+        {/* Thickness: thin slices stacked under the board, the edge lit orange at the bottom */}
+        {Array.from({ length: SLICES }, (_, k) => (
+          <div
+            key={k}
+            className="pointer-events-none absolute inset-0 rounded-lg border"
+            style={{
+              transform: `translateZ(${-(k + 1) * 1.8}px)`,
+              background: '#121213',
+              borderColor: k === SLICES - 1 ? 'rgba(255,91,31,0.55)' : 'rgba(242,242,240,0.12)',
+            }}
+          />
+        ))}
+
+        {/* The board surface with the road on it */}
+        <MapBoard
+          stops={stops}
+          reached={reached}
+          big={big}
+          reveal={reveal}
+          layer="base"
+          className={fit === 'width' ? 'relative block h-auto w-full' : 'relative block h-full w-auto'}
+        />
+
+        {/* Stems: each stop stands up off the board on a thin glowing line */}
+        {POINTS.map(([x, y], i) => (
+          <div
+            key={i}
+            className="pointer-events-none absolute"
+            style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, transformStyle: 'preserve-3d' }}
+          >
+            <div
+              style={{
+                position: 'absolute',
+                left: -1,
+                top: 0,
+                width: 2,
+                boxShadow: '0 0 6px rgba(255,91,31,0.8)',
+                height: LIFT,
+                background: 'linear-gradient(rgba(255,91,31,0.15), #ff5b1f)',
+                transformOrigin: 'top',
+                transform: `rotateX(90deg) scaleY(${shown(i) ? 1 : 0})`,
+                transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.35s',
+              }}
+            />
+          </div>
+        ))}
+
+        {/* The stops, floating above the board */}
+        <div className="absolute inset-0" style={{ transform: `translateZ(${LIFT}px)` }}>
+          <MapBoard
+            stops={stops}
+            reached={reached}
+            big={big}
+            reveal={reveal}
+            onPick={onPick}
+            layer="stops"
+            className="block h-full w-full"
+          />
+        </div>
+
+        {/* Light sheen that follows the cursor across the board */}
+        <motion.div
+          className="pointer-events-none absolute inset-0 rounded-lg mix-blend-screen"
+          style={{ background: glare, transform: 'translateZ(1px)' }}
+        />
+      </motion.div>
+    </div>
+  )
+}
+
 /** The small tilted map on the right of the JOURNEY slide. Click to open it. */
 export function JourneyMapCard({ stops, onOpen }: { stops: Stop[]; onOpen: () => void }) {
   // The path draws itself once the slide has come in
@@ -195,18 +379,20 @@ export function JourneyMapCard({ stops, onOpen }: { stops: Stop[]; onOpen: () =>
     <button
       onClick={onOpen}
       aria-label="Open the journey map"
-      className="group block w-full cursor-pointer text-left [perspective:900px]"
+      className="group block w-full cursor-pointer text-left"
     >
       <div className="mb-2 flex items-center justify-between font-mono text-[10px]">
         <span className="text-muted">Journey map</span>
         <span className="text-accent opacity-70 transition-opacity group-hover:opacity-100">Click to explore ↗</span>
       </div>
-      {/* Lying tilted like a map on a table; it sits up a little when you hover it */}
-      <div className="origin-bottom transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [transform:rotateX(38deg)_rotateZ(-6deg)] group-hover:[transform:rotateX(16deg)_rotateZ(-2deg)_translateY(-6px)]">
-        <div className="rounded-md shadow-[0_24px_40px_rgba(0,0,0,0.55)] transition-shadow duration-700 group-hover:shadow-[0_0_40px_rgba(255,91,31,0.18)]">
-          <MapBoard stops={stops} reached={reached} />
-        </div>
-      </div>
+      {/* Lying tilted like a map on a table; it sits up a little and follows the cursor when you hover it */}
+      <Board3D
+        stops={stops}
+        reached={reached}
+        base={{ x: 38, z: -6, y: 0 }}
+        hover={{ x: 18, z: -2, y: -8 }}
+        fit="width"
+      />
     </button>
   )
 }
@@ -304,13 +490,9 @@ export function JourneyMapPanel({ open, onClose, stops }: { open: boolean; onClo
 
         <div className="mt-4 grid min-h-0 flex-1 items-center gap-10 lg:grid-cols-[auto_1fr]">
           {/* The big map, gently tilted, rising a little on hover */}
-          <Rise i={1} className="h-full min-h-0 [perspective:1400px]">
-            <div className="h-full origin-bottom [transform:rotateX(16deg)_rotateZ(-2deg)]">
-              <div className="mx-auto h-full w-fit rounded-lg shadow-[0_30px_60px_rgba(0,0,0,0.6)]">
-                {/* Only the start shows at first; each step reveals the next stop */}
-                <MapBoard stops={stops} reached={step} big reveal onPick={go} className="block h-full w-auto" />
-              </div>
-            </div>
+          <Rise i={1} className="h-full min-h-0">
+            {/* Only the start shows at first; each step reveals the next stop, its pin growing up off the board */}
+            <Board3D stops={stops} reached={step} big reveal onPick={go} base={{ x: 34, z: -3, y: 0 }} fit="height" />
           </Rise>
 
           {/* The story of the stop you're on */}
