@@ -78,7 +78,7 @@ export interface Chapter {
   /** The big word made of 3D letters on the platform (Step 4) */
   word: string
   /** A dotted scene shown behind the letters on this chapter (trial) */
-  dots?: 'journey' | 'terminal' | 'hackathon' | 'projects'
+  dots?: 'journey' | 'terminal' | 'hackathon' | 'projects' | 'connect'
   /** Tags orbiting the HACKATHONS slide's dotted clock */
   orbit?: string[]
   /** For the terminal: the commands it types and what they print */
@@ -95,12 +95,42 @@ export interface Chapter {
   /** Heading over the did list (default "What I did") */
   didLabel?: string
   /** A small blinking icon after the headline */
-  headlineIcon?: 'laptop'
+  headlineIcon?: 'laptop' | 'code'
   /** Journey map stops, shown instead of "What I did" (opens into a panel you scroll through) */
   stops?: Stop[]
   stack?: string[]
   projects?: Project[]
 }
+
+/** Gurjeet's LinkedIn. Until the exact profile URL is in, this searches LinkedIn for the name. */
+const LINKEDIN = 'https://www.linkedin.com/search/results/people/?keywords=Gurjeet%20Singh%20Rishihood'
+
+/** A way to reach Gurjeet: shown as an app icon orbiting the CONNECT burst, and in the contact list */
+export interface Contact {
+  id: 'github' | 'linkedin' | 'instagram' | 'gmail' | 'college' | 'whatsapp' | 'phone'
+  label: string
+  /** What's shown: a handle, an address or a number */
+  value: string
+  url: string
+  /** Offer a copy button (emails and the phone number) */
+  copy?: string
+}
+
+export const contacts: Contact[] = [
+  { id: 'github', label: 'GitHub', value: 'Gurjeet-1002', url: 'https://github.com/Gurjeet-1002' },
+  { id: 'linkedin', label: 'LinkedIn', value: 'Gurjeet Singh', url: LINKEDIN },
+  { id: 'instagram', label: 'Instagram', value: '@gurjeet.gaidu', url: 'https://www.instagram.com/gurjeet.gaidu/' },
+  { id: 'gmail', label: 'Personal email', value: 'gurjeet100208@gmail.com', url: 'mailto:gurjeet100208@gmail.com', copy: 'gurjeet100208@gmail.com' },
+  {
+    id: 'college',
+    label: 'Student email',
+    value: 'gurjeet.s26142@nst.rishihood.edu.in',
+    url: 'mailto:gurjeet.s26142@nst.rishihood.edu.in',
+    copy: 'gurjeet.s26142@nst.rishihood.edu.in',
+  },
+  { id: 'whatsapp', label: 'WhatsApp', value: '+91 91158 23523', url: 'https://wa.me/919115823523' },
+  { id: 'phone', label: 'Phone', value: '+91 91158 23523', url: 'tel:+919115823523', copy: '+919115823523' },
+]
 
 export const site = {
   name: 'Gurjeet',
@@ -118,12 +148,12 @@ export const site = {
     { value: 1, label: 'Podium' },
     { value: 90, label: 'Codeforces problems', plus: true },
   ],
-  email: 'you@example.com',
+  email: 'gurjeet100208@gmail.com',
   links: [
     { label: 'GitHub', url: 'https://github.com/Gurjeet-1002' },
-    { label: 'LinkedIn', url: '#' },
-    { label: 'X', url: '#' },
-    { label: 'Email', url: 'mailto:you@example.com' },
+    { label: 'LinkedIn', url: LINKEDIN },
+    { label: 'Instagram', url: 'https://www.instagram.com/gurjeet.gaidu/' },
+    { label: 'Email', url: 'mailto:gurjeet100208@gmail.com' },
   ],
 }
 
@@ -339,8 +369,9 @@ export const chapters: Chapter[] = [
     word: 'PROJECTS',
     // A dotted blueprint that builds into an app, pulls apart into layers, and a gallery of project cards (DottedProjects)
     dots: 'projects',
-    // the trailing dots are drawn in orange: more projects are on the way
-    years: 'Projects…',
+    // an animated </> after the word: the brackets breathe and the slash flips
+    years: 'Projects',
+    headlineIcon: 'code',
     role: 'Built, deployed and open source',
     summary: 'Three projects, all live: health data, my Codeforces journey, and the algorithms I practise.',
     description:
@@ -460,8 +491,10 @@ export const chapters: Chapter[] = [
     theme: 'dark',
     period: 'Now',
     label: 'Contact',
-    word: 'SAY HELLO',
+    word: 'CONNECT',
+    // A dotted burst with my social apps orbiting it, each joined to the core by a line of light (DottedConnect)
+    dots: 'connect',
     summary: "Let's build something together.",
-    description: 'Open to hackathon teams, internships and freelance work.',
+    description: 'Open to hackathon teams, internships and freelance work. Pick any app below, or tap one orbiting the burst.',
   },
 ]

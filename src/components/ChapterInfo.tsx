@@ -1,8 +1,9 @@
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring } from 'motion/react'
-import { useRef } from 'react'
-import { site, type Certificate, type Chapter, type Project } from '../content'
+import { useRef, useState } from 'react'
+import { contacts, site, type Certificate, type Chapter, type Contact, type Project } from '../content'
 import { Appear, CountUp, Highlighted, MagneticButton, RevealLines } from './HeroBits'
 import { JourneyMapCard } from './JourneyMap'
+import { SocialIcon } from './SocialIcon'
 
 interface Props {
   chapter: Chapter
@@ -28,7 +29,7 @@ export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap, onOpen
       <motion.div key={chapter.id} className="absolute inset-0" {...fade}>
         {/* The text column is a little narrower beside the TECH STACK terminal, so it never runs under it */}
         <div
-          className={`pointer-events-auto absolute top-[14vh] left-5 md:left-6 ${chapter.dots === 'terminal' || chapter.dots === 'hackathon' || chapter.dots === 'projects' ? 'max-w-[24rem]' : 'max-w-[29rem]'}`}
+          className={`pointer-events-auto absolute top-[14vh] left-5 md:left-6 ${chapter.dots === 'terminal' || chapter.dots === 'hackathon' || chapter.dots === 'projects' || chapter.dots === 'connect' ? 'max-w-[24rem]' : 'max-w-[29rem]'}`}
         >
           {chapter.kind === 'intro' && <IntroText onStart={onNext} onResume={onResume} />}
           {chapter.kind === 'chapter' && <ChapterText chapter={chapter} />}
@@ -120,6 +121,7 @@ function ChapterText({ chapter }: { chapter: Chapter }) {
           <span aria-hidden className="ml-1.5 inline-block h-[0.8em] w-[0.45em] translate-y-[0.06em] animate-[blink_1.1s_steps(1)_infinite] bg-accent" />
         )}
         {chapter.headlineIcon === 'laptop' && <BlinkingLaptop />}
+        {chapter.headlineIcon === 'code' && <CodeSymbol />}
       </h2>
       <p className="mt-2 font-mono text-[11px] text-muted">{chapter.role}</p>
       <p className="mt-5 text-lg leading-snug font-medium">{chapter.summary}</p>
@@ -154,18 +156,75 @@ function BlinkingLaptop() {
   )
 }
 
+/**
+ * An orange </> after the PROJECTS headline: the brackets breathe in and out like code being
+ * opened and closed, and the slash flips over every few seconds.
+ */
+function CodeSymbol() {
+  return (
+    <svg aria-hidden viewBox="0 0 44 28" className="ml-2.5 inline-block h-[0.72em] w-auto translate-y-[0.02em] align-baseline text-accent" fill="none">
+      <path d="M12 5L3.5 14 12 23" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" className="animate-[code-left_2.4s_ease-in-out_infinite]" />
+      <path d="M32 5l8.5 9L32 23" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" className="animate-[code-right_2.4s_ease-in-out_infinite]" />
+      <path d="M25.5 3.5L18.5 24.5" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" className="origin-center animate-[code-slash_4.8s_cubic-bezier(.65,0,.35,1)_infinite] [transform-box:fill-box]" />
+    </svg>
+  )
+}
+
 function ContactText({ chapter }: { chapter: Chapter }) {
   return (
     <>
       <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">{chapter.summary}</h2>
       <p className="mt-4 text-sm text-fg/75">{chapter.description}</p>
-      <a
-        href={`mailto:${site.email}`}
-        className="mt-6 inline-block rounded-full bg-fg px-4 py-2 text-xs font-medium text-bg transition-transform hover:scale-105"
-      >
-        {site.email} ↗
-      </a>
+      {/* every way to reach me: open it, or copy the address */}
+      <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {/* the short ones in pairs; the emails (and the phone) get a whole row, so nothing is cut off */}
+        {[...contacts]
+          .sort((a, b) => Number(!!a.copy) - Number(!!b.copy))
+          .map((c, i) => (
+            <Appear key={c.id} delay={0.15 + i * 0.06} className={c.copy ? 'sm:col-span-2' : ''}>
+              <ContactRow contact={c} />
+            </Appear>
+          ))}
+      </div>
     </>
+  )
+}
+
+function ContactRow({ contact: c }: { contact: Contact }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="group flex items-center gap-2.5 rounded-md border border-line bg-bg/60 p-2 backdrop-blur-sm transition-colors hover:border-accent/70">
+      <a
+        href={c.url}
+        target={c.url.startsWith('http') ? '_blank' : undefined}
+        rel="noreferrer"
+        className="flex min-w-0 flex-1 items-center gap-2.5"
+      >
+        <SocialIcon id={c.id} className="size-8 shrink-0 rounded-[8px] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
+        <span className="min-w-0">
+          <span className="block font-mono text-[9px] tracking-wide text-muted uppercase">{c.label}</span>
+          <span className="block truncate text-[12px] font-medium transition-colors group-hover:text-accent" title={c.value}>
+            {c.value}
+          </span>
+        </span>
+      </a>
+      {c.copy ? (
+        <button
+          onClick={() => {
+            navigator.clipboard?.writeText(c.copy!).then(() => {
+              setCopied(true)
+              setTimeout(() => setCopied(false), 1400)
+            })
+          }}
+          aria-label={`Copy ${c.label}`}
+          className="shrink-0 cursor-pointer rounded-sm border border-line px-1.5 py-0.5 font-mono text-[9px] text-muted transition-colors hover:border-accent hover:text-accent"
+        >
+          {copied ? 'copied ✓' : 'copy'}
+        </button>
+      ) : (
+        <span className="shrink-0 font-mono text-[11px] text-accent">↗</span>
+      )}
+    </div>
   )
 }
 

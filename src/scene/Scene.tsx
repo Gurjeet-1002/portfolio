@@ -3,8 +3,9 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
 import { Suspense, useRef } from 'react'
 import { Vector3 } from 'three'
-import { chapters, type Chapter } from '../content'
+import { chapters, contacts, type Chapter } from '../content'
 import { Letters } from './Letters'
+import { DottedConnect } from './DottedConnect'
 import { DottedHackathon } from './DottedHackathon'
 import { DottedProjects } from './DottedProjects'
 import { DottedTerminal } from './DottedTerminal'
@@ -74,11 +75,11 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
 
         <Room color={colors.line} opacity={colors.lineOpacity} />
 
-        {/* Gurjeet's dotted bust, standing on the platform: shown on the intro and contact chapters.
+        {/* Gurjeet's dotted bust, standing on the platform: shown on the intro.
             It blasts apart while the resume panel is open (burst) and gathers again when it closes. */}
         <Suspense fallback={null}>
           <ParticleBust
-            visible={ready && chapter.kind !== 'chapter' && !burst}
+            visible={ready && chapter.kind === 'intro' && !burst}
             color={colors.letter}
             dark={chapter.theme === 'dark'}
           />
@@ -116,6 +117,14 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
           visible={ready && chapter.dots === 'projects' && !burst}
           color={colors.letter}
           dark={chapter.theme === 'dark'}
+        />
+
+        {/* The CONTACT slide: a dotted burst with the social apps orbiting it, each linked to the core */}
+        <DottedConnect
+          visible={ready && chapter.dots === 'connect' && !burst}
+          color={colors.letter}
+          dark={chapter.theme === 'dark'}
+          contacts={contacts}
         />
 
         <Suspense fallback={null}>
