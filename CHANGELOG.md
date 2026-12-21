@@ -18,7 +18,7 @@ Requested by the user: keep the code on GitHub (Gurjeet-1002/portfolio), deploy 
 - The Vercel project `gurjeetsingh-dev` was created and the first production deploy made from the CLI.
 - **Checked live:** title, every slide, the contact page, and no console errors.
 
-**Still to do:** connect the GitHub repo, so every push deploys by itself. Vercel refused because the Vercel account has no GitHub login connection yet. Once Gurjeet adds it in Vercel's settings, `vercel git connect` links the repo.
+**GitHub connected:** Gurjeet linked GitHub to Vercel and installed the Vercel GitHub app for the `portfolio` repo, then `vercel git connect` linked it. Every push to `main` now rebuilds and updates https://gurjeetsingh-dev.vercel.app by itself (checked with this very commit).
 
 ---
 
