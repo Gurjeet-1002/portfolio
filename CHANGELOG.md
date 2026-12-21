@@ -4,6 +4,31 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — HACKATHONS: a countdown clock that bursts into a laptop on a podium
+Requested by the user: the dotted scene for the fourth slide, the countdown clock + trophy idea. He asked not to make his 2nd place the centre of it (it's already on the hero and in the certificates), and to mix in a laptop and the podium, so the scene shows "winning" without a big "2".
+
+**The loop** (`DottedHackathon.tsx`, about 20 s, restarting each time the slide comes on screen):
+1. **Countdown:** a 3D dotted hackathon timer (rounded box with depth, a stopwatch crown and side buttons on top, "● HACKATHON · TIME LEFT" label) counts down from **24:00:00**, the hours flying by. Seven-segment digits, slanted like a stopwatch, extruded a little; unlit segments stay as faint ghosts. A START → DEMO progress bar fills in orange as the time goes.
+2. **The last ten seconds** tick for real: the digits and colons turn **orange**, the colons blink, and each second makes a short "tock" that rises in pitch.
+3. **00:00:00** flashes, then every dot **swirls** (each leaves at its own moment, arcing out and sparkling) into:
+   - a **dotted laptop** (keyboard of 48 keys, trackpad, a screen leaning back) on a **three-block podium** with no numbers on it;
+   - on the screen, a **git commit graph draws itself** left to right (main line, a feature branch splitting off and merging back, commits as rings, the last one big and orange), then **"submitted ✓"** lands in orange with a three-note chime;
+   - a small **trophy** with a star on the left block, a **coffee mug** with rising steam on the right block, and **confetti** falling over it all.
+4. After about 8 s the dots swirl back into the clock and it starts again.
+
+**3D and effects, the same as the other dotted scenes:** the whole thing sways slowly and turns with the cursor; dots near the cursor glow; a tap sends a wave of light with the water-drop sound; it gathers from dust when you arrive and blows apart when you leave or a pop-up opens. Sounds play on the first loop only, so they never nag.
+
+**Orbiting tags:** eight chips circle the scene on the same two rings as the TECH STACK tags. They're placeholders until the real names are in: Hackathon 01–04, Idea, Build, Pitch, Ship (`orbit` in `content.ts`).
+
+**Files:** `hackathonShape.ts` (new: both shapes share one set of dots; dots one shape doesn't need are hidden there), `DottedHackathon.tsx` (new: the morphing shader and the timeline), `sound.ts` (`playClockTick`, `playSubmit`), `Scene.tsx`, `content.ts` (`dots: 'hackathon'`, `orbit`), `ChapterInfo.tsx` (the narrower left column, as on slide 3).
+
+Verified in the browser:
+- the clock counts down (10:55:27…), the last seconds are orange (00:00:03);
+- the dots swirl into the laptop scene with the graph, "submitted ✓", the trophy, the mug and the confetti, then back again;
+- sounds on the first loop: 10 tocks, then the chime (28 oscillators).
+
+---
+
 ## 2026-12-21 — TECH STACK: a Stack row in the right column
 Requested by the user: add the "Stack" heading with his stack as chips on the third slide (`content.ts`, `stack` on the TECH STACK chapter). It sits between "What I did" and "Certificates", in the same outlined mono chips as before, and lists the same ten tools as the tags orbiting the terminal: **Python, C++, NumPy, pandas, matplotlib, Git, GitHub, HTML, VS Code, Terminal**.
 
