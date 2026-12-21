@@ -6,6 +6,7 @@ import { Vector3 } from 'three'
 import { chapters, type Chapter } from '../content'
 import { Letters } from './Letters'
 import { DottedHackathon } from './DottedHackathon'
+import { DottedProjects } from './DottedProjects'
 import { DottedTerminal } from './DottedTerminal'
 import { JourneyMountain } from './JourneyMountain'
 import { ParticleBust } from './ParticleBust'
@@ -108,6 +109,13 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
           color={colors.letter}
           dark={chapter.theme === 'dark'}
           tags={HACKATHON_TAGS}
+        />
+
+        {/* The PROJECTS slide: a dotted digital globe with deploy arcs, rings and orbiting windows */}
+        <DottedProjects
+          visible={ready && chapter.dots === 'projects' && !burst}
+          color={colors.letter}
+          dark={chapter.theme === 'dark'}
         />
 
         <Suspense fallback={null}>

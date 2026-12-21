@@ -58,7 +58,7 @@ export interface Chapter {
   /** The big word made of 3D letters on the platform (Step 4) */
   word: string
   /** A dotted scene shown behind the letters on this chapter (trial) */
-  dots?: 'journey' | 'terminal' | 'hackathon'
+  dots?: 'journey' | 'terminal' | 'hackathon' | 'projects'
   /** Tags orbiting the HACKATHONS slide's dotted clock */
   orbit?: string[]
   /** For the terminal: the commands it types and what they print */
@@ -314,9 +314,11 @@ export const chapters: Chapter[] = [
     id: 'now',
     kind: 'chapter',
     theme: 'dark',
-    period: '2026',
-    label: 'Now',
-    word: 'BUILDING',
+    period: '</>',
+    label: 'Projects',
+    word: 'PROJECTS',
+    // A dotted digital globe with deploy arcs, orbit rings and project windows (DottedProjects)
+    dots: 'projects',
     years: '2026 — now',
     role: 'Hackathons and AI projects',
     summary: 'Right now: competing in hackathons and building with AI.',
