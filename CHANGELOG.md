@@ -4,6 +4,20 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Resume panel sounds: a digital notebook opening
+Requested by the user: a sound like an animated page or digital notebook opening when Resume is clicked. Made with the Web Audio API in `src/sound/sound.ts` (`playPanelOpen`, `playPanelClose`, plus small helpers `sweep`, `glide` and `ping`), and timed to the panel's animation:
+- **Opening (about 1.5 s):**
+  1. A rising **whoosh** as the portrait blasts apart (bandpass noise, 350 Hz → 2.6 kHz).
+  2. A soft **power-on tone** sliding up as the orange line stretches (180 → 880 Hz).
+  3. A crisp **page snap** when the line splits open, then a brightening **page swell** as it unfolds.
+  4. A three-note **"ready" chime** (E6, G#6, B6) as the content appears.
+- **Closing (0.75 s):** the same sounds backwards, a falling whoosh and a tone sliding down, then a soft low **"tock"** as the panel shrinks to a dot.
+- **Silent** for visitors who chose "Enter without sound". It plays only when the panel actually opens or closes (`ResumePanel.tsx`), never on the first render.
+
+Verified in the browser by counting sound nodes: opening creates 10 and closing 3; after "Enter without sound", both create none.
+
+---
+
 ## 2026-12-21 — Resume opens as an animated panel, not a PDF
 Requested by the user: no PDF. Clicking Resume should pop up a page with an extreme animation, in front of the portrait, covering about half the site, with a close button back to the folio.
 - **Removed** `public/resume.pdf` and `site.resume`. The Resume button now opens the panel (`ChapterInfo.tsx`, `App.tsx` state `resumeOpen`).
