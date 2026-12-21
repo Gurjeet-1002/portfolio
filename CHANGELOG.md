@@ -4,6 +4,18 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — A hidden speed meter for testing on other laptops (?fps)
+Requested by the user: a way to see how smoothly the site runs on other laptops, such as a friend's Windows laptop.
+
+- Open the site with `?fps` on the end, for example https://gurjeetsingh-dev.vercel.app/?fps, and a small box shows in the top right (`src/components/FpsMeter.tsx`). Visitors without `?fps` never see it.
+- **What it shows:**
+  - **frames per second**, coloured green (50 and up, smooth), orange (30–49, okay) or red (under 30, choppy), and the slowest frame in the last half second;
+  - **quality:** "high quality" or "lite mode" (the automatic step-down on slow laptops), and the pixel ratio;
+  - **the graphics chip** the browser is using, e.g. "Intel UHD Graphics 620" or "NVIDIA GeForce RTX 3050", to see whether a laptop with two chips is using the fast one.
+- Checked: with `?fps` it showed 120 fps, high quality, ×1.5, Apple M5. Without it, nothing appears. No console errors.
+
+---
+
 ## 2026-12-21 — Faster on other laptops, and certificates open instantly
 Reported by the user: the site runs slowly on other people's laptops, and certificates take time to load.
 
