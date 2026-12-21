@@ -26,14 +26,17 @@ const Scene = lazy(() => import('./scene/Scene').then((m) => ({ default: m.Scene
 /** Every certificate page and project screenshot, so they can be fetched before anyone clicks */
 const certImages = chapters.flatMap((c) => c.certificates ?? []).flatMap((c) => c.pages.map((p) => p.image))
 const shotImages = chapters.flatMap((c) => c.projects ?? []).flatMap((p) => p.showcase?.shots.map((s) => s.image) ?? [])
-const preloaded = new Set<string>()
+const preloaded = new Map<string, HTMLImageElement>()
+// Fetched and decoded ahead, and kept in memory (the Map holds on to them), so a pop-up can draw
+// the picture on its very first frame instead of waiting for it to download and decode.
 const preload = (urls: string[]) =>
   urls.forEach((url) => {
     if (preloaded.has(url)) return
-    preloaded.add(url)
     const img = new Image()
     img.decoding = 'async'
     img.src = url
+    img.decode().catch(() => {})
+    preloaded.set(url, img)
   })
 
 export default function App() {

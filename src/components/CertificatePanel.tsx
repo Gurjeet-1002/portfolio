@@ -149,6 +149,9 @@ export function CertificatePanel({ cert, onClose }: { cert: Certificate | null; 
                     key={current.image}
                     src={current.image}
                     alt={`${cert.name}: ${current.label}`}
+                    decoding="sync"
+                    fetchPriority="high"
+                    draggable={false}
                     custom={dir.current}
                     variants={{
                       enter: (d: number) => ({ y: d > 0 ? '60%' : '-60%', opacity: 0, scale: 0.94, rotate: d > 0 ? 2 : -2 }),

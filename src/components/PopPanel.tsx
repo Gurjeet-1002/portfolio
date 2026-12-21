@@ -4,7 +4,7 @@ import { playPanelClose, playPanelOpen } from '../sound/sound'
 
 export const EASE = [0.22, 1, 0.36, 1] as const
 /** When a panel's content starts coming in (after the panel has opened). */
-export const CONTENT_AT = 1.0
+export const CONTENT_AT = 0.3
 
 /**
  * The pop-up panel used by the resume and the journey map. Opening: an orange line flashes across
@@ -60,7 +60,7 @@ export function PopPanel({
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, transition: { duration: 0.4 } }}
-            exit={{ opacity: 0, transition: { duration: 0.5, delay: 0.3 } }}
+            exit={{ opacity: 0, transition: { duration: 0.35, delay: 0.2 } }}
           />
 
           <motion.aside
@@ -74,19 +74,19 @@ export function PopPanel({
             animate={{
               // a dot → a full-width line → the whole panel
               clipPath: ['inset(50% 50% 50% 50%)', 'inset(49.7% 0% 49.7% 0%)', 'inset(0% 0% 0% 0%)'],
-              transition: { duration: 1, times: [0, 0.38, 1], ease: EASE, delay: 0.15 },
+              transition: { duration: 0.55, times: [0, 0.38, 1], ease: EASE, delay: 0.05 },
             }}
             exit={{
               clipPath: ['inset(0% 0% 0% 0%)', 'inset(49.7% 0% 49.7% 0%)', 'inset(50% 50% 50% 50%)'],
-              transition: { duration: 0.75, times: [0, 0.6, 1], ease: [0.7, 0, 0.84, 0] },
+              transition: { duration: 0.5, times: [0, 0.6, 1], ease: [0.7, 0, 0.84, 0] },
             }}
           >
             {/* Orange flash: the panel is orange while it is a line, then cools down to black. */}
             <motion.div
               className="pointer-events-none absolute inset-0 z-10 bg-accent"
               initial={{ opacity: 1 }}
-              animate={{ opacity: 0, transition: { duration: 0.5, delay: 0.55, ease: 'easeOut' } }}
-              exit={{ opacity: [0, 0, 1], transition: { duration: 0.75, times: [0, 0.4, 0.7] } }}
+              animate={{ opacity: 0, transition: { duration: 0.3, delay: 0.25, ease: 'easeOut' } }}
+              exit={{ opacity: [0, 0, 1], transition: { duration: 0.5, times: [0, 0.4, 0.7] } }}
             />
 
             {/* Dotted texture, a nod to the portrait */}
@@ -96,7 +96,7 @@ export function PopPanel({
             <motion.div
               className="pointer-events-none absolute inset-x-0 z-10 h-24 bg-gradient-to-b from-transparent via-accent/25 to-transparent"
               initial={{ top: '-15%' }}
-              animate={{ top: '115%', transition: { duration: 1.1, delay: 0.85, ease: 'easeInOut' } }}
+              animate={{ top: '115%', transition: { duration: 0.9, delay: 0.35, ease: 'easeInOut' } }}
             />
 
             <Corners />
@@ -109,7 +109,7 @@ export function PopPanel({
               <motion.span
                 className="text-lg leading-none transition-transform duration-500 group-hover:rotate-180"
                 initial={{ scale: 0, rotate: -180 }}
-                animate={{ scale: 1, rotate: 0, transition: { delay: 0.9, duration: 0.6, ease: EASE } }}
+                animate={{ scale: 1, rotate: 0, transition: { delay: 0.4, duration: 0.5, ease: EASE } }}
               >
                 ✕
               </motion.span>
@@ -123,14 +123,18 @@ export function PopPanel({
   )
 }
 
-/** Each block rises out of a blur, one after another, once the panel is open. */
+/**
+ * Each block rises and fades in, one after another, as the panel opens.
+ * (No blur: blurring a big certificate image every frame was very slow, so the panel sat black
+ * for a second or more before the certificate showed.)
+ */
 export function Rise({ i, children, className }: { i: number; children: ReactNode; className?: string }) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 28, filter: 'blur(8px)' }}
-      animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: EASE, delay: CONTENT_AT + i * 0.09 } }}
-      exit={{ opacity: 0, y: -12, filter: 'blur(6px)', transition: { duration: 0.25 } }}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE, delay: CONTENT_AT + i * 0.06 } }}
+      exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
     >
       {children}
     </motion.div>
