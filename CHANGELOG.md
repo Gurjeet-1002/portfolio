@@ -4,6 +4,27 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Journey map in real 3D
+Requested by the user: more 3D on the map. Both the small card and the open map are now a 3D object built with CSS 3D transforms (`Board3D` in `JourneyMap.tsx`):
+- **A thick board:** 10 thin slices stacked under the surface (about 18 px deep), with the bottom edge lit orange, so it reads as a slab and not a flat card.
+- **Floating pins:** the map is split into two layers (`MapBoard layer="base" | "stops"`). The board, grid and road lie flat. The stops (dot, pulse, title, note) float above it: 22 px on the card, 38 px in the open map.
+  - Each stop stands on a thin glowing orange **stem** rising from its corner of the road.
+  - A soft orange **footprint** glows on the board under each pin.
+  - In the open map, a new stop's stem **grows up out of the board** as it is revealed, and sinks back when you scroll back.
+- **Follows the cursor:** the board leans towards the mouse (up to about ±10° each way) on a spring, and settles back when the mouse leaves. On the card, hovering also lifts it from lying flat (38°) to nearly upright (18°).
+- **Light:** a white-orange sheen follows the cursor across the surface.
+- **Shadow:** a blurred shadow floats 40 px below the board. It turns orange while you hover the card.
+- The open map now rests at a steeper 34° so the depth is easier to see.
+
+Verified in the browser:
+- the stops layer sits about 20 px above the board on screen;
+- each stem spans exactly from its road corner up to its pin;
+- the hover lift, the tilt and the sheen work;
+- scrolling still reveals one stop at a time;
+- `tsc` and the build pass.
+
+---
+
 ## 2026-12-21 — Journey map: tall vertical zigzag, revealed one stop per scroll
 Requested by the user:
 - **Right column holds only the map.** Stack and Projects are hidden on chapters that have a journey map, so the slide isn't crowded (`ChapterInfo.tsx`). The map card keeps its tilt, hover and draw-in animation.
