@@ -1,229 +1,266 @@
 /**
- * The PROJECTS slide's dotted scene: a digital globe.
+ * The PROJECTS slide's dotted scene: how a project gets made, in one loop.
  *
- * - A globe of evenly spread dots, with faint latitude and longitude lines.
- * - Glowing "server" nodes on it, joined by arcs that lift off the surface; packets of light
- *   travel along the arcs (things being shipped and deployed).
- * - Two dashed rings orbiting it at different tilts.
- * - Four small dotted browser windows orbiting further out, each with its own mini project UI.
- * - Columns of data streaming up from the floor around it.
+ *   Blueprint → build → exploded view → gallery → back to the blueprint.
  *
- * The globe, nodes and arcs are stored unrotated, centred on the origin; the shader spins and tilts
- * them. Windows are built at the origin and moved to their place on the orbit by the shader.
+ * - A blueprint: a drafting board tilted towards you, with a dotted grid and the flat plans of an
+ *   app screen's layers drawn on it.
+ * - The app screen: five layers (code at the back, the background, a layout grid, images and
+ *   cards, text and buttons at the front). Each layer lifts off the board, stands up and lands in
+ *   place; then the screen turns and pulls apart into its layers (an exploded view), joined by
+ *   dotted lines at the corners, and snaps back.
+ * - A gallery: a ring of small project cards behind it, which turns to the next one.
+ *
+ * Screen dots are stored in the screen's own flat space (x across, y up, z = 0) with their layer;
+ * the shader places them on the board, stands them up, spreads the layers and turns the screen.
+ * Board dots are stored as board coordinates. Gallery cards are built at the origin and moved by
+ * the shader to their place on the ring.
  */
 
-import type { ChipBox } from './terminalShape'
-
-export const PK = {
-  globe: 0,
-  grid: 1,
-  node: 2,
-  arc: 3,
-  ring: 4,
-  cardEdge: 5,
-  cardBody: 6,
-  cardInk: 7,
-  stream: 8,
+export const PJ = {
+  board: 0, // the blueprint grid and its border (board coordinates)
+  code: 1, // layer 0
+  bgEdge: 2, // layer 1
+  bgFill: 3,
+  grid: 4, // layer 2
+  media: 5, // layer 3: images and cards
+  mediaFill: 6,
+  text: 7, // layer 4: text and buttons
+  button: 8,
+  link: 9, // the dotted lines joining the layers' corners in the exploded view
+  cardEdge: 10, // gallery cards
+  cardBody: 11,
+  cardInk: 12,
 }
 
-/** Where the globe sits and how big it is */
-export const GLOBE = { y: 4.2, r: 2.45 }
-export const CARD = { w: 1.55, h: 1.05 }
+export const LAYERS = 5
+/** The app screen */
+export const SCREEN = { w: 5.2, h: 3.3, y: 4.3 }
+/** The drafting board: centre, tilt (radians from flat) and scale of the drawing on it */
+export const BOARD = { y: 2.75, z: 0.9, tilt: (52 * Math.PI) / 180, scale: 0.8, w: 7.2, h: 4.6 }
+export const GALLERY = 8
 
 export interface ProjectsShape {
   count: number
   positions: Float32Array
   kind: Float32Array
-  /** arc: 0..1 along it; ring: its angle; stream: its phase */
-  param: Float32Array
-  /** arc index, ring index, window index (-1 = none) */
-  group: Float32Array
+  /** which layer (screen dots), which card (gallery dots), 0..1 along a link */
+  layer: Float32Array
   tint: Float32Array
   seeds: Float32Array
   dirs: Float32Array
-  arcs: number
 }
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a)
 
+function textDots(text: string, px: number, height: number, weight = 600, family = '"JetBrains Mono Variable", ui-monospace, monospace') {
+  const font = `${weight} ${px}px ${family}`
+  const c = document.createElement('canvas')
+  const g = c.getContext('2d', { willReadFrequently: true })!
+  g.font = font
+  c.width = Math.ceil(g.measureText(text).width + 8)
+  c.height = Math.ceil(px * 1.3)
+  g.font = font
+  g.textBaseline = 'middle'
+  g.fillStyle = '#fff'
+  g.fillText(text, 4, c.height / 2)
+  const img = g.getImageData(0, 0, c.width, c.height).data
+  const s = height / px
+  const out: { x: number; y: number }[] = []
+  for (let y = 0; y < c.height; y += 2)
+    for (let x = 0; x < c.width; x += 2)
+      if (img[(y * c.width + x) * 4 + 3] > 120) out.push({ x: (x + Math.random() * 2) * s, y: -(y + Math.random() * 2 - c.height / 2) * s })
+  return { dots: out, width: c.width * s }
+}
+
 export function buildProjects(): ProjectsShape {
   const pos: number[] = []
   const kind: number[] = []
-  const param: number[] = []
-  const group: number[] = []
+  const layer: number[] = []
   const tint: number[] = []
-  const put = (x: number, y: number, z: number, k: number, p = 0, g = -1, a = 0) => {
+  const put = (x: number, y: number, z: number, k: number, l: number, a = 0) => {
     pos.push(x, y, z)
     kind.push(k)
-    param.push(p)
-    group.push(g)
+    layer.push(l)
     tint.push(a)
   }
-  const R = GLOBE.r
-
-  // --- The globe: a Fibonacci sphere (evenly spread dots)
-  const N = 9000
-  const golden = Math.PI * (3 - Math.sqrt(5))
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2
-    const r = Math.sqrt(1 - y * y)
-    const a = golden * i
-    put(Math.cos(a) * r * R, y * R, Math.sin(a) * r * R, PK.globe)
-  }
-  // latitude and longitude lines
-  for (let lat = -60; lat <= 60; lat += 30) {
-    const y = Math.sin((lat * Math.PI) / 180)
-    const r = Math.cos((lat * Math.PI) / 180)
-    for (let i = 0; i < 420 * r; i++) {
-      const a = Math.random() * Math.PI * 2
-      put(Math.cos(a) * r * R * 1.004, y * R * 1.004, Math.sin(a) * r * R * 1.004, PK.grid)
-    }
-  }
-  for (let lon = 0; lon < 180; lon += 30) {
-    const l = (lon * Math.PI) / 180
-    for (let i = 0; i < 380; i++) {
-      const a = Math.random() * Math.PI * 2
-      put(Math.cos(a) * Math.cos(l) * R * 1.004, Math.sin(a) * R * 1.004, Math.cos(a) * Math.sin(l) * R * 1.004, PK.grid)
-    }
-  }
-
-  // --- Nodes: spread over the globe
-  const nodes: [number, number, number][] = []
-  const NODES = 11
-  for (let i = 0; i < NODES; i++) {
-    const y = rand(-0.75, 0.8)
-    const r = Math.sqrt(1 - y * y)
-    const a = (i / NODES) * Math.PI * 2 + rand(-0.3, 0.3)
-    nodes.push([Math.cos(a) * r, y, Math.sin(a) * r])
-  }
-  nodes.forEach(([x, y, z], ni) => {
-    for (let i = 0; i < 70; i++) {
-      // a small disc on the surface, and a bright core
-      const d = Math.sqrt(Math.random()) * 0.12
-      const t = Math.random() * Math.PI * 2
-      // tangent basis
-      const n = [x, y, z]
-      const up = Math.abs(y) < 0.9 ? [0, 1, 0] : [1, 0, 0]
-      const u = [n[1] * up[2] - n[2] * up[1], n[2] * up[0] - n[0] * up[2], n[0] * up[1] - n[1] * up[0]]
-      const ul = Math.hypot(u[0], u[1], u[2])
-      const v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]]
-      const ox = (u[0] / ul) * Math.cos(t) * d + (v[0] / ul) * Math.sin(t) * d
-      const oy = (u[1] / ul) * Math.cos(t) * d + (v[1] / ul) * Math.sin(t) * d
-      const oz = (u[2] / ul) * Math.cos(t) * d + (v[2] / ul) * Math.sin(t) * d
-      put((x * 1.02 + ox / R) * R, (y * 1.02 + oy / R) * R, (z * 1.02 + oz / R) * R, PK.node, 0, ni, 1)
-    }
-  })
-
-  // --- Arcs between nodes, lifting off the surface
-  const pairs: [number, number][] = [
-    [0, 3], [1, 5], [2, 7], [4, 9], [6, 10], [8, 1], [3, 6], [10, 2], [5, 8], [9, 0],
-  ]
-  pairs.forEach(([ia, ib], ai) => {
-    const A = nodes[ia]
-    const B = nodes[ib]
-    const dot = Math.min(1, Math.max(-1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2]))
-    const om = Math.acos(dot)
-    const lift = 0.18 + om * 0.22
-    const n = Math.round(160 + om * 140)
-    for (let i = 0; i < n; i++) {
-      const u = i / (n - 1)
-      const s = Math.sin(om)
-      const wa = Math.sin((1 - u) * om) / s
-      const wb = Math.sin(u * om) / s
-      const h = R * (1.02 + lift * Math.sin(Math.PI * u))
-      put((A[0] * wa + B[0] * wb) * h, (A[1] * wa + B[1] * wb) * h, (A[2] * wa + B[2] * wb) * h, PK.arc, u, ai, 1)
-    }
-  })
-
-  // --- Two dashed rings (the shader turns them); stored as angle + ring index
-  for (const [ri, r, n] of [[0, R * 1.45, 1500], [1, R * 1.7, 1700]] as const) {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2
-      const w = rand(-0.03, 0.03)
-      put(Math.cos(a) * (r + w), 0, Math.sin(a) * (r + w), PK.ring, a, ri, 0)
-    }
-  }
-
-  // --- Four browser windows, each built at the origin
-  const { w, h } = CARD
-  const bar = 0.2
-  const edge = (g: number, x0: number, y0: number, x1: number, y1: number, n: number, z = 0) => {
+  const line = (x0: number, y0: number, x1: number, y1: number, n: number, k: number, l: number, a = 0) => {
     for (let i = 0; i < n; i++) {
       const u = Math.random()
-      put(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z, PK.cardEdge, 0, g)
+      put(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, 0, k, l, a)
     }
   }
-  for (let g = 0; g < 4; g++) {
-    const l = -w / 2
-    const r = w / 2
-    const b = -h / 2
-    const t = h / 2
-    for (const z of [0, -0.08]) {
-      const k = z === 0 ? 1 : 0.4
-      edge(g, l, b, r, b, 150 * k, z)
-      edge(g, l, t, r, t, 150 * k, z)
-      edge(g, l, b, l, t, 100 * k, z)
-      edge(g, r, b, r, t, 100 * k, z)
-    }
-    edge(g, l, t - bar, r, t - bar, 120)
-    for (let i = 0; i < w * h * 700; i++) put(rand(l, r), rand(b, t), 0, PK.cardBody, 0, g)
-    // the three lights
+  const rect = (x0: number, y0: number, x1: number, y1: number, d: number, k: number, l: number, a = 0) => {
+    line(x0, y0, x1, y0, (x1 - x0) * d, k, l, a)
+    line(x0, y1, x1, y1, (x1 - x0) * d, k, l, a)
+    line(x0, y0, x0, y1, (y1 - y0) * d, k, l, a)
+    line(x1, y0, x1, y1, (y1 - y0) * d, k, l, a)
+  }
+  const fill = (x0: number, y0: number, x1: number, y1: number, d: number, k: number, l: number, a = 0) => {
+    for (let i = 0; i < (x1 - x0) * (y1 - y0) * d; i++) put(rand(x0, x1), rand(y0, y1), 0, k, l, a)
+  }
+
+  // --- The blueprint board: grid, border, and a few dimension marks
+  {
+    const hw = BOARD.w / 2
+    const hh = BOARD.h / 2
+    for (let x = -hw; x <= hw + 0.01; x += 0.36) line(x, -hh, x, hh, 70, PJ.board, 0)
+    for (let y = -hh; y <= hh + 0.01; y += 0.36) line(-hw, y, hw, y, 100, PJ.board, 0)
+    rect(-hw - 0.15, -hh - 0.15, hw + 0.15, hh + 0.15, 160, PJ.board, 1)
+    // dimension lines along the top and the side, with end ticks
+    line(-2.6 * BOARD.scale, hh - 0.25, 2.6 * BOARD.scale, hh - 0.25, 260, PJ.board, 1, 1)
+    line(-hw + 0.25, -1.65 * BOARD.scale, -hw + 0.25, 1.65 * BOARD.scale, 160, PJ.board, 1, 1)
+  }
+
+  // --- The app screen, layer by layer (screen space: x ±2.6, y ±1.65)
+  const W = SCREEN.w / 2
+  const H = SCREEN.h / 2
+
+  // Layer 0: code, at the back
+  {
+    const lines = [
+      'export function Project() {',
+      '  const [data] = useData()',
+      '  return (',
+      '    <Layout>',
+      '      <Hero title="Projects" />',
+      '      <Cards items={data} />',
+      '    </Layout>',
+      '  )',
+      '}',
+    ]
+    lines.forEach((ln, i) => {
+      const t = textDots(ln, 34, 0.2, 500)
+      for (const d of t.dots) put(-W + 0.3 + d.x, H - 0.35 - i * 0.33 + d.y, 0, PJ.code, 0, i === 0 || i === 4 ? 0.8 : 0.35)
+    })
+  }
+
+  // Layer 1: the background: a rounded window, title bar and lights
+  {
+    rect(-W, -H, W, H, 120, PJ.bgEdge, 1)
+    line(-W, H - 0.32, W, H - 0.32, 300, PJ.bgEdge, 1)
+    fill(-W, -H, W, H, 260, PJ.bgFill, 1)
     ;[0, 1, 2].forEach((i) => {
-      for (let k = 0; k < 18; k++) {
+      for (let k = 0; k < 40; k++) {
         const a = Math.random() * Math.PI * 2
-        const rr = Math.sqrt(Math.random()) * 0.035
-        put(l + 0.11 + i * 0.09 + Math.cos(a) * rr, t - bar / 2 + Math.sin(a) * rr, 0.01, PK.cardInk, 0, g, i === 0 ? 1 : 0.3)
+        const r = Math.sqrt(Math.random()) * 0.06
+        put(-W + 0.22 + i * 0.17 + Math.cos(a) * r, H - 0.16 + Math.sin(a) * r, 0, PJ.bgEdge, 1, i === 0 ? 1 : 0.3)
       }
     })
-    // the content: what kind of project
-    const cx0 = l + 0.14
-    const cx1 = r - 0.14
-    const cy0 = b + 0.12
-    const cy1 = t - bar - 0.1
-    const ink = (x: number, y: number, a = 0) => put(x, y, 0.01, PK.cardInk, 0, g, a)
-    if (g === 0) {
-      // a bar chart (a data dashboard)
-      const bars = [0.35, 0.6, 0.45, 0.85, 0.7, 0.95]
-      bars.forEach((v, i) => {
-        const bx = cx0 + 0.05 + i * 0.205
-        for (let k = 0; k < 90 * v; k++) ink(bx + Math.random() * 0.12, cy0 + Math.random() * (cy1 - cy0) * v, i === 5 ? 1 : 0)
-      })
-    } else if (g === 1) {
-      // lines of code
-      const rows = [0.55, 0.8, 0.4, 0.7, 0.3, 0.6]
-      rows.forEach((v, i) => {
-        const y = cy1 - 0.04 - i * 0.11
-        const indent = [0, 0.1, 0.2, 0.2, 0.1, 0][i]
-        for (let k = 0; k < 70 * v; k++) ink(cx0 + indent + Math.random() * (cx1 - cx0 - indent) * v, y + rand(-0.015, 0.015), k < 10 ? 1 : 0)
-      })
-    } else if (g === 2) {
-      // a line graph going up
-      for (let k = 0; k < 260; k++) {
-        const u = Math.random()
-        const y = cy0 + (cy1 - cy0) * (0.15 + 0.7 * u + 0.12 * Math.sin(u * 11))
-        ink(cx0 + (cx1 - cx0) * u, y, 1)
+  }
+
+  // Layer 2: the layout grid: 12 columns and a few rows, dashed
+  {
+    const x0 = -W + 0.25
+    const x1 = W - 0.25
+    const colW = (x1 - x0) / 12
+    for (let c = 0; c <= 12; c++) {
+      const x = x0 + c * colW
+      for (let i = 0; i < 70; i++) {
+        const y = rand(-H + 0.15, H - 0.45)
+        if (Math.floor((y + 10) / 0.09) % 2 === 0) put(x, y, 0, PJ.grid, 2, 0.6)
       }
-      edge(g, cx0, cy0, cx1, cy0, 60, 0.01)
-      edge(g, cx0, cy0, cx0, cy1, 40, 0.01)
-    } else {
-      // a web page: a hero block, a title and three cards
-      for (let k = 0; k < 180; k++) ink(rand(cx0, cx1), rand(cy1 - 0.3, cy1), 0.35)
-      for (let k = 0; k < 50; k++) ink(rand(cx0, cx0 + 0.6), cy1 - 0.4 + rand(-0.015, 0.015), 1)
-      for (let c = 0; c < 3; c++) {
-        const x0 = cx0 + c * 0.43
-        for (let k = 0; k < 60; k++) ink(rand(x0, x0 + 0.35), rand(cy0, cy0 + 0.22), 0)
-      }
+    }
+    for (const y of [H - 0.45, 0.0, -0.35, -H + 0.15]) line(x0, y, x1, y, 160, PJ.grid, 2, 0.6)
+  }
+
+  // Layer 3: images and cards
+  {
+    // a hero image: a frame with a sun and mountains
+    const ix0 = -W + 0.3
+    const ix1 = -0.2
+    const iy0 = 0.1
+    const iy1 = H - 0.55
+    rect(ix0, iy0, ix1, iy1, 110, PJ.media, 3)
+    fill(ix0, iy0, ix1, iy1, 140, PJ.mediaFill, 3)
+    for (let k = 0; k < 120; k++) {
+      const a = Math.random() * Math.PI * 2
+      const r = Math.sqrt(Math.random()) * 0.17
+      put(ix1 - 0.5 + Math.cos(a) * r, iy1 - 0.35 + Math.sin(a) * r, 0, PJ.media, 3, 1)
+    }
+    const peaks: [number, number][] = [
+      [ix0, iy0 + 0.05], [ix0 + 0.6, iy0 + 0.6], [ix0 + 1.0, iy0 + 0.3], [ix0 + 1.55, iy0 + 0.82], [ix1, iy0 + 0.1],
+    ]
+    for (let i = 0; i < peaks.length - 1; i++) line(peaks[i][0], peaks[i][1], peaks[i + 1][0], peaks[i + 1][1], 80, PJ.media, 3)
+    // three cards along the bottom
+    const cw = (SCREEN.w - 0.6 - 0.4) / 3
+    for (let c = 0; c < 3; c++) {
+      const x0 = -W + 0.3 + c * (cw + 0.2)
+      rect(x0, -H + 0.25, x0 + cw, -0.5, 90, PJ.media, 3)
+      fill(x0 + 0.1, -0.95, x0 + cw - 0.1, -0.6, 160, PJ.mediaFill, 3, c === 1 ? 0.6 : 0)
     }
   }
 
-  // --- Data streaming up from the floor, in columns around the globe
-  for (let c = 0; c < 46; c++) {
-    const a = Math.random() * Math.PI * 2
-    const rr = rand(3.0, 4.6)
-    const x = Math.cos(a) * rr
-    const z = Math.sin(a) * rr * 0.55 - 0.3
-    const orange = Math.random() < 0.25 ? 1 : 0
-    for (let i = 0; i < 22; i++) put(x, 0, z, PK.stream, (i / 22) * 0.35 + Math.random() * 0.01 + c * 0.137, c, orange)
+  // Layer 4: text and buttons, at the front
+  {
+    // nav: a logo dot and three links
+    for (let k = 0; k < 50; k++) {
+      const a = Math.random() * Math.PI * 2
+      put(0.15 + Math.cos(a) * 0.07, H - 0.6 + Math.sin(a) * 0.07, 0, PJ.text, 4, 1)
+    }
+    for (let i = 0; i < 3; i++) line(1.0 + i * 0.5, H - 0.6, 1.3 + i * 0.5, H - 0.6, 30, PJ.text, 4)
+    // the heading
+    const head = textDots('Projects', 64, 0.48, 700, '"Inter Variable", system-ui, sans-serif')
+    for (const d of head.dots) put(0.15 + d.x, 0.95 + d.y, 0, PJ.text, 4)
+    // two lines of body text
+    line(0.15, 0.55, 2.2, 0.55, 140, PJ.text, 4)
+    line(0.15, 0.4, 1.7, 0.4, 110, PJ.text, 4)
+    // a button, orange
+    const bx0 = 0.15
+    const by0 = -0.2
+    const bx1 = 1.35
+    const by1 = 0.12
+    rect(bx0, by0, bx1, by1, 140, PJ.button, 4, 1)
+    fill(bx0, by0, bx1, by1, 500, PJ.button, 4, 1)
+    // card captions
+    const cw = (SCREEN.w - 0.6 - 0.4) / 3
+    for (let c = 0; c < 3; c++) {
+      const x0 = -W + 0.3 + c * (cw + 0.2)
+      line(x0 + 0.1, -1.15, x0 + cw * 0.7, -1.15, 50, PJ.text, 4)
+      line(x0 + 0.1, -1.3, x0 + cw * 0.45, -1.3, 34, PJ.text, 4)
+    }
+  }
+
+  // --- The exploded view's corner links: from the back layer to the front one
+  for (const [x, y] of [[-W, -H], [W, -H], [-W, H], [W, H]]) {
+    for (let i = 0; i < 90; i++) put(x, y, 0, PJ.link, Math.random(), 0.4)
+  }
+
+  // --- The gallery: small project cards, built at the origin
+  const cw = 1.45
+  const ch = 0.95
+  for (let g = 0; g < GALLERY; g++) {
+    const l = -cw / 2
+    const r = cw / 2
+    const b = -ch / 2
+    const t = ch / 2
+    rect(l, b, r, t, 110, PJ.cardEdge, g)
+    line(l, t - 0.18, r, t - 0.18, 90, PJ.cardEdge, g)
+    fill(l, b, r, t, 500, PJ.cardBody, g)
+    const ink = (x: number, y: number, a = 0) => put(x, y, 0, PJ.cardInk, g, a)
+    const x0 = l + 0.12
+    const x1 = r - 0.12
+    const y0 = b + 0.1
+    const y1 = t - 0.28
+    const type = g % 4
+    if (type === 0) {
+      ;[0.35, 0.6, 0.45, 0.85, 0.7, 0.95].forEach((v, i) => {
+        for (let k = 0; k < 60 * v; k++) ink(x0 + 0.03 + i * 0.2 + Math.random() * 0.11, y0 + Math.random() * (y1 - y0) * v, i === 5 ? 1 : 0)
+      })
+    } else if (type === 1) {
+      ;[0.55, 0.8, 0.4, 0.7, 0.3].forEach((v, i) => {
+        const ind = [0, 0.1, 0.2, 0.1, 0][i]
+        for (let k = 0; k < 50 * v; k++) ink(x0 + ind + Math.random() * (x1 - x0 - ind) * v, y1 - 0.03 - i * 0.12, k < 8 ? 1 : 0)
+      })
+    } else if (type === 2) {
+      for (let k = 0; k < 200; k++) {
+        const u = Math.random()
+        ink(x0 + (x1 - x0) * u, y0 + (y1 - y0) * (0.15 + 0.7 * u + 0.1 * Math.sin(u * 11)), 1)
+      }
+    } else {
+      for (let k = 0; k < 130; k++) ink(rand(x0, x1), rand(y1 - 0.25, y1), 0.35)
+      for (let c = 0; c < 3; c++) for (let k = 0; k < 40; k++) ink(rand(x0 + c * 0.4, x0 + c * 0.4 + 0.32), rand(y0, y0 + 0.2))
+    }
   }
 
   const count = kind.length
@@ -240,40 +277,19 @@ export function buildProjects(): ProjectsShape {
     count,
     positions: new Float32Array(pos),
     kind: new Float32Array(kind),
-    param: new Float32Array(param),
-    group: new Float32Array(group),
+    layer: new Float32Array(layer),
     tint: new Float32Array(tint),
     seeds,
     dirs,
-    arcs: pairs.length,
   }
 }
 
-/** Where window i (of n) is at time t: an oval orbit round the globe */
-export function orbitCard(i: number, n: number, t: number) {
-  const a = (i / n) * Math.PI * 2 + t * 0.13
-  return {
-    x: Math.sin(a) * 4.35,
-    y: GLOBE.y + Math.cos(a * 2 + i) * 0.55 + Math.sin(t * 0.8 + i * 1.9) * 0.08,
-    z: Math.cos(a) * 2.3,
-  }
-}
-
-/** Does a ray (in the scene's own space) hit the globe area or a window? */
-export function rayHitsProjects(
-  origin: { x: number; y: number; z: number },
-  d: { x: number; y: number; z: number },
-  cards: ChipBox[] = [],
-) {
+/** Does a ray (in the scene's own space) hit the scene's area? */
+export function rayHitsProjects(origin: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }) {
   if (Math.abs(d.z) < 1e-6) return false
-  const at = (z: number) => {
-    const t = (z - origin.z) / d.z
-    return t < 0 ? null : { x: origin.x + d.x * t, y: origin.y + d.y * t }
-  }
-  const p = at(0)
-  if (p && Math.hypot(p.x, p.y - GLOBE.y) < GLOBE.r * 1.75) return true
-  return cards.some((c) => {
-    const q = at(c.z)
-    return !!q && Math.abs(q.x - c.x) <= c.w / 2 + 0.1 && Math.abs(q.y - c.y) <= c.h / 2 + 0.1
-  })
+  const t = (0 - origin.z) / d.z
+  if (t < 0) return false
+  const x = origin.x + d.x * t
+  const y = origin.y + d.y * t
+  return Math.abs(x) <= 4.4 && y >= 1.3 && y <= SCREEN.y + SCREEN.h / 2 + 0.6
 }
