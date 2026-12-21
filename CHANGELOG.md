@@ -4,6 +4,13 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Bigger name in the corner
+Requested by the user: "Gurjeet Singh" in the top-left corner is now **20px bold** on desktop (16px on small screens), up from 14px semibold (`TopBar.tsx`). It still scrambles on load and on hover.
+
+Verified in the browser (computed size 20px, weight 700).
+
+---
+
 ## 2026-12-21 — Hero: real intro and real stats
 Requested by the user (`content.ts`, `ChapterInfo.tsx`, `HeroBits.tsx`):
 - **Role line bigger:** 2.15rem on desktop (was 1.85rem), 1.7rem on small screens. The text column is 29rem wide so "Competitive Programming |" still fits on one line.
