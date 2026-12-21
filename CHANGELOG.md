@@ -4,6 +4,19 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Slide 2 becomes JOURNEY, and scrolling sounds like air and dust
+Requested by the user: the second slide's disc word is **JOURNEY**, with the same disc, letters, font and animations as the hero, and a sound when scrolling between slides, like air, dust and particles moving as the pages change.
+- **Slide 2** (`content.ts`, id `first-code`): word `JOURNEY` (was HELLO WORLD), theme **dark** (was light), so it has the same dark room, grey disc and white 3D letters dropping in as the hero. The timeline and "Next" link now say **Journey**. Its left and right text are still placeholders.
+- **Scroll sound** (`playScrollAir` in `src/sound/sound.ts`, played from `App.tsx` whenever the slide changes after the intro):
+  1. A **gust of air**: band-filtered noise that rises when scrolling down and falls when scrolling up, travelling across the speakers (left to right going down, right to left going up).
+  2. **Dust**: 40 tiny bright grains of noise scattered through the gust, each from a random side and at a random pitch, so no two scrolls sound the same.
+  3. A soft low **"whump"** as the next page settles.
+- Fast scrolling across several slides plays one gust, not a pile-up (280 ms gap). There is no sound on load, and none for visitors who chose "Enter without sound".
+
+Verified in the browser: slide 2 shows JOURNEY in white on the dark disc. One gust plays per slide change, both down and up (42 sound pieces each).
+
+---
+
 ## 2026-12-21 — Fix: coming back from a link restarted the whole intro
 Reported by the user: after clicking GitHub or another link and going back, the folio started again from the Enter gate, and the resume was closed.
 - **New `src/visit.ts`** remembers the visit in `sessionStorage` (for as long as the browser tab is open): whether the visitor entered with sound, and whether the resume panel was open.
