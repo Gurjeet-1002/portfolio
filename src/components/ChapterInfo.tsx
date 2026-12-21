@@ -65,7 +65,18 @@ function IntroText({ onStart }: { onStart: () => void }) {
             <span className="absolute -translate-y-[140%] transition-transform duration-300 group-hover:translate-y-0">↓</span>
           </span>
         </MagneticButton>
-        <span className="font-mono text-[10px] text-muted">or scroll down</span>
+        <a
+          href={site.resume}
+          target="_blank"
+          rel="noreferrer"
+          className="group flex items-center gap-2 rounded-full border border-fg/25 py-2 pr-2 pl-4 text-xs font-medium transition-colors hover:border-accent hover:text-accent"
+        >
+          Resume
+          <span className="relative flex size-5 items-center justify-center overflow-hidden rounded-full border border-current">
+            <span className="transition-transform duration-300 group-hover:-translate-y-[140%]">↗</span>
+            <span className="absolute translate-y-[140%] transition-transform duration-300 group-hover:translate-y-0">↗</span>
+          </span>
+        </a>
       </Appear>
 
       <Appear delay={0.95} className="mt-9 grid max-w-[22rem] grid-cols-3 border-t border-line pt-4">

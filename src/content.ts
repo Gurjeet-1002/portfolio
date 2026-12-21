@@ -39,6 +39,8 @@ export const site = {
   intro:
     'CS Builder at NST focused on *problem solving*, clean web apps, and shipping real work. Semester 1 brought an *8 SGPA*, *90+ Codeforces solves*, Python-to-C++ growth, and a *2nd-place hackathon* run. I’m also drawn to *open source* through Git and CLI workflows.',
   cta: 'Start the journey',
+  /** Resume PDF in public/ (a blank placeholder for now: replace public/resume.pdf with the real one). */
+  resume: '/resume.pdf',
   /** Numbers under the intro. They count up when the hero appears; `plus` adds an orange + after the number. */
   stats: [
     { value: 4, label: 'Hackathons' },
