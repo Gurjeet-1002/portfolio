@@ -4,6 +4,43 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — TECH STACK: floating dotted tech tags around the terminal
+Requested by the user: tags with their stack floating around the terminal, like the chips around the figure on the reference site, in our own dotted style.
+- **Tags (`content.ts`, `tags` on the chapter):** ten tags in two sizes.
+  - Big (the core): Python · C++ · Git · NumPy · pandas
+  - Small: matplotlib · HTML · VS Code · GitHub · Terminal
+  - MySQL was left out until it's confirmed.
+- **Each tag is a small 3D chip made of dots** (`terminalShape.ts`):
+  - an outline at the front and back, joined at the corners for thickness;
+  - a dim face, a row of pins along the top and bottom edges, and a blinking orange status light;
+  - the name in the site's mono font.
+  - They float round the window's edges and corners at different depths (some in front, some behind), never over its text or the slide's text columns. Each one bobs and sways on its own rhythm and turns with the mouse along with the terminal.
+- **Same effects as the rest:** dots near the cursor glow and lift on the tags too. A tap on any tag (not just the window) sends a wave with the water-drop sound. The tags gather and burst with the terminal.
+- **The terminal now shows the stack being used,** so it doesn't repeat the tags:
+  ```
+  ~/gurjeet $ whoami                       → gurjeet · cs builder
+  ~/gurjeet $ python3 health_dashboard.py  → loading data · plotting insights… / dashboard ready ✓
+  ~/gurjeet $ g++ -O2 solve.cpp && ./a.out → Accepted ✓
+  ~/gurjeet $ git push origin main         → main → main ✓
+  ~/gurjeet $ code portfolio/
+  ```
+  **When a command runs, its tags light up:** they come forward and their edges and light turn orange, then fade over a couple of seconds.
+  - python3 lights Python, NumPy, pandas and matplotlib;
+  - g++ lights C++;
+  - git push lights Git and GitHub;
+  - code lights VS Code and HTML;
+  - whoami lights Terminal.
+  - Output lines with ✓ print in orange.
+- **Fix:** the scan line no longer shows ghosts of lines that haven't been typed yet.
+
+Verified in the browser at 1440×810:
+- all ten tags are readable and placed clear of the text;
+- the Python/NumPy/pandas/matplotlib tags lit orange right as the python command ran;
+- tapping the Python tag and the matplotlib tag (fully outside the window) made the ripple sound, and an empty click made none;
+- `tsc` and the build pass.
+
+---
+
 ## 2026-12-21 — TECH STACK: a dotted terminal that types the stack
 Requested by the user: the dotted image for slide 3, a terminal that types the stack, with the same effects as the portrait and the mountain.
 - **`terminalShape.ts` (new):** builds the window from about 40,000 dots:
