@@ -117,18 +117,21 @@ export const chapters: Chapter[] = [
     dots: 'journey',
     // The … says it's still going; the dash and the dots show in orange
     years: '2008 — 2027…',
-    role: 'Self-taught beginner',
-    summary: 'Where it all started: tutorials, broken code and a lot of curiosity.',
+    role: 'Ludhiana → Sonipat · CS, 1st year',
+    summary: 'From school in Ludhiana to first year at NST.',
     /** Words wrapped in *asterisks* are highlighted in the accent orange. */
     description:
       'Born in *Ludhiana* in 2008, I moved through CBSE 10th and 12th with strong scores, took on JEE, and cracked *NSET* to land at Newton School of Technology. Now at NST, I’m exploring everything, from competitions to building: four hackathons and a *2nd-place finish* in my first semester, *90+ Codeforces* problems, and a move from Python to C++. Off the screen, it’s cricket and basketball. Still low on the mountain, and *still climbing*.',
     did: [
-      'Learned HTML, CSS and JavaScript',
-      'Built my first small websites',
-      'Started using Git and GitHub',
+      'Scored 92% in CBSE 10th and 88% in 12th',
+      'Cracked NSET and joined NST, Sonipat',
+      'Finished semester 1 with an 8 SGPA',
+      'Entered 4 hackathons, placed 2nd in one',
+      'Solved 90+ problems on Codeforces',
     ],
-    stack: ['HTML', 'CSS', 'JavaScript', 'Git'],
-    projects: [{ name: 'First website', url: '#' }],
+    stack: ['Python', 'NumPy', 'pandas', 'matplotlib', 'C++', 'Git'],
+    // Link it once the dashboard is on GitHub
+    projects: [{ name: 'Global Health Insights Dashboard', url: '#' }],
   },
   {
     id: 'hackathon-1',
