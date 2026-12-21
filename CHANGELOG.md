@@ -4,6 +4,27 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Certificates show up straight away, not after a black second
+Reported by the user: on their Mac, in Chrome, opening a certificate still shows a black page, and the image loads late.
+
+**Why:** the earlier fixes went after the 3D scene and the file sizes. The real delay was in the pop-up's own animation (`src/components/PopPanel.tsx`):
+- The panel opens as a solid black box over most of the page.
+- Its content, the certificate included, only started coming in **1 s** after the click, and faded in through a blur.
+- Blurring a large image is redrawn on every frame, which is slow, so on a normal laptop the panel sat black for well over a second.
+- Measured on the live site, even on a fast Mac: the certificate started showing at 1105 ms and was fully visible at 1471 ms.
+
+**What changed:**
+- **Pop-up timing:** the panel opens in 0.55 s instead of 1 s, and its content starts at 0.3 s instead of 1 s. The orange flash, scan line and ✕ button are retimed to match, and closing is quicker too. This applies to every pop-up (resume, journey map, certificates, projects).
+- **No blur:** content now rises and fades in without a blur, so it's cheap to draw.
+- **Images ready in memory:** preloaded certificates and screenshots are now decoded ahead of time and kept in memory (`src/App.tsx`). The certificate image is drawn on its first frame (`decoding="sync"`, high fetch priority).
+
+**Checked on the new build:**
+- The certificate starts showing at **369 ms** (was 1105) and is fully visible at **603 ms** (was 1471), with the slowest frame at 12 ms.
+- A screenshot 0.45 s after the click already shows the certificate.
+- No console errors.
+
+---
+
 ## 2026-12-21 — All sounds play straight after Enter
 Reported by the user: after clicking Enter, the intro's sounds play, but the portrait forming and the letters dropping are silent. Everything is heard only after they tap the dotted portrait.
 
