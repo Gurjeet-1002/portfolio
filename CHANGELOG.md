@@ -4,6 +4,35 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Contact slide: CONNECT, a dotted burst with orbiting app icons, and all the links
+Requested by the user: replace the "…" after Projects with an animated symbol, and turn the last page into a contact page with every social link, a fitting word and a dotted burst with app icons going round it.
+
+**Projects heading:**
+- "Projects…" is now **Projects `</>`**: an orange code symbol whose brackets breathe in and out while the slash flips over.
+
+**Contact slide (the last page):**
+- The 3D word is now **CONNECT** (was SAY HELLO).
+- **A new dotted scene, the burst** (`src/scene/DottedConnect.tsx`):
+  - a dotted globe at the centre that turns and beats every 3.2 s, sending a bright orange ring out along its rays;
+  - dots streaming out of it in every direction;
+  - two tilted dotted orbits, with the **7 app icons riding round them**: GitHub, LinkedIn, Instagram, personal email, student email, WhatsApp and phone;
+  - a dotted line joins each icon to the core, with an orange pulse running along it, like a message being sent.
+- **The icons:**
+  - drawn as rounded app icons in each app's colours (`src/components/SocialIcon.tsx`);
+  - the ones in front are bigger and brighter, and the ones behind the burst fade back;
+  - hovering one brings it forward, shows the handle or number, speeds up its pulse and plays a note;
+  - clicking one opens the link.
+- Like the other dotted scenes, it glows near the cursor, a tap sends a wave, it gathers from dust when you arrive and blows apart when you leave.
+- Gurjeet's dotted bust now shows only on the first page.
+- **The contact list** on the left:
+  - every link as a card with its icon;
+  - GitHub, LinkedIn, Instagram and WhatsApp in pairs;
+  - the personal email, the student email and the phone number on full rows, so nothing gets cut off, each with a **copy** button.
+- **Top bar links:** GitHub, LinkedIn, Instagram and Email. X was removed, and Email now goes to the personal address.
+- **LinkedIn:** until the exact profile URL is added, the link searches LinkedIn for the name. It's set in one place, `LINKEDIN` in `src/content.ts`.
+
+---
+
 ## 2026-12-21 — Third project: DSA Visualizer, on the PROJECTS slide
 Requested by the user: build the third project as a website, push it as its own repo, and add it to the portfolio like the other two.
 
