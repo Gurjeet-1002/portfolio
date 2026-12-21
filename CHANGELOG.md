@@ -4,6 +4,15 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — JOURNEY: no repeats of the hero
+Requested by the user: the 2nd-place finish, 90+ Codeforces, the Python-to-C++ move and cricket/basketball were already on the first slide (or not wanted), so they shouldn't be on the second one. The slide now covers only the road *to* NST (`content.ts`):
+- **Paragraph:** "Born in Ludhiana in 2008, I moved through CBSE 10th and 12th with strong scores, picked up Python before college, took on JEE, and cracked NSET to land at Newton School of Technology. Now at NST, I'm exploring everything, from competitions to building. Still low on the mountain, and still climbing." The new detail is *picked up Python before college*. Orange highlights: *Ludhiana*, *Python*, *NSET*, *still climbing*.
+- **What I did:** for the same reason, dropped the hero's semester-1 wins (8 SGPA, 4 hackathons / 2nd place, 90+ Codeforces). It now reads: Grew up in Ludhiana, Punjab · Scored 92% in CBSE 10th and 88% in 12th · Learned Python before college (certified) · Took on JEE Main · Cracked NSET and joined NST, Sonipat.
+
+Verified in the browser: four lines of paragraph, everything clear of the mountain.
+
+---
+
 ## 2026-12-21 — JOURNEY: the rest of the placeholder text rewritten
 Requested by the user: replace the remaining placeholder text on the second slide (`content.ts`).
 - **Under the years:** "Ludhiana → Sonipat · CS, 1st year" (was "Self-taught beginner").
