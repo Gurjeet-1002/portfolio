@@ -20,7 +20,7 @@ export function ChapterInfo({ chapter, next, onNext }: Props) {
   return (
     <AnimatePresence mode="wait">
       <motion.div key={chapter.id} className="absolute inset-0" {...fade}>
-        <div className="pointer-events-auto absolute top-[14vh] left-5 max-w-[26rem] md:left-6">
+        <div className="pointer-events-auto absolute top-[14vh] left-5 max-w-[29rem] md:left-6">
           {chapter.kind === 'intro' && <IntroText onStart={onNext} />}
           {chapter.kind === 'chapter' && <ChapterText chapter={chapter} />}
           {chapter.kind === 'contact' && <ContactText chapter={chapter} />}
@@ -44,13 +44,14 @@ export function ChapterInfo({ chapter, next, onNext }: Props) {
 function IntroText({ onStart }: { onStart: () => void }) {
   return (
     <>
-
-      <h1 className="text-[1.5rem] leading-[1.12] font-medium tracking-tight md:text-[1.85rem]">
+      <h1 className="text-[1.7rem] leading-[1.1] font-medium tracking-tight md:text-[2.15rem]">
         <RevealLines text={site.headline} delay={0.25} />
       </h1>
 
       <Appear delay={0.6}>
-        <p className="mt-4 text-sm leading-snug text-fg/75">{site.intro}</p>
+        <p className="mt-5 text-[15px] leading-relaxed text-fg/75 md:text-base">
+          <Highlighted text={site.intro} />
+        </p>
       </Appear>
 
       <Appear delay={0.75} className="mt-6 flex items-center gap-4">
@@ -67,17 +68,34 @@ function IntroText({ onStart }: { onStart: () => void }) {
         <span className="font-mono text-[10px] text-muted">or scroll down</span>
       </Appear>
 
-      <Appear delay={0.95} className="mt-10 grid max-w-[20rem] grid-cols-3 border-t border-line pt-4">
+      <Appear delay={0.95} className="mt-9 grid max-w-[22rem] grid-cols-3 border-t border-line pt-4">
         {site.stats.map((s, i) => (
           <div key={s.label}>
-            <p className="text-xl font-medium tabular-nums">
-              <CountUp value={s.value} delay={1 + i * 0.1} plain={s.plain} />
-              {!s.plain && <span className="text-accent">+</span>}
+            <p className="text-2xl font-medium tabular-nums">
+              <CountUp value={s.value} delay={1 + i * 0.1} />
+              {s.plus && <span className="text-accent">+</span>}
             </p>
             <p className="mt-0.5 font-mono text-[9px] tracking-wide text-muted uppercase">{s.label}</p>
           </div>
         ))}
       </Appear>
+    </>
+  )
+}
+
+/** Renders text where *wrapped words* are highlighted in the accent orange. */
+function Highlighted({ text }: { text: string }) {
+  return (
+    <>
+      {text.split('*').map((part, i) =>
+        i % 2 === 1 ? (
+          <span key={i} className="font-medium text-accent">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
     </>
   )
 }

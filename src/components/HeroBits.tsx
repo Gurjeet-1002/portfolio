@@ -96,7 +96,7 @@ export function CountUp({ value, delay = 0, plain = false }: { value: number; de
     })
     return () => controls.stop()
   }, [value, delay, plain])
-  return <>{plain ? n : String(n).padStart(2, '0')}</>
+  return <>{n}</>
 }
 
 /** A button that leans towards the cursor when it comes close, and springs back when it leaves. */

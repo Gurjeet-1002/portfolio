@@ -35,14 +35,15 @@ export const site = {
   fullName: 'Gurjeet Singh',
   /** One part per line; the | dividers are drawn in the accent orange. */
   headline: 'CS Builder |\nCompetitive Programming |\nDeveloper',
+  /** Words wrapped in *asterisks* are highlighted in the accent orange. */
   intro:
-    'I build things fast and ship them before the timer runs out. Below are the places, projects and hackathons that shaped me, in order.',
+    'CS Builder at NST focused on *problem solving*, clean web apps, and shipping real work. Semester 1 brought an *8 SGPA*, *90+ Codeforces solves*, Python-to-C++ growth, and a *2nd-place hackathon* run. I’m also drawn to *open source* through Git and CLI workflows.',
   cta: 'Start the journey',
-  /** Numbers under the intro (placeholders: put your real ones in). They count up when the hero appears. */
+  /** Numbers under the intro. They count up when the hero appears; `plus` adds an orange + after the number. */
   stats: [
-    { value: 5, label: 'Hackathons' },
-    { value: 12, label: 'Projects shipped' },
-    { value: 2022, label: 'Coding since', plain: true },
+    { value: 4, label: 'Hackathons' },
+    { value: 1, label: 'Podium' },
+    { value: 90, label: 'Codeforces problems', plus: true },
   ],
   email: 'you@example.com',
   links: [
