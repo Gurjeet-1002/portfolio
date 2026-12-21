@@ -4,6 +4,17 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — HACKATHONS: a photo from Clone & Conquer
+Requested by the user: add the group photo from Clone and Conquer (him with his team and the OSEN × Craftora organisers) after the certificates.
+- **The image** (`public/certificates/hackathons/clone-and-conquer-team.jpg`, 1768 × 993): the black strip at the bottom of the screenshot is cropped off; enlarged 1.5× (Lanczos), with a touch of contrast and gentle sharpening.
+- **Page 05 · On stage** (`content.ts`): the last page of the hackathon pop-up, so it stays low-key. Its detail line reads "Clone and Conquer at Rishihood, with the OSEN × Craftora team · 29 Nov 2026".
+- **The link** now reads "4 certificates and a photo".
+- Advised before publishing: there are other people in the photo, so it's worth checking they're happy to be on a public portfolio.
+
+Verified in the browser: clicking "05 · On stage" shows the photo (loaded at full size), with the detail line and "Back to Clone & Conquer".
+
+---
+
 ## 2026-12-21 — HACKATHONS: the Clone & Conquer certificates
 Requested by the user: add his two Clone and Conquer certificates (sent again as phone screenshots), cropped and sized properly.
 - **The images** (`public/certificates/hackathons/clone-and-conquer-winner.jpg` and `…-participation.jpg`, 1752 × 1242):
