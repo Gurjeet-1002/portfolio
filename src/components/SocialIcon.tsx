@@ -65,6 +65,15 @@ const ICONS = (u: string): Record<Contact['id'], React.ReactNode> => ({
       <circle cx="16.25" cy="7.75" r="1.05" fill="#fff" />
     </>
   ),
+  codeforces: (
+    <>
+      {tile('#f2f2f0')}
+      {/* Codeforces' three bars: yellow, blue, red */}
+      <rect x="4.6" y="9" width="4.2" height="10.4" rx="1.1" fill="#fdc12a" />
+      <rect x="9.9" y="4.6" width="4.2" height="14.8" rx="1.1" fill="#1f8acb" />
+      <rect x="15.2" y="11.2" width="4.2" height="8.2" rx="1.1" fill="#b11e26" />
+    </>
+  ),
   gmail: (
     <>
       {tile('#f2f2f0')}

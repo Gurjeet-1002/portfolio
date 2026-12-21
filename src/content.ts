@@ -107,7 +107,9 @@ const LINKEDIN = 'https://www.linkedin.com/search/results/people/?keywords=Gurje
 
 /** A way to reach Gurjeet: shown as an app icon orbiting the CONNECT burst, and in the contact list */
 export interface Contact {
-  id: 'github' | 'linkedin' | 'instagram' | 'gmail' | 'college' | 'whatsapp' | 'phone'
+  id: 'github' | 'linkedin' | 'instagram' | 'codeforces' | 'gmail' | 'college' | 'whatsapp' | 'phone'
+  /** Which side of the CONNECT slide it's listed on: profiles on the left, direct contact on the right */
+  side: 'online' | 'direct'
   label: string
   /** What's shown: a handle, an address or a number */
   value: string
@@ -117,19 +119,21 @@ export interface Contact {
 }
 
 export const contacts: Contact[] = [
-  { id: 'github', label: 'GitHub', value: 'Gurjeet-1002', url: 'https://github.com/Gurjeet-1002' },
-  { id: 'linkedin', label: 'LinkedIn', value: 'Gurjeet Singh', url: LINKEDIN },
-  { id: 'instagram', label: 'Instagram', value: '@gurjeet.gaidu', url: 'https://www.instagram.com/gurjeet.gaidu/' },
-  { id: 'gmail', label: 'Personal email', value: 'gurjeet100208@gmail.com', url: 'mailto:gurjeet100208@gmail.com', copy: 'gurjeet100208@gmail.com' },
+  { id: 'github', side: 'online', label: 'GitHub', value: 'Gurjeet-1002', url: 'https://github.com/Gurjeet-1002' },
+  { id: 'linkedin', side: 'online', label: 'LinkedIn', value: 'Gurjeet Singh', url: LINKEDIN },
+  { id: 'instagram', side: 'online', label: 'Instagram', value: '@gurjeet.gaidu', url: 'https://www.instagram.com/gurjeet.gaidu/' },
+  { id: 'codeforces', side: 'online', label: 'Codeforces', value: 'Gurjeet_Singh1002', url: 'https://codeforces.com/profile/Gurjeet_Singh1002' },
+  { id: 'gmail', side: 'direct', label: 'Personal email', value: 'gurjeet100208@gmail.com', url: 'mailto:gurjeet100208@gmail.com', copy: 'gurjeet100208@gmail.com' },
   {
     id: 'college',
+    side: 'direct',
     label: 'Student email',
     value: 'gurjeet.s26142@nst.rishihood.edu.in',
     url: 'mailto:gurjeet.s26142@nst.rishihood.edu.in',
     copy: 'gurjeet.s26142@nst.rishihood.edu.in',
   },
-  { id: 'whatsapp', label: 'WhatsApp', value: '+91 91158 23523', url: 'https://wa.me/919115823523' },
-  { id: 'phone', label: 'Phone', value: '+91 91158 23523', url: 'tel:+919115823523', copy: '+919115823523' },
+  { id: 'whatsapp', side: 'direct', label: 'WhatsApp', value: '+91 91158 23523', url: 'https://wa.me/919115823523' },
+  { id: 'phone', side: 'direct', label: 'Phone', value: '+91 91158 23523', url: 'tel:+919115823523', copy: '+919115823523' },
 ]
 
 export const site = {

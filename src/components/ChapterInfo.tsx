@@ -38,6 +38,8 @@ export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap, onOpen
 
         {chapter.kind === 'chapter' && <RightColumn chapter={chapter} onOpenMap={onOpenMap} onOpenCert={onOpenCert} onOpenProject={onOpenProject} />}
 
+        {chapter.kind === 'contact' && <ContactRight />}
+
         {chapter.kind === 'intro' && <ScrollHint />}
 
         <button
@@ -175,32 +177,87 @@ function ContactText({ chapter }: { chapter: Chapter }) {
     <>
       <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">{chapter.summary}</h2>
       <p className="mt-4 text-sm text-fg/75">{chapter.description}</p>
-      {/* every way to reach me: open it, or copy the address */}
-      <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {/* the short ones in pairs; the emails (and the phone) get a whole row, so nothing is cut off */}
-        {[...contacts]
-          .sort((a, b) => Number(!!a.copy) - Number(!!b.copy))
-          .map((c, i) => (
-            <Appear key={c.id} delay={0.15 + i * 0.06} className={c.copy ? 'sm:col-span-2' : ''}>
-              <ContactRow contact={c} />
-            </Appear>
-          ))}
+      {/* Profiles on the left; email and phone on the right (below them on smaller screens) */}
+      <ContactList side="online" title="Find me online" from={-1} />
+      <div className="lg:hidden">
+        <ContactList side="direct" title="Write or call" from={-1} />
       </div>
     </>
   )
 }
 
+/** The direct-contact column on the right of the CONNECT slide (wide screens) */
+function ContactRight() {
+  return (
+    <div className="pointer-events-auto absolute top-[13vh] right-5 hidden w-[21rem] lg:block md:right-8">
+      <ContactList side="direct" title="Write or call" from={1} />
+    </div>
+  )
+}
+
+/** One side's contacts, flipping in one by one from that side */
+function ContactList({ side, title, from }: { side: Contact['side']; title: string; from: -1 | 1 }) {
+  return (
+    <div className="mt-6" style={{ perspective: '900px' }}>
+      <p className="mb-2 font-mono text-[10px] text-muted">{title}</p>
+      <div className="grid gap-2">
+        {contacts
+          .filter((c) => c.side === side)
+          .map((c, i) => (
+            <motion.div
+              key={c.id}
+              initial={{ opacity: 0, rotateY: from * 55, x: from * 40 }}
+              animate={{ opacity: 1, rotateY: 0, x: 0 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.2 + i * 0.08 }}
+            >
+              <ContactRow contact={c} />
+            </motion.div>
+          ))}
+      </div>
+    </div>
+  )
+}
+
+/** A contact as a card that leans towards the cursor in 3D, with a glare, its icon lifting off it */
 function ContactRow({ contact: c }: { contact: Contact }) {
   const [copied, setCopied] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const px = useMotionValue(0)
+  const py = useMotionValue(0)
+  const rotateY = useSpring(px, { stiffness: 170, damping: 16 })
+  const rotateX = useSpring(py, { stiffness: 170, damping: 16 })
+  const gx = useMotionValue(50)
+  const gy = useMotionValue(50)
+  const glare = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,0.13), transparent 55%)`
   return (
-    <div className="group flex items-center gap-2.5 rounded-md border border-line bg-bg/60 p-2 backdrop-blur-sm transition-colors hover:border-accent/70">
+    <motion.div
+      ref={ref}
+      onPointerMove={(e) => {
+        const r = ref.current!.getBoundingClientRect()
+        const x = (e.clientX - r.left) / r.width
+        const y = (e.clientY - r.top) / r.height
+        px.set((x - 0.5) * 14)
+        py.set(-(y - 0.5) * 22)
+        gx.set(x * 100)
+        gy.set(y * 100)
+      }}
+      onPointerLeave={() => {
+        px.set(0)
+        py.set(0)
+      }}
+      style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+      className="group relative flex items-center gap-2.5 rounded-md border border-line bg-bg/60 p-2 backdrop-blur-sm transition-[border-color,box-shadow] hover:border-accent/70 hover:shadow-[0_12px_30px_rgba(0,0,0,0.5),0_0_24px_rgba(255,91,31,0.12)]"
+    >
+      <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-md" style={{ background: glare }} />
       <a
         href={c.url}
         target={c.url.startsWith('http') ? '_blank' : undefined}
         rel="noreferrer"
-        className="flex min-w-0 flex-1 items-center gap-2.5"
+        className="flex min-w-0 flex-1 items-center gap-2.5 [transform-style:preserve-3d]"
       >
-        <SocialIcon id={c.id} className="size-8 shrink-0 rounded-[8px] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
+        <span className="shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" style={{ transform: 'translateZ(18px)' }}>
+          <SocialIcon id={c.id} className="block size-8 rounded-[8px] shadow-[0_6px_14px_rgba(0,0,0,0.5)]" />
+        </span>
         <span className="min-w-0">
           <span className="block font-mono text-[9px] tracking-wide text-muted uppercase">{c.label}</span>
           <span className="block truncate text-[12px] font-medium transition-colors group-hover:text-accent" title={c.value}>
@@ -224,7 +281,7 @@ function ContactRow({ contact: c }: { contact: Contact }) {
       ) : (
         <span className="shrink-0 font-mono text-[11px] text-accent">↗</span>
       )}
-    </div>
+    </motion.div>
   )
 }
 

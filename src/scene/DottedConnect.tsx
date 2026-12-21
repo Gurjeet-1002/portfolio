@@ -1,7 +1,7 @@
 import { Html } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { AdditiveBlending, Color, Group, NormalBlending, ShaderMaterial, Vector2, Vector3 } from 'three'
+import { AdditiveBlending, CanvasTexture, Color, Group, NormalBlending, ShaderMaterial, Sprite, SpriteMaterial, Vector2, Vector3 } from 'three'
 import { SocialIcon } from '../components/SocialIcon'
 import type { Contact } from '../content'
 import { playMapStep, playRipple } from '../sound/sound'
@@ -44,14 +44,35 @@ function iconOrbit(i: number, n: number, t: number) {
   const onRing = inner ? Math.floor(n / 2) : Math.ceil(n / 2)
   const rank = Math.floor(i / 2)
   const a = (rank / onRing) * Math.PI * 2 + (inner ? 0.5 : 0) + t * speed
-  return new Vector3(
+  const p = new Vector3(
     C.x + Math.sin(a) * rx,
     C.y - Math.cos(a) * (inner ? 0.55 : 0.85) + Math.sin(t * 0.8 + i * 1.9) * 0.12,
     C.z + Math.cos(a) * rz,
   )
+  return { p, a }
 }
 
-const K = { core: 0, ray: 1, ring: 2, link: 3, dust: 4 }
+/** A soft round glow, for the halo behind the core */
+function glowTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  r.addColorStop(0, 'rgba(255,140,90,0.9)')
+  r.addColorStop(0.25, 'rgba(255,91,31,0.35)')
+  r.addColorStop(1, 'rgba(255,91,31,0)')
+  g.fillStyle = r
+  g.fillRect(0, 0, 128, 128)
+  return new CanvasTexture(c)
+}
+
+const K = { core: 0, ray: 1, ring: 2, link: 3, dust: 4, atom: 5 }
+/** Three tilted rings close round the core, like an atom's, each with a bright spark racing round */
+const ATOM = [
+  { tiltX: 1.15, turn: 0.0, speed: 1.6 },
+  { tiltX: 1.15, turn: 2.09, speed: -1.25 },
+  { tiltX: 1.15, turn: 4.19, speed: 1.05 },
+]
 
 function buildBurst(links: number) {
   const dots: { p: [number, number, number]; k: number; param: number; dir: [number, number, number]; link: number; tint: number }[] = []
@@ -90,6 +111,9 @@ function buildBurst(links: number) {
   const PER_LINK = 70
   for (let l = 0; l < links; l++)
     for (let j = 0; j < PER_LINK; j++) dots.push({ p: [0, 0, 0], k: K.link, param: j / (PER_LINK - 1), dir: [0, 1, 0], link: l, tint: 0 })
+  // the atom's rings: param = ring index + where round the ring (0..1)
+  for (let r = 0; r < ATOM.length; r++)
+    for (let i = 0; i < 200; i++) dots.push({ p: [0, 0, 0], k: K.atom, param: r + i / 200, dir: [0, 1, 0], link: -1, tint: 0 })
   // dust round it, twinkling
   for (let i = 0; i < 500; i++) {
     const u = Math.random() * 2 - 1
@@ -210,6 +234,26 @@ const vertexShader = /* glsl */ `
       size = 0.8 + pulse * 0.9;
       acc = max(pulse, hot);
     }
+    if (IS(aKind, ${K.atom}) > 0.5) {
+      float ri = floor(aParam + 0.0001);
+      float f = aParam - ri;
+      float speed = ri < 0.5 ? ${ATOM[0].speed.toFixed(2)} : ri < 1.5 ? ${ATOM[1].speed.toFixed(2)} : ${ATOM[2].speed.toFixed(2)};
+      float turn = ri < 0.5 ? ${ATOM[0].turn.toFixed(2)} : ri < 1.5 ? ${ATOM[1].turn.toFixed(2)} : ${ATOM[2].turn.toFixed(2)};
+      float ang = f * 6.28318;
+      float R = ${(CORE_R * 1.42).toFixed(2)} * (1.0 + uBeat * 0.08);
+      vec3 q = vec3(cos(ang) * R, sin(ang) * R, 0.0);
+      q.yz = rot(${ATOM[0].tiltX.toFixed(2)}) * q.yz;
+      q.xz = rot(turn + uTime * 0.2) * q.xz;
+      p = C + q;
+      // the spark: a bright head with a fading tail behind it
+      float head = fract(uTime * speed * 0.16);
+      float behind = fract((speed > 0.0 ? head - f : f - head) + 1.0);
+      float spark = exp(-behind * 9.0);
+      float front = smoothstep(-1.6, 1.6, q.z);
+      alpha = (0.12 + spark * 1.7) * (0.45 + front * 0.55);
+      size = 0.7 + spark * 1.3;
+      acc = spark;
+    }
     if (IS(aKind, ${K.dust}) > 0.5) {
       vec3 q = position;
       q.xz = rot(uTime * 0.05) * q.xz;
@@ -244,6 +288,8 @@ const vertexShader = /* glsl */ `
     p += out_ * e * (2.5 + aSeed * 6.0);
 
     vAccent = clamp(acc, 0.0, 1.0);
+    // depth: dots further back are dimmer, so the burst reads as round
+    alpha *= mix(0.55, 1.15, smoothstep(-3.5, 3.0, p.z - C.z));
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     gl_PointSize = uSize * size * (0.55 + aSeed * 0.9) * (1.0 + glow * 1.1 + wave * 1.2) / -mv.z;
@@ -281,6 +327,11 @@ export function DottedConnect({
   const inner = useRef<Group>(null)
   const { gl, camera } = useThree()
   const shape = useMemo(() => buildBurst(contacts.length), [contacts.length])
+  const halo = useRef<Sprite>(null)
+  const haloMat = useMemo(
+    () => new SpriteMaterial({ map: glowTexture(), blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }),
+    [],
+  )
 
   const material = useMemo(
     () =>
@@ -356,15 +407,25 @@ export function DottedConnect({
     u.uBeat.value = Math.exp(-b.clock * 3.5)
 
     const g = group.current
-    if (g) g.rotation.y = damp(g.rotation.y, pointer.x * 0.18, 2.5, dt)
+    // the burst leans towards the cursor (both ways), and sways slowly so the 3D always shows
+    if (g) {
+      g.rotation.y = damp(g.rotation.y, pointer.x * 0.3, 2.5, dt)
+      g.rotation.x = damp(g.rotation.x, -pointer.y * 0.12, 2.5, dt)
+    }
     if (inner.current) inner.current.rotation.y = Math.sin(t * 0.3) * 0.12
+    // the halo behind the core swells on each beat
+    if (halo.current) {
+      const k = 5.2 + u.uBeat.value * 1.6
+      halo.current.scale.set(k, k, 1)
+      haloMat.opacity = (dark ? 0.55 + u.uBeat.value * 0.45 : 0) * (1 - u.uExplode.value)
+    }
 
     // the icons ride their orbits (they slow down while one is hovered)
     const icons = u.uIcons.value as Vector3[]
     const hots = u.uHot.value as number[]
     const shown = 1 - u.uExplode.value
     contacts.forEach((_, i) => {
-      const o = iconOrbit(i, contacts.length, t)
+      const { p: o, a: ang } = iconOrbit(i, contacts.length, t)
       icons[i].copy(o)
       hots[i] = damp(hots[i], hot.current === i ? 1 : 0, 8, dt)
       const a = anchors.current[i]
@@ -374,7 +435,9 @@ export function DottedConnect({
         // nearer icons are bigger and brighter; ones behind the burst fade back
         const depth = (o.z - C.z + 2.7) / 5.4
         const scale = (0.7 + depth * 0.45) * (1 + hots[i] * 0.25)
-        card.style.transform = `scale(${scale.toFixed(3)})`
+        // they turn as they go round, like cards on a carousel (face on at the front)
+        const turn = hot.current === i ? 0 : Math.sin(ang) * 38
+        card.style.transform = `perspective(500px) rotateY(${turn.toFixed(1)}deg) scale(${scale.toFixed(3)})`
         card.style.opacity = ((0.35 + depth * 0.65) * shown).toFixed(3)
         card.style.zIndex = String(Math.round(depth * 10) + (hot.current === i ? 20 : 0))
         card.style.pointerEvents = shown > 0.6 ? 'auto' : 'none'
@@ -400,6 +463,7 @@ export function DottedConnect({
   return (
     <group ref={group}>
       <group ref={inner} position={[0, 0, Z]} rotation={[TILT, 0, 0]}>
+        <sprite ref={halo} material={haloMat} position={C} renderOrder={-2} />
         <points material={material} frustumCulled={false} renderOrder={-1}>
           <bufferGeometry>
             <bufferAttribute attach="attributes-position" args={[shape.pos, 3]} />
@@ -431,8 +495,12 @@ export function DottedConnect({
                 className="group relative block cursor-pointer opacity-0"
                 style={{ transition: 'transform 0.25s cubic-bezier(.22,1,.36,1)' }}
               >
-                <span className="block size-11 overflow-hidden rounded-[11px] shadow-[0_8px_24px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,255,255,0.12)] transition-shadow group-hover:shadow-[0_0_28px_rgba(255,91,31,0.7),0_0_0_1.5px_#ff5b1f]">
-                  <SocialIcon id={c.id} className="block size-full" />
+                {/* a thick, glossy tile: stacked shadows give it an edge, a sheen sits on top */}
+                <span className="relative block size-11 rounded-[11px] shadow-[0_1px_0_#3a3a3a,0_2px_0_#2c2c2c,0_3px_0_#222,0_4px_0_#1a1a1a,0_14px_26px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.12)] transition-shadow group-hover:shadow-[0_1px_0_#ff7a45,0_2px_0_#e3501a,0_3px_0_#c24414,0_4px_0_#9c3610,0_0_30px_rgba(255,91,31,0.75),0_0_0_1.5px_#ff5b1f]">
+                  <span className="block size-full overflow-hidden rounded-[11px]">
+                    <SocialIcon id={c.id} className="block size-full" />
+                  </span>
+                  <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[11px] bg-[linear-gradient(160deg,rgba(255,255,255,0.38)_0%,rgba(255,255,255,0.08)_38%,transparent_52%)]" />
                 </span>
                 {/* the name, and on hover the handle */}
                 <span className="absolute top-full left-1/2 mt-1.5 -translate-x-1/2 font-mono text-[9px] whitespace-nowrap text-fg/70 transition-colors group-hover:text-accent">
