@@ -4,6 +4,17 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — HACKATHONS headline: "Hackathons" and a blinking laptop
+Requested by the user: the fourth slide's main title becomes just **Hackathons** (capital H), with a blinking laptop at the end.
+- `content.ts`: `years: '4 hackathons…'` → `'Hackathons'`, and a new optional `headlineIcon: 'laptop'`.
+- `ChapterInfo.tsx`: a new `BlinkingLaptop`, a small orange laptop drawn in SVG (lid, base, and a `>` prompt on the screen) sitting after the word at text height:
+  - its screen glow and the little cursor on it blink with the same `blink` keyframes (1.1 s, on/off) as slide 3's "> Stack" cursor;
+  - it is decorative (`aria-hidden`), so screen readers just read "Hackathons".
+
+Verified in the browser: the headline reads "Hackathons" with the laptop after it, and its blink animation is running.
+
+---
+
 ## 2026-12-21 — HACKATHONS: a photo from Clone & Conquer
 Requested by the user: add the group photo from Clone and Conquer (him with his team and the OSEN × Craftora organisers) after the certificates.
 - **The image** (`public/certificates/hackathons/clone-and-conquer-team.jpg`, 1768 × 993): the black strip at the bottom of the screenshot is cropped off; enlarged 1.5× (Lanczos), with a touch of contrast and gentle sharpening.
