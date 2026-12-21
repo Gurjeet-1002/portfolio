@@ -74,6 +74,8 @@ export interface Chapter {
   did?: string[]
   /** Heading over the did list (default "What I did") */
   didLabel?: string
+  /** A small blinking icon after the headline */
+  headlineIcon?: 'laptop'
   /** Journey map stops, shown instead of "What I did" (opens into a panel you scroll through) */
   stops?: Stop[]
   stack?: string[]
@@ -258,8 +260,9 @@ export const chapters: Chapter[] = [
     dots: 'hackathon',
     // the tags orbiting it
     orbit: ['HackIIITD', 'Vivekananda Hack', 'Clone & Conquer', 'Build & Break', 'IIIT Delhi', 'DTU', 'Rishihood', 'IIT Roorkee'],
-    // the … in orange: more are on the way
-    years: '4 hackathons…',
+    years: 'Hackathons',
+    // a little orange laptop after it, its screen blinking
+    headlineIcon: 'laptop',
     role: 'Teams · build · pitch',
     summary: 'My first year, spent building with a team against the clock.',
     description:

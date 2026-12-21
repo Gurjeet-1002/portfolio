@@ -117,6 +117,7 @@ function ChapterText({ chapter }: { chapter: Chapter }) {
         {chapter.years?.startsWith('>') && (
           <span aria-hidden className="ml-1.5 inline-block h-[0.8em] w-[0.45em] translate-y-[0.06em] animate-[blink_1.1s_steps(1)_infinite] bg-accent" />
         )}
+        {chapter.headlineIcon === 'laptop' && <BlinkingLaptop />}
       </h2>
       <p className="mt-2 font-mono text-[11px] text-muted">{chapter.role}</p>
       <p className="mt-5 text-lg leading-snug font-medium">{chapter.summary}</p>
@@ -124,6 +125,30 @@ function ChapterText({ chapter }: { chapter: Chapter }) {
         {chapter.description && <Highlighted text={chapter.description} />}
       </p>
     </>
+  )
+}
+
+/**
+ * A small orange laptop after a headline: the outline stays, the screen lights up and goes dark
+ * like a blinking cursor, and a little prompt with a cursor sits on it.
+ */
+function BlinkingLaptop() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 40 28"
+      className="ml-2.5 inline-block h-[0.78em] w-auto translate-y-[0.02em] align-baseline text-accent"
+      fill="none"
+    >
+      {/* the screen's glow, blinking */}
+      <rect x="6" y="3" width="28" height="17" rx="1.5" className="animate-[blink_1.1s_steps(1)_infinite]" fill="currentColor" opacity="0.28" />
+      {/* the lid and the base */}
+      <rect x="5" y="2" width="30" height="19" rx="2.5" stroke="currentColor" strokeWidth="2.6" />
+      <path d="M1.5 24.5h37l-2.2 2.5H3.7z" fill="currentColor" />
+      {/* a prompt and a cursor on the screen */}
+      <path d="M11 9l3.5 2.5L11 14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="17" y="12" width="6" height="2.4" fill="currentColor" className="animate-[blink_1.1s_steps(1)_infinite]" />
+    </svg>
   )
 }
 
