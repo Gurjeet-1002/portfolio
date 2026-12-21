@@ -396,7 +396,7 @@ export const chapters: Chapter[] = [
             'Profile in its rank colour: rating, max rating and contests',
             'Problems solved, acceptance, active days, current and best streak',
             'A year of daily activity as a heatmap',
-            'Rating over the coloured rank bands, plus the latest contests',
+            'An interactive rating chart: every solve by date and difficulty, the difficulty trend, contests, and a goal rank with points to go',
             'Solves by difficulty, most-solved topics, weak topics and what to learn next',
             'Verdicts and languages, and the latest solves linking to each problem',
           ],
@@ -411,7 +411,7 @@ export const chapters: Chapter[] = [
           shots: [
             { label: 'Overview', image: '/projects/codeforces-tracker/overview.jpg', caption: 'Search any handle. It opens on mine: newbie, 398 after the first rated contest.' },
             { label: 'Activity', image: '/projects/codeforces-tracker/activity.jpg', caption: '85 problems solved, 52% acceptance, an 11-day best streak, and a year of activity.' },
-            { label: 'Rating', image: '/projects/codeforces-tracker/rating.jpg', caption: 'Rating over the coloured rank bands, and the latest contests with rank and change.' },
+            { label: 'Rating', image: '/projects/codeforces-tracker/rating.jpg', caption: 'An interactive chart: every solve by date and difficulty, the average-difficulty trend, contest rating and a goal line for Pupil. Hover for details, click to open, zoom and switch layers.' },
             { label: 'Difficulty', image: '/projects/codeforces-tracker/difficulty.jpg', caption: 'Solves at each rating from 800 up, coloured by rank.' },
             { label: 'Topics', image: '/projects/codeforces-tracker/topics.jpg', caption: 'Most-solved tags, weak topics by acceptance, and common topics still to learn.' },
             { label: 'Recent', image: '/projects/codeforces-tracker/recent.jpg', caption: 'The latest new solves, each a link to the problem on Codeforces.' },
