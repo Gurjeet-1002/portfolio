@@ -4,6 +4,17 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — JOURNEY paragraph: the story so far
+Requested by the user: replace the placeholder paragraph on the second slide with their journey, adding anything that fits.
+- `content.ts` (`description` of the JOURNEY chapter): "Born in Ludhiana in 2008, I moved through CBSE 10th and 12th with strong scores, took on JEE, and cracked NSET to land at Newton School of Technology. Now at NST, I'm exploring everything, from competitions to building: four hackathons and a 2nd-place finish in my first semester, 90+ Codeforces problems, and a move from Python to C++. Off the screen, it's cricket and basketball. Still low on the mountain, and still climbing."
+- **Added** to the user's text: the semester-1 highlights (hackathons, 2nd place, Codeforces, Python to C++), their sports, and a closing line that ties into the mountain: still low, still climbing.
+- **Orange highlights** on *Ludhiana*, *NSET*, *2nd-place finish*, *90+ Codeforces* and *still climbing*. Chapter descriptions now support the same `*asterisk*` highlights as the hero (`ChapterInfo.tsx`).
+- The paragraph is a touch larger on desktop (14px, was 13px), with more line spacing.
+
+Verified in the browser: six lines, clear of the mountain.
+
+---
+
 ## 2026-12-21 — JOURNEY years: 2008 — 2027…
 Requested by the user: the second slide's years are **2008 — 2027…**, with a symbol showing the journey continues (they picked the trailing dots), and the dash in orange for contrast.
 - `content.ts`: `years` is now `2008 — 2027…` (was `2022 — 2023`), and the timeline label above "Journey" is now **2008** (was 2022), to match.
