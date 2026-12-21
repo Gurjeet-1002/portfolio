@@ -37,11 +37,11 @@ function audio() {
 export function playRipple(pan = 0) {
   const ac = audio()
   if (!ac) return
-  const t = ac.currentTime
+  const t = ac.currentTime + 0.01 // a hair ahead, so the start of every envelope is never in the past
   const vary = (v: number, amount: number) => v * (1 + (Math.random() * 2 - 1) * amount)
 
   const out = ac.createGain()
-  out.gain.value = 0.55
+  out.gain.value = 0.9
   const panner = ac.createStereoPanner()
   panner.pan.value = Math.max(-1, Math.min(1, pan * 0.7))
   out.connect(panner).connect(ac.destination)
@@ -54,11 +54,24 @@ export function playRipple(pan = 0) {
   drop.frequency.exponentialRampToValueAtTime(f0 * 2.7, t + 0.06)
   const dropGain = ac.createGain()
   dropGain.gain.setValueAtTime(0, t)
-  dropGain.gain.linearRampToValueAtTime(0.7, t + 0.004)
-  dropGain.gain.exponentialRampToValueAtTime(0.001, t + 0.18)
+  dropGain.gain.linearRampToValueAtTime(0.75, t + 0.004)
+  dropGain.gain.exponentialRampToValueAtTime(0.001, t + 0.28)
   drop.connect(dropGain).connect(out)
   drop.start(t)
-  drop.stop(t + 0.2)
+  drop.stop(t + 0.3)
+
+  // 1b. Body: a soft low "bloop" under the plip, so it is heard on laptop and phone speakers too
+  const body = ac.createOscillator()
+  body.type = 'sine'
+  body.frequency.setValueAtTime(vary(260, 0.06), t)
+  body.frequency.exponentialRampToValueAtTime(130, t + 0.22)
+  const bodyGain = ac.createGain()
+  bodyGain.gain.setValueAtTime(0, t)
+  bodyGain.gain.linearRampToValueAtTime(0.45, t + 0.01)
+  bodyGain.gain.exponentialRampToValueAtTime(0.001, t + 0.3)
+  body.connect(bodyGain).connect(out)
+  body.start(t)
+  body.stop(t + 0.32)
 
   // 2. The shimmer: three soft glassy tones that ring and fade with the wave
   const chords = [
@@ -80,7 +93,7 @@ export function playRipple(pan = 0) {
     const g = ac.createGain()
     const start = t + 0.03 + i * 0.05
     g.gain.setValueAtTime(0, start)
-    g.gain.linearRampToValueAtTime(0.09 / (i + 1), start + 0.02)
+    g.gain.linearRampToValueAtTime(0.16 / (i + 1), start + 0.02)
     g.gain.exponentialRampToValueAtTime(0.0005, start + 1.9 - i * 0.3)
     osc.connect(g).connect(out)
     osc.start(start)
@@ -102,7 +115,7 @@ export function playRipple(pan = 0) {
   lp.frequency.exponentialRampToValueAtTime(500, t + 1.4)
   const ng = ac.createGain()
   ng.gain.setValueAtTime(0, t)
-  ng.gain.linearRampToValueAtTime(0.05, t + 0.05)
+  ng.gain.linearRampToValueAtTime(0.08, t + 0.05)
   ng.gain.exponentialRampToValueAtTime(0.0005, t + 1.5)
   noise.connect(lp).connect(ng).connect(out)
   noise.start(t)
