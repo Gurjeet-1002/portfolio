@@ -4,6 +4,18 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Tested in real Safari and Chrome; fixed an intro audio error
+Tested with a temporary self-driving copy of the site (not committed) in the user's own Safari and Chrome on this Mac. It reported every step back to a local log.
+
+**Results:**
+- **Safari, no sound:** Core Python opened and closed 12 times in a row. Then the user's full path from their recording (Tech stack → Hackathon certificates → Projects → Hackathon certificates → Core Python twice) ran for 2 rounds. No black screen, 60 fps.
+- **Safari, sound on** (the user clicked Enter): 3 full rounds of that path, Core Python opened 9 times. No black screen.
+- **Chrome, sound on:** Core Python opened 15 times, each about 1 s after arriving on Tech stack, as in the recordings. No black screen, 120 fps.
+
+**Found and fixed:** skipping the intro and the intro's own ending could both close its audio, which threw an "AudioContext already closed" error in Chrome. It now closes once, quietly (`src/intro/Intro.tsx`).
+
+---
+
 ## 2026-12-21 — Fixed the Safari black screen (the real cause)
 The user sent a screen recording (Safari, live site). Hackathon certificates opened fine. Then on Tech stack they clicked "Certificate in Core Python ↗", and about a second later the whole page went black (text, panel, everything) and stayed black. Even the tab's sound indicator disappeared, so Safari's page crashed outright; the 3D didn't just stop.
 
