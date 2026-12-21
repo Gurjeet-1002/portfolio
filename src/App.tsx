@@ -22,6 +22,8 @@ export default function App() {
   const arrive = useCallback(() => {
     setReady(true)
     saveVisit({ sound: isSoundEnabled() }) // so coming back in this tab skips the intro
+    // As the portrait gathers out of the warp: the same gust of air and dust as changing slides
+    playScrollAir(1)
   }, [])
   // The resume pop-up. While it is open the portrait blasts apart behind it.
   // If the visitor left from inside the resume (a link in it) and came back, it is still open.
