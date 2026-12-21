@@ -4,6 +4,25 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Resume opens as an animated panel, not a PDF
+Requested by the user: no PDF. Clicking Resume should pop up a page with an extreme animation, in front of the portrait, covering about half the site, with a close button back to the folio.
+- **Removed** `public/resume.pdf` and `site.resume`. The Resume button now opens the panel (`ChapterInfo.tsx`, `App.tsx` state `resumeOpen`).
+- **New `src/components/ResumePanel.tsx`.** It sits in front of the portrait, from `max(31rem, 36vw)` to the right edge (full width on small screens), so the hero text on the left stays visible.
+- **The opening animation**, in order:
+  1. The **dotted portrait blasts apart** (the existing explode, `burst` prop through `Scene` into `ParticleBust`'s `visible`).
+  2. A dot stretches into a full-width **orange line**, which splits open vertically into the panel (clip-path keyframes) while the orange **cools to black**.
+  3. **Orange corner brackets** snap in.
+  4. A **scan line** sweeps down once.
+  5. The close button **spins in**, the name **scrambles**, and the sections **rise out of a blur** one by one, with their divider lines drawing across.
+- **Closing** (✕ button, **Esc**, or a click outside the panel): the content fades, the panel flashes orange and collapses back into a line and then a dot, and the **portrait gathers again**.
+- The page behind cannot scroll while the panel is open. The panel's own content scrolls inside it.
+- **Content** comes from the new `resume` object in `content.ts`, built from what the user shared: education (NST, 8 SGPA; CBSE 12th 88%, 10th 92%; JEE Main maths 93), achievements, the Global Health Insights Dashboard project, skills, certificates and interests. Edit it there.
+- `Highlighted` (the *asterisk* orange highlights) moved to `HeroBits.tsx` so both the hero and the panel use it.
+
+Verified in the browser: the panel opens over the portrait, which blasts apart; ✕, Esc and a click outside all close it; the mouse wheel doesn't scroll the page while it is open; the portrait gathers again afterwards.
+
+---
+
 ## 2026-12-21 — Resume button (placeholder PDF)
 Requested by the user: a Resume button connected to a blank PDF, to be replaced later.
 - **`public/resume.pdf`:** a blank one-page A4 placeholder (titled "Gurjeet Singh - Resume"). To update it, replace this file with the real resume under the same name; no code change is needed.
