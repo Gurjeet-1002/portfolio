@@ -107,10 +107,11 @@ export const chapters: Chapter[] = [
   {
     id: 'first-code',
     kind: 'chapter',
-    theme: 'light',
+    // Same look as the hero: dark room, white letters on the disc
+    theme: 'dark',
     period: '2022',
-    label: 'First code',
-    word: 'HELLO WORLD',
+    label: 'Journey',
+    word: 'JOURNEY',
     years: '2022 — 2023',
     role: 'Self-taught beginner',
     summary: 'Where it all started: tutorials, broken code and a lot of curiosity.',

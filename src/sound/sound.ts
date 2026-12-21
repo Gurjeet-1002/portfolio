@@ -225,3 +225,72 @@ export function playPanelClose() {
   glide(ac, out, t + 0.1, 0.55, 'sine', 880, 160, 0.11)
   glide(ac, out, t + 0.68, 0.12, 'sine', 320, 140, 0.25)
 }
+
+/* ---------- Scrolling between slides: air and dust ---------- */
+
+let lastScrollSound = 0
+
+/**
+ * Moving to another slide: a gust of air sweeping across (left to right going down, right to left
+ * going up), a cloud of tiny dust grains crackling and drifting with it, and a soft low "whump" as the
+ * next page settles. Every play is a little different (random grains and pitch).
+ * `direction`: 1 = scrolling down, -1 = scrolling up.
+ */
+export function playScrollAir(direction: 1 | -1 = 1) {
+  const ac = audio()
+  if (!ac) return
+  // Fast scrolling across several slides: one gust, not a pile-up.
+  const now = performance.now()
+  if (now - lastScrollSound < 280) return
+  lastScrollSound = now
+
+  const t = ac.currentTime + 0.01
+  const out = ac.createGain()
+  out.gain.value = 0.5
+  out.connect(ac.destination)
+
+  // 1. The gust: airy band of noise that rises (down) or falls (up), travelling across the speakers.
+  const gust = noise(ac)
+  const band = ac.createBiquadFilter()
+  band.type = 'bandpass'
+  band.Q.value = 0.8
+  const [f0, f1] = direction === 1 ? [500, 2200] : [2200, 500]
+  band.frequency.setValueAtTime(f0, t)
+  band.frequency.exponentialRampToValueAtTime(f1, t + 0.9)
+  const soften = ac.createBiquadFilter()
+  soften.type = 'lowpass'
+  soften.frequency.value = 5000
+  const gustGain = ac.createGain()
+  gustGain.gain.setValueAtTime(0.0001, t)
+  gustGain.gain.exponentialRampToValueAtTime(0.42, t + 0.3)
+  gustGain.gain.exponentialRampToValueAtTime(0.0001, t + 1.1)
+  const travel = ac.createStereoPanner()
+  travel.pan.setValueAtTime(-0.6 * direction, t)
+  travel.pan.linearRampToValueAtTime(0.6 * direction, t + 1.1)
+  gust.connect(band).connect(soften).connect(gustGain).connect(travel).connect(out)
+  gust.start(t, Math.random())
+  gust.stop(t + 1.2)
+
+  // 2. Dust: 40 tiny grains of bright noise scattered through the gust, each from a random side.
+  for (let i = 0; i < 40; i++) {
+    const at = t + 0.05 + Math.pow(Math.random(), 0.8) * 1.0
+    const grain = noise(ac)
+    const hp = ac.createBiquadFilter()
+    hp.type = 'bandpass'
+    hp.frequency.value = 3000 + Math.random() * 6000
+    hp.Q.value = 4
+    const g = ac.createGain()
+    const peak = 0.05 + Math.random() * 0.12
+    g.gain.setValueAtTime(0.0001, at)
+    g.gain.exponentialRampToValueAtTime(peak, at + 0.004)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.03 + Math.random() * 0.05)
+    const p = ac.createStereoPanner()
+    p.pan.value = Math.random() * 2 - 1
+    grain.connect(hp).connect(g).connect(p).connect(out)
+    grain.start(at, Math.random() * 1.5)
+    grain.stop(at + 0.1)
+  }
+
+  // 3. The page settling: a soft, low "whump".
+  glide(ac, out, t + 0.45, 0.35, 'sine', 120, 60, 0.22)
+}

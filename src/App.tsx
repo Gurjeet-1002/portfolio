@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChapterInfo } from './components/ChapterInfo'
 import { CustomCursor } from './components/CustomCursor'
 import { ResetLetters } from './components/LetterControls'
@@ -9,7 +9,7 @@ import { chapters } from './content'
 import { useChapterScroll } from './hooks/useChapterScroll'
 import { Intro } from './intro/Intro'
 import { ResumePanel } from './components/ResumePanel'
-import { isSoundEnabled } from './sound/sound'
+import { isSoundEnabled, playScrollAir } from './sound/sound'
 import { loadVisit, saveVisit } from './visit'
 
 export default function App() {
@@ -30,6 +30,15 @@ export default function App() {
     if (ready) saveVisit({ resume: resumeOpen })
   }, [ready, resumeOpen])
   const closeResume = useCallback(() => setResumeOpen(false), [])
+
+  // A gust of air and dust each time the slide changes (not on load, and not before the intro ends).
+  const lastIndex = useRef(index)
+  useEffect(() => {
+    if (index === lastIndex.current) return
+    const direction = index > lastIndex.current ? 1 : -1
+    lastIndex.current = index
+    if (ready) playScrollAir(direction)
+  }, [index, ready])
 
   // Each chapter decides whether the page is dark or light.
   useEffect(() => {
