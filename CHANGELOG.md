@@ -4,6 +4,24 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Tech tags orbit the terminal
+Requested by the user: the tags should rotate around the terminal instead of floating in place.
+- **Two orbit rings** (`orbitChip` in `terminalShape.ts`): one above the window (y 6.95) and one low by its base (y 1.95), turning in **opposite directions** (about one lap every 40–50 s).
+  - The tags take turns between the rings and are spread evenly round them.
+  - The rings are ovals, wide across the window (5.3 / 5.7) and shallower front to back (2.4 / 2.7), so the tags stay between the slide's two text columns.
+  - Each ring is tilted slightly (dipping at the front, rising behind), so it reads as going *round*. The gentle bob stays.
+- **Tags always face the camera:** each one moves round as a whole and doesn't turn, so its name stays readable all the way round. Perspective makes the ones in front bigger.
+- **Going round the back, a tag dims** to about 30%, so it never clutters the terminal's text.
+- The orbit is worked out each frame in JS and passed to the shader (`uChipPos`, with each dot's build position in a new `aCenter` attribute). Hover and tap use the same live positions, so you can hover and tap a tag while it moves. Light-ups, the glow and the waves work as before.
+
+Verified in the browser at 1440×810:
+- the tags move round between screenshots;
+- front tags are big and bright, back ones small and dim;
+- tapping the Python tag mid-orbit (outside the window) made the ripple sound;
+- `tsc` and the build pass.
+
+---
+
 ## 2026-12-21 — TECH STACK: floating dotted tech tags around the terminal
 Requested by the user: tags with their stack floating around the terminal, like the chips around the figure on the reference site, in our own dotted style.
 - **Tags (`content.ts`, `tags` on the chapter):** ten tags in two sizes.
