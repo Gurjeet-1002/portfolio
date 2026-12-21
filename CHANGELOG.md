@@ -4,6 +4,17 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Hero: real intro and real stats
+Requested by the user (`content.ts`, `ChapterInfo.tsx`, `HeroBits.tsx`):
+- **Role line bigger:** 2.15rem on desktop (was 1.85rem), 1.7rem on small screens. The text column is 29rem wide so "Competitive Programming |" still fits on one line.
+- **New intro paragraph,** a little larger (16px on desktop, 15px on small screens, was 14px) with more line spacing: "CS Builder at NST focused on problem solving, clean web apps, and shipping real work. Semester 1 brought an 8 SGPA, 90+ Codeforces solves, Python-to-C++ growth, and a 2nd-place hackathon run. I'm also drawn to open source through Git and CLI workflows."
+- **Orange highlights** on five key phrases: *problem solving*, *8 SGPA*, *90+ Codeforces solves*, *2nd-place hackathon*, *open source*. In `content.ts`, words wrapped in `*asterisks*` are highlighted by the new `Highlighted` component, so the highlights are easy to change.
+- **Real stats** replace the placeholders: **4** Hackathons · **1** Podium · **90+** Codeforces problems. The numbers are a bit bigger (text-2xl) and no longer zero-padded. The orange "+" now shows only where a stat sets `plus: true`.
+
+Verified in the browser: the text stays clear of the portrait and the disc.
+
+---
+
 ## 2026-12-21 — Hero: full name and new role line
 Requested by the user:
 - **Top-left name** is now **"Gurjeet Singh"** (new `site.fullName` in `content.ts`), a little bigger and bolder: 13px, or 14px on wider screens, semibold, up from 11px regular (`TopBar.tsx`). It still scrambles on load and on hover.
