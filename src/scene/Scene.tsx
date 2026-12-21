@@ -68,6 +68,25 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
   // If the browser ever drops the 3D (it can on weaker graphics chips), the canvas would stay
   // black. Instead, start a fresh one, in lite mode.
   const [canvasKey, setCanvasKey] = useState(0)
+
+  // While a pop-up (certificate, resume, map, project) is open, the 3D behind it is frozen once its
+  // dots have blown apart: the last frame stays on screen and the graphics card does no work at all,
+  // so the pop-up and its picture get the whole machine, on any laptop.
+  const [frozen, setFrozen] = useState(false)
+  const three = useRef<{ clock: { getDelta: () => number } } | null>(null)
+  useEffect(() => {
+    if (!burst) {
+      // un-freeze, and reset the clock so the first frame back doesn't jump by the time it was frozen
+      three.current?.clock.getDelta()
+      setFrozen(false)
+      return
+    }
+    const t = window.setTimeout(() => setFrozen(true), 1300)
+    return () => window.clearTimeout(t)
+  }, [burst])
+  useEffect(() => {
+    if (!frozen) three.current?.clock.getDelta()
+  }, [frozen])
   // for the ?fps speed meter
   renderInfo.quality = lite ? 'lite' : 'high'
   renderInfo.dpr = dpr
@@ -75,10 +94,13 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
     <div className="fixed inset-0">
       <Canvas
         key={canvasKey}
+        frameloop={frozen ? 'never' : 'always'}
         shadows
         dpr={dpr}
         gl={{ powerPreference: 'high-performance' }}
-        onCreated={({ gl }) => {
+        onCreated={(state) => {
+          const { gl } = state
+          three.current = state
           gl.domElement.addEventListener(
             'webglcontextlost',
             (e) => {
@@ -199,7 +221,7 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
             and darker corners that pull the eye to the middle of the stage */}
         {/* (it stays loaded and is just switched off in lite mode: tearing it down mid-animation
             is what could leave the screen black) */}
-        <EffectComposer enabled={!lite} multisampling={4}>
+        <EffectComposer enabled={!lite} multisampling={2}>
           <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.78} luminanceSmoothing={0.2} radius={0.65} />
           <Vignette offset={0.28} darkness={0.62} eskil={false} />
         </EffectComposer>

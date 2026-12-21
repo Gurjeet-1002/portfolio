@@ -70,6 +70,34 @@ export function CertificatePanel({ cert, onClose }: { cert: Certificate | null; 
 
   const current = pages[page]
 
+  // Loading state of the page on show, so there is never just a black box: a loader while it
+  // downloads, an automatic retry if it fails or stalls (up to 3 tries), then a link to open it.
+  const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading')
+  const [attempt, setAttempt] = useState(0)
+  const imgRef = useRef<HTMLImageElement | null>(null)
+  useEffect(() => {
+    setStatus('loading')
+    setAttempt(0)
+  }, [current?.image])
+  useEffect(() => {
+    if (!current || status !== 'loading') return
+    // already there (from the cache): no need to wait for an event
+    const el = imgRef.current
+    if (el && el.complete && el.naturalWidth > 0) {
+      setStatus('ok')
+      return
+    }
+    // stalled: try again after 6 s
+    const t = window.setTimeout(() => retry(), 6000)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current?.image, status, attempt])
+  const retry = () => {
+    if (attempt >= 2) setStatus('error')
+    else window.setTimeout(() => setAttempt((a) => a + 1), 400)
+  }
+  const src = current ? (attempt > 0 ? `${current.image}?try=${attempt}` : current.image) : ''
+
   return (
     <PopPanel
       open={!!cert}
@@ -143,13 +171,34 @@ export function CertificatePanel({ cert, onClose }: { cert: Certificate | null; 
           {/* The page itself: slides up to the next, down to the previous */}
           <Rise i={1} className="relative flex min-h-0 flex-1 flex-col items-center">
             <div className="relative min-h-0 w-full flex-1">
+              {/* Under the picture: a loader while it downloads, or a way to open it if it can't */}
+              {status !== 'ok' && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 font-mono text-[11px] text-[#f2f2f0]/60">
+                  {status === 'loading' ? (
+                    <>
+                      <span className="size-8 animate-spin rounded-full border-2 border-[#f2f2f0]/15 border-t-accent" />
+                      Loading {current?.label.toLowerCase() ?? 'certificate'}…
+                    </>
+                  ) : (
+                    <>
+                      <span>Couldn't load the picture here.</span>
+                      <a href={current?.image} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-4">
+                        Open it in a new tab ↗
+                      </a>
+                    </>
+                  )}
+                </div>
+              )}
               <AnimatePresence initial={false} custom={dir.current} mode="popLayout">
                 {current && (
                   <motion.img
                     key={current.image}
-                    src={current.image}
+                    ref={imgRef}
+                    src={src}
+                    onLoad={() => setStatus('ok')}
+                    onError={retry}
                     alt={`${cert.name}: ${current.label}`}
-                    decoding="sync"
+                    decoding="async"
                     fetchPriority="high"
                     draggable={false}
                     custom={dir.current}
@@ -162,7 +211,7 @@ export function CertificatePanel({ cert, onClose }: { cert: Certificate | null; 
                     animate="center"
                     exit="exit"
                     transition={{ duration: 0.6, ease: EASE }}
-                    className="absolute inset-0 m-auto max-h-full max-w-full rounded-sm object-contain shadow-[0_20px_60px_rgba(0,0,0,0.6)] ring-1 ring-[#f2f2f0]/10"
+                    className={`absolute inset-0 m-auto max-h-full max-w-full rounded-sm object-contain shadow-[0_20px_60px_rgba(0,0,0,0.6)] ring-1 ring-[#f2f2f0]/10 ${status === 'ok' ? '' : 'invisible'}`}
                   />
                 )}
               </AnimatePresence>
