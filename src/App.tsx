@@ -15,6 +15,10 @@ import { ProjectPanel } from './components/ProjectPanel'
 import { isSoundEnabled, playScrollAir } from './sound/sound'
 import { loadVisit, saveVisit } from './visit'
 
+/** A project's place among the projects that have a showcase, from 1 */
+const projectNumber = (p: Project | null) =>
+  chapters.flatMap((c) => c.projects ?? []).filter((x) => x.showcase).findIndex((x) => x === p) + 1
+
 export default function App() {
   const { index, progress, goTo } = useChapterScroll(chapters.length)
   const chapter = chapters[index]
@@ -92,7 +96,7 @@ export default function App() {
 
       <ResumePanel open={resumeOpen} onClose={closeResume} />
       <CertificatePanel cert={cert} onClose={closeCert} />
-      <ProjectPanel project={project} onClose={closeProject} />
+      <ProjectPanel project={project} number={projectNumber(project)} onClose={closeProject} />
       <JourneyMapPanel open={mapOpen} onClose={closeMap} stops={chapters.find((c) => c.stops)?.stops ?? []} />
       <CustomCursor />
       <Intro onArrive={arrive} />

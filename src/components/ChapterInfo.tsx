@@ -217,11 +217,13 @@ function RightColumn({
         <>
           <p className="mt-6 font-mono text-[10px] text-muted">Projects</p>
           {/* A project with a showcase gets a 3D card that opens it */}
-          {chapter.projects
-            .filter((p) => p.showcase)
-            .map((p) => (
-              <ProjectCard key={p.name} project={p} onOpen={() => onOpenProject(p)} />
-            ))}
+          <div className="grid grid-cols-2 gap-3">
+            {chapter.projects
+              .filter((p) => p.showcase)
+              .map((p) => (
+                <ProjectCard key={p.name} project={p} onOpen={() => onOpenProject(p)} />
+              ))}
+          </div>
           <ul className="mt-2 space-y-1">
             {chapter.projects.filter((p) => !p.showcase).map((p) => (
               <li key={p.name} className="flex items-center gap-2">
@@ -309,24 +311,23 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
         <img
           src={shots[3]?.image ?? shots[0].image}
           alt=""
-          className="absolute inset-x-3 top-0 w-[calc(100%-1.5rem)] rounded-sm opacity-50 ring-1 ring-fg/15 transition-transform duration-500 group-hover:-translate-y-3"
-          style={{ transform: 'translateZ(-40px) translateY(-8px)' }}
+          className="absolute inset-x-2 top-0 w-[calc(100%-1rem)] rounded-sm opacity-50 ring-1 ring-fg/15 transition-transform duration-500 group-hover:-translate-y-3"
+          style={{ transform: 'translateZ(-30px) translateY(-6px)' }}
         />
         <div className="relative overflow-hidden rounded-sm shadow-[0_14px_30px_rgba(0,0,0,0.5)] ring-1 ring-fg/20 transition-shadow group-hover:ring-accent">
           <img src={shots[0].image} alt={`${project.name}: screenshot`} className="block w-full" />
           <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: glare }} />
-          <span className="absolute right-1.5 bottom-1.5 rounded-sm bg-accent px-1.5 py-0.5 font-mono text-[9px] text-[#0b0b0c]">
-            Open 3D view ↗
+          <span className="absolute right-1 bottom-1 rounded-sm bg-accent px-1 py-px font-mono text-[8px] text-[#0b0b0c]">
+            3D view ↗
           </span>
         </div>
-        <p className="mt-2 flex items-center justify-between gap-2" style={{ transform: 'translateZ(20px)' }}>
-          <span className="font-medium underline underline-offset-2 transition-colors group-hover:text-accent">{project.name}</span>
-          <span className="font-mono text-[10px] text-muted">{shots.length} shots</span>
+        <p className="mt-1.5 text-[12px] leading-tight font-medium underline underline-offset-2 transition-colors group-hover:text-accent" style={{ transform: 'translateZ(20px)' }}>
+          {project.name}
         </p>
       </motion.button>
-      <p className="mt-1 flex gap-3 font-mono text-[10px]">
+      <p className="mt-1 flex gap-2.5 font-mono text-[10px]">
         <a href={project.showcase!.live} target="_blank" rel="noreferrer" className="text-accent hover:underline">
-          Live site ↗
+          Live ↗
         </a>
         <a href={project.showcase!.repo} target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-fg">
           Code ↗

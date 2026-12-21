@@ -14,7 +14,7 @@ import { PopPanel, Rise } from './PopPanel'
  * The front card tilts towards the cursor with a moving glare, the others fan out behind it.
  * Scroll, use the arrow keys, swipe, or click a card or a label to bring the next one forward.
  */
-export function ProjectPanel({ project, onClose }: { project: Project | null; onClose: () => void }) {
+export function ProjectPanel({ project, number, onClose }: { project: Project | null; number: number; onClose: () => void }) {
   const show = project?.showcase
   const shots = show?.shots ?? []
   const last = shots.length - 1
@@ -96,7 +96,7 @@ export function ProjectPanel({ project, onClose }: { project: Project | null; on
         <div className="relative flex h-full flex-col gap-6 overflow-y-auto px-6 py-7 md:flex-row md:overflow-hidden md:px-9 md:py-8">
           {/* The write-up */}
           <Rise i={0} className="md:w-[17rem] md:shrink-0 md:overflow-y-auto md:pr-1 [scrollbar-width:none]">
-            <p className="font-mono text-[10px] tracking-[0.25em] text-accent uppercase">Project · 01</p>
+            <p className="font-mono text-[10px] tracking-[0.25em] text-accent uppercase">Project · {String(number).padStart(2, '0')}</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight md:text-[1.7rem]">{project.name}</h2>
             <p className="mt-2 text-sm leading-snug font-medium text-[#f2f2f0]/85">{show.tagline}</p>
             <p className="mt-3 text-[12px] leading-relaxed text-[#f2f2f0]/65">{show.about}</p>
@@ -218,7 +218,7 @@ export function ProjectPanel({ project, onClose }: { project: Project | null; on
                           <span className="size-[6px] rounded-full bg-[#f2f2f0]/25" />
                           <span className="size-[6px] rounded-full bg-accent/80" />
                           <span className="ml-2 truncate font-mono text-[8px] text-[#f2f2f0]/45">
-                            gurjeet-1002.github.io/global-health-insights
+                            {show.live.replace(/^https?:\/\//, '').replace(/\/$/, '')}
                           </span>
                         </div>
                         <img src={s.image} alt={`${project.name}: ${s.label}`} draggable={false} className="block w-full" />

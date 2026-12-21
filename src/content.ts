@@ -342,17 +342,17 @@ export const chapters: Chapter[] = [
     // the trailing dots are drawn in orange: more projects are on the way
     years: 'Projects…',
     role: 'Built, deployed and open source',
-    summary: 'Global Health Insights: my pandas analysis, turned into a live dashboard.',
+    summary: 'Two dashboards, both live: one for health data, one for my Codeforces journey.',
     description:
-      'It started as a menu-driven *Python* script and grew into a website. *pandas* and *numpy* work out each country’s mortality and infection rate; the site turns them into a *live search*, a top 3 podium, *hand-drawn SVG charts* and a sortable table. Live on *GitHub Pages*.',
-    didLabel: 'What it does',
+      '*Global Health Insights* turns my *pandas* analysis into a website with a live search, a podium and *hand-drawn SVG charts*. *Codeforces Tracker* pulls any profile from the *Codeforces API*: rating history, a year of activity, solves by difficulty and topic, and the weak topics to work on. Both are plain *JavaScript*, live on *GitHub Pages*.',
+    didLabel: 'Highlights',
     did: [
-      'Search a country, compared with the overall rate',
-      'Top 3 by mortality rate, as a podium',
-      'Bar, bubble and donut charts, drawn in SVG',
-      'A table you can sort by any column',
+      'Live data from the Codeforces API, any handle',
+      'Activity heatmap, streaks and weak topics',
+      'pandas + numpy analysis exported for the web',
+      'Every chart drawn by hand in SVG, no library',
     ],
-    stack: ['Python', 'pandas', 'numpy', 'HTML', 'CSS', 'JavaScript', 'SVG', 'GitHub Pages'],
+    stack: ['Python', 'pandas', 'numpy', 'JavaScript', 'HTML', 'CSS', 'SVG', 'REST API', 'GitHub Pages'],
     projects: [
       {
         name: 'Global Health Insights',
@@ -382,6 +382,39 @@ export const chapters: Chapter[] = [
             { label: 'Top 3', image: '/projects/global-health/top3.jpg', caption: 'The three highest mortality rates, as a podium. Click one to open it.' },
             { label: 'Charts', image: '/projects/global-health/charts.jpg', caption: 'Bars, bubbles and a donut, all drawn by hand in SVG and CSS. No chart library.' },
             { label: 'Data', image: '/projects/global-health/table.jpg', caption: 'Every number in one table, sortable by any column.' },
+          ],
+        },
+      },
+      {
+        name: 'Codeforces Tracker',
+        url: 'https://gurjeet-1002.github.io/codeforces-tracker/',
+        showcase: {
+          tagline: 'Every problem, every contest, in one place.',
+          about:
+            'A live dashboard of any Codeforces profile, straight from the public Codeforces API. It opens on my own profile, and anyone can type another handle (or share one with ?handle=name). No server and no chart library: the browser fetches the data, works out the numbers and draws every chart.',
+          features: [
+            'Profile in its rank colour: rating, max rating and contests',
+            'Problems solved, acceptance, active days, current and best streak',
+            'A year of daily activity as a heatmap',
+            'Rating over the coloured rank bands, plus the latest contests',
+            'Solves by difficulty, most-solved topics, weak topics and what to learn next',
+            'Verdicts and languages, and the latest solves linking to each problem',
+          ],
+          pipeline: [
+            { step: 'Codeforces API', note: 'user.info, user.rating, user.status; retries if rate-limited' },
+            { step: 'app.js', note: 'unique solves, streaks, tags, verdicts from every submission' },
+            { step: 'the page', note: 'heatmap, rating chart and donut in SVG; bars in CSS' },
+          ],
+          stack: ['JavaScript', 'HTML', 'CSS', 'SVG', 'Codeforces API', 'GitHub Pages'],
+          live: 'https://gurjeet-1002.github.io/codeforces-tracker/',
+          repo: 'https://github.com/Gurjeet-1002/codeforces-tracker',
+          shots: [
+            { label: 'Overview', image: '/projects/codeforces-tracker/overview.jpg', caption: 'Search any handle. It opens on mine: newbie, 398 after the first rated contest.' },
+            { label: 'Activity', image: '/projects/codeforces-tracker/activity.jpg', caption: '85 problems solved, 52% acceptance, an 11-day best streak, and a year of activity.' },
+            { label: 'Rating', image: '/projects/codeforces-tracker/rating.jpg', caption: 'Rating over the coloured rank bands, and the latest contests with rank and change.' },
+            { label: 'Difficulty', image: '/projects/codeforces-tracker/difficulty.jpg', caption: 'Solves at each rating from 800 up, coloured by rank.' },
+            { label: 'Topics', image: '/projects/codeforces-tracker/topics.jpg', caption: 'Most-solved tags, weak topics by acceptance, and common topics still to learn.' },
+            { label: 'Recent', image: '/projects/codeforces-tracker/recent.jpg', caption: 'The latest new solves, each a link to the problem on Codeforces.' },
           ],
         },
       },
