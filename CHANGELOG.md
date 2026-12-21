@@ -4,6 +4,22 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — TECH STACK: the slide's text rewritten
+Requested by the user: the third slide's placeholder hackathon text is replaced with text about the tech stack (`content.ts`):
+- **Headline:** **Python — C++…** (the dash and dots in orange): from the first language to the one he solves problems in, and on.
+- **Role line:** Languages · data · tools
+- **Summary:** "The tools I reach for, and the ones I'm still learning."
+- **Paragraph:** "*Python* was my first language, the one I think in. With *NumPy*, *pandas* and *matplotlib* I turn raw data into charts and dashboards. *C++* is where I practise DSA and solve problems fast. *Git* and the terminal sit under everything I build, and next I'm learning to *build and deploy websites*." The orange highlights match the tags.
+- **What I did:** turned raw health data into charts with pandas and matplotlib · practised DSA, loops and patterns in Python · solve competitive programming problems in C++ · keep my projects in Git and on GitHub · learning now: building and deploying websites.
+- **Stack chips removed** from the right column, because the orbiting tags already show the stack. **Projects:** Global Health Insights Dashboard (link still `#`).
+- **Timeline:** "2024" → **Today** / Tech stack.
+- It deliberately leaves out the hero's numbers (Codeforces count, hackathons, SGPA).
+- `ChapterInfo.tsx`: the text column is narrower on this slide (24rem instead of 29rem), so the paragraph never runs under the terminal.
+
+Verified in the browser at 1440×810: all the text fits, and the paragraph and right column stay clear of the terminal and its tags.
+
+---
+
 ## 2026-12-21 — Tech tags orbit the terminal
 Requested by the user: the tags should rotate around the terminal instead of floating in place.
 - **Two orbit rings** (`orbitChip` in `terminalShape.ts`): one above the window (y 6.95) and one low by its base (y 1.95), turning in **opposite directions** (about one lap every 40–50 s).
