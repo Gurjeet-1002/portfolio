@@ -4,6 +4,18 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — JOURNEY: the rest of the placeholder text rewritten
+Requested by the user: replace the remaining placeholder text on the second slide (`content.ts`).
+- **Under the years:** "Ludhiana → Sonipat · CS, 1st year" (was "Self-taught beginner").
+- **Summary line:** "From school in Ludhiana to first year at NST." (was "Where it all started: tutorials, broken code and a lot of curiosity."). It is kept short so it fits on one line.
+- **What I did:** Scored 92% in CBSE 10th and 88% in 12th · Cracked NSET and joined NST, Sonipat · Finished semester 1 with an 8 SGPA · Entered 4 hackathons, placed 2nd in one · Solved 90+ problems on Codeforces.
+- **Stack:** Python, NumPy, pandas, matplotlib, C++, Git (was HTML, CSS, JavaScript, Git).
+- **Projects:** Global Health Insights Dashboard (was "First website"). The link is still `#` until the project is on GitHub.
+
+Verified in the browser: everything fits, with the summary on one line and the right column clear of the mountain.
+
+---
+
 ## 2026-12-21 — JOURNEY paragraph: the story so far
 Requested by the user: replace the placeholder paragraph on the second slide with their journey, adding anything that fits.
 - `content.ts` (`description` of the JOURNEY chapter): "Born in Ludhiana in 2008, I moved through CBSE 10th and 12th with strong scores, took on JEE, and cracked NSET to land at Newton School of Technology. Now at NST, I'm exploring everything, from competitions to building: four hackathons and a 2nd-place finish in my first semester, 90+ Codeforces problems, and a move from Python to C++. Off the screen, it's cricket and basketball. Still low on the mountain, and still climbing."
