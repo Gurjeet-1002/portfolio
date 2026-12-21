@@ -4,6 +4,16 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Fix: "Enter without sound" was entering with sound
+Reported by the user: "Enter without sound" didn't work (`src/intro/Intro.tsx`).
+- **Cause:** the pulsing ring around the Enter button (`animate-ping`) grows to twice its size as it animates. It sat on top of "Enter without sound", so clicks there landed on the ring, which is part of the **Enter** button, and the visitor entered with sound.
+- **Fix:** the ring is `pointer-events-none`, so it can no longer catch clicks.
+- **Moved further away,** as requested: "Enter without sound" now sits 5rem below the Enter button (was 1.25rem), as a small outlined pill with a 🔇 icon.
+
+Verified in the browser with a real mouse click: the button is the top element at its own position, the letters drop and the warp plays with zero sounds created, and the site arrives normally.
+
+---
+
 ## 2026-12-21 — Water-drop sound when you tap the portrait
 Requested by the user: a sound when tapping the bust, "the most relatable" one. Since the tap sends a ripple of light across the face, the sound is a **drop landing in still water** (new `src/sound/sound.ts`, `playRipple`), generated live with the Web Audio API:
 1. **Drop:** a quick sine "plip" that rises in pitch (×2.7 in 60 ms), as a real water drop does.
