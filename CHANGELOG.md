@@ -4,6 +4,19 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Fix: coming back from a link restarted the whole intro
+Reported by the user: after clicking GitHub or another link and going back, the folio started again from the Enter gate, and the resume was closed.
+- **New `src/visit.ts`** remembers the visit in `sessionStorage` (for as long as the browser tab is open): whether the visitor entered with sound, and whether the resume panel was open.
+- **Returning in the same tab** (Back from a link, or a reload) skips the gate, the letter drop and the warp, and goes straight into the site (`Intro.tsx`). The sound choice is restored too, so "Enter without sound" stays silent.
+- **The resume stays open** if the visitor left from inside it (`App.tsx`). It replays its opening animation, but no sound plays on that first render.
+- A **new tab or a new visit** still gets the full intro.
+- The intro's canvas effect no longer assumes the canvas exists. This also removes an old `getContext` console error.
+- `isSoundEnabled()` was added to `sound.ts` so the choice can be saved.
+
+Verified in the browser: first visit shows the gate. After "Enter without sound", opening the resume and reloading, the site opens straight into the hero with the resume still open and no intro. After closing the resume and reloading, it stays closed, and opening it makes no sound.
+
+---
+
 ## 2026-12-21 — Resume panel sounds: a digital notebook opening
 Requested by the user: a sound like an animated page or digital notebook opening when Resume is clicked. Made with the Web Audio API in `src/sound/sound.ts` (`playPanelOpen`, `playPanelClose`, plus small helpers `sweep`, `glide` and `ping`), and timed to the panel's animation:
 - **Opening (about 1.5 s):**
