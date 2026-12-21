@@ -4,6 +4,25 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — All sounds play straight after Enter
+Reported by the user: after clicking Enter, the intro's sounds play, but the portrait forming and the letters dropping are silent. Everything is heard only after they tap the dotted portrait.
+
+**Why:**
+- The site's sounds use one shared audio player (`src/sound/sound.ts`), which was only created the first time a sound played. That first sound is the portrait forming, a few seconds after the Enter click, so the player was created with no click of its own.
+- Browsers, Safari above all, keep such a player muted until a click or tap. Scrolling doesn't count, so it stayed muted until the portrait was tapped. (The intro's own sounds worked because they start during the Enter click.)
+- In Chrome-based browsers any earlier click counts, which is why it worked there and not in Safari.
+
+**What changed:**
+- **`unlockSound()` starts the shared player during the Enter click** (`src/intro/Intro.tsx`). It also plays an inaudible one-sample blip, which older Safari needs before it counts the player as started.
+- **Fallback:** the first click, tap or key press anywhere starts it. This covers returning visitors, who skip the intro.
+- **Coming back to the tab** wakes the player if the browser paused it.
+
+**Checked:**
+- Clicking the real Enter button, then waiting with no other click: the site's player is "running" when the portrait forms, and the intro's player closes as before.
+- Couldn't reproduce the exact Safari behaviour in the test browser, which is Chrome-based.
+
+---
+
 ## 2026-12-21 — No more black screen when opening a certificate
 Reported by the user: sometimes the page turns black when they click a certificate on the Tech stack slide.
 
