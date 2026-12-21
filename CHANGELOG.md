@@ -4,6 +4,44 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — TECH STACK: a dotted terminal that types the stack
+Requested by the user: the dotted image for slide 3, a terminal that types the stack, with the same effects as the portrait and the mountain.
+- **`terminalShape.ts` (new):** builds the window from about 40,000 dots:
+  - a dim screen;
+  - a case with depth: front and back outlines joined at the corners, plus a back panel;
+  - a title bar titled `gurjeet@nst: ~/stack` with three dots (orange, pale and faint);
+  - the session text, drawn with the site's mono font on a canvas and turned into dots.
+  - Every text dot knows the moment it appears, and the file works out where the block cursor is at each moment.
+- **`DottedTerminal.tsx` (new):** floats behind the letters (z −2.4, leaning back a little) and turns with the cursor like the mountain.
+  - **Typing:** the orange `~/gurjeet $` prompt appears, then each command types letter by letter with a solid block cursor, each letter popping forward with a flash. The output prints a moment later.
+  - **The loop:** at the end the cursor blinks at a fresh prompt; after 5 s the text fades and the session types again.
+  - **Scan line:** a soft one sweeps down the screen.
+  - **Same effects as slides 1–2:** dots near the mouse glow, grow and push forward; a tap on the window sends a wave of light out from that spot with the same water-drop sound (`playRipple`); it gathers from dust when the slide comes in and blows apart when you leave (always mounted, like the mountain).
+  - **Key ticks:** each typed key makes a soft tick (`playKeyTick` in `sound.ts`), only on the first pass each visit so it never nags. Silent if the visitor entered without sound.
+- **What it types (`content.ts`, `terminal` on the chapter, `dots: 'terminal'`):**
+  ```
+  ~/gurjeet $ whoami
+  gurjeet · cs builder · competitive programmer
+  ~/gurjeet $ cat stack.txt
+  languages   python · c++
+  data        numpy · pandas · matplotlib
+  practice    dsa · problem solving
+  tools       git · cli · open source
+  ~/gurjeet $ g++ -O2 solve.cpp && ./a.out
+  Accepted ✓
+  ~/gurjeet $ █
+  ```
+
+Verified in the browser at 1440×810:
+- the terminal sits above TECH STACK, clear of both text columns;
+- the commands type with the cursor and the output appears;
+- key ticks play while typing (29 sounds in 3.5 s);
+- hovering glows, and a tap makes a wave and the ripple sound;
+- the session clears and types again;
+- `tsc` and the build pass.
+
+---
+
 ## 2026-12-21 — TECH STACK letters as tall as GURJEET and JOURNEY
 Requested by the user: TECH STACK looked shorter than the other titles. Now every disc word gets the **same letter height and depth** (`MAX_HEIGHT / tallest`). A word too long to fit the disc at that size is squeezed only sideways instead of being shrunk overall (`Letters.tsx`: `geometry.scale(scale, tall, tall)`, physics half-sizes to match).
 - TECH STACK's letters are full height and about 14% narrower.
