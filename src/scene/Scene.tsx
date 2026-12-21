@@ -2,7 +2,7 @@ import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import { Physics } from '@react-three/rapier'
-import { Suspense, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Vector3 } from 'three'
 import { chapters, contacts, type Chapter } from '../content'
 import { Letters } from './Letters'
@@ -51,20 +51,44 @@ const HACKATHON_TAGS = chapters.find((c) => c.orbit)?.orbit ?? []
 export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: boolean; burst: boolean }) {
   const colors = palette[chapter.theme]
   // Quality adapts to the laptop: sharp (up to 1.5× pixels, glow on) to start with. If the frame
-  // rate keeps dropping, it renders fewer pixels, turns the glow off and uses softer shadows,
-  // so slower laptops stay smooth.
+  // rate stays low, it renders fewer pixels and turns the glow off, so slower laptops stay smooth.
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1.5))
   const [lite, setLite] = useState(false)
+  // The site's own big moments (a pop-up opening or closing, a slide change) make every dot burst
+  // apart at once. That dip is not the laptop being slow, so the quality check ignores the next 3 s.
+  const calmAfter = useRef(0)
+  useEffect(() => {
+    calmAfter.current = performance.now() + 3000
+  }, [burst, chapter.id])
+  const slowDown = () => {
+    if (performance.now() < calmAfter.current) return
+    setDpr(1) // one step, so the canvas is resized once rather than again and again
+    setLite(true)
+  }
+  // If the browser ever drops the 3D (it can on weaker graphics chips), the canvas would stay
+  // black. Instead, start a fresh one, in lite mode.
+  const [canvasKey, setCanvasKey] = useState(0)
   // for the ?fps speed meter
   renderInfo.quality = lite ? 'lite' : 'high'
   renderInfo.dpr = dpr
   return (
     <div className="fixed inset-0">
       <Canvas
+        key={canvasKey}
         shadows
         dpr={dpr}
         gl={{ powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
+          gl.domElement.addEventListener(
+            'webglcontextlost',
+            (e) => {
+              e.preventDefault()
+              setLite(true)
+              setDpr(1)
+              window.setTimeout(() => setCanvasKey((k) => k + 1), 300)
+            },
+            { once: true },
+          )
           // the graphics chip's name, for the ?fps speed meter
           const ctx = gl.getContext()
           const info = ctx.getExtension('WEBGL_debug_renderer_info')
@@ -74,23 +98,21 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
         }}
         camera={{ position: [0, 6.2, 19], fov: 36 }}
       >
+        {/* Lite mode only when the laptop stays slow: about 4 s of low frame rates, well below the screen's refresh */}
         <PerformanceMonitor
-          flipflops={3}
-          onDecline={() => {
-            setDpr((d) => Math.max(1, d - 0.25))
-            setLite(true)
-          }}
-          onFallback={() => {
-            setDpr(1)
-            setLite(true)
-          }}
+          ms={400}
+          iterations={10}
+          bounds={(refresh) => (refresh > 100 ? [45, 90] : [35, 50])}
+          flipflops={2}
+          onDecline={slowDown}
+          onFallback={slowDown}
         />
         <ambientLight intensity={chapter.theme === 'dark' ? 0.55 : 0.9} />
         <directionalLight
           position={[-4, 9, 6]}
           intensity={2.2}
           castShadow
-          shadow-mapSize={lite ? [512, 512] : [1024, 1024]}
+          shadow-mapSize={[1024, 1024]}
           shadow-camera-left={-10}
           shadow-camera-right={10}
           shadow-camera-top={10}
@@ -175,12 +197,12 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
 
         {/* A soft glow on everything bright (the dots, sparks, orange accents and letter highlights),
             and darker corners that pull the eye to the middle of the stage */}
-        {!lite && (
-          <EffectComposer multisampling={4}>
-            <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.78} luminanceSmoothing={0.2} radius={0.65} />
-            <Vignette offset={0.28} darkness={0.62} eskil={false} />
-          </EffectComposer>
-        )}
+        {/* (it stays loaded and is just switched off in lite mode: tearing it down mid-animation
+            is what could leave the screen black) */}
+        <EffectComposer enabled={!lite} multisampling={4}>
+          <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.78} luminanceSmoothing={0.2} radius={0.65} />
+          <Vignette offset={0.28} darkness={0.62} eskil={false} />
+        </EffectComposer>
       </Canvas>
     </div>
   )
