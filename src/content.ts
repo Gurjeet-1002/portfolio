@@ -299,8 +299,8 @@ export const chapters: Chapter[] = [
         detail: 'Apr – Jun 2026 · Grade A+ · 848 / 1000',
         // the originals, straightened and cleaned up from photos: the certificate first, then the scorecard
         pages: [
-          { label: 'Certificate', image: asset('certificates/python-certificate.jpg') },
-          { label: 'Scorecard', image: asset('certificates/python-scorecard.jpg') },
+          { label: 'Certificate', image: asset('certificates/python-certificate.webp') },
+          { label: 'Scorecard', image: asset('certificates/python-scorecard.webp') },
         ],
         verify: { url: 'https://www.ivyinstitute.in/verify-certificate', code: '37CCI537' },
       },
@@ -340,27 +340,27 @@ export const chapters: Chapter[] = [
         pages: [
           {
             label: 'HackIIITD',
-            image: asset('certificates/hackathons/hackiiitd-esya26.jpg'),
+            image: asset('certificates/hackathons/hackiiitd-esya26.webp'),
             detail: 'ESYA’26, IIIT Delhi · team Ctrl Alt Elite',
           },
           {
             label: 'Vivekananda Hack',
-            image: asset('certificates/hackathons/vivekananda-hackathon-2026.jpg'),
+            image: asset('certificates/hackathons/vivekananda-hackathon-2026.webp'),
             detail: 'Vivekananda Innovation Hackathon 2026, DTU · team VibeCoders',
           },
           {
             label: 'Clone & Conquer · 2nd',
-            image: asset('certificates/hackathons/clone-and-conquer-winner.jpg'),
+            image: asset('certificates/hackathons/clone-and-conquer-winner.webp'),
             detail: 'Clone and Conquer, Rishihood · 2nd place · 29 Nov 2026',
           },
           {
             label: 'Clone & Conquer',
-            image: asset('certificates/hackathons/clone-and-conquer-participation.jpg'),
+            image: asset('certificates/hackathons/clone-and-conquer-participation.webp'),
             detail: 'Clone and Conquer, Rishihood · participation · 29 Nov 2026',
           },
           {
             label: 'On stage',
-            image: asset('certificates/hackathons/clone-and-conquer-team.jpg'),
+            image: asset('certificates/hackathons/clone-and-conquer-team.webp'),
             detail: 'Clone and Conquer at Rishihood, with the OSEN × Craftora team · 29 Nov 2026',
           },
         ],

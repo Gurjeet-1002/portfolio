@@ -1,8 +1,8 @@
-import { Environment, Lightformer } from '@react-three/drei'
+import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import { Physics } from '@react-three/rapier'
-import { Suspense, useRef } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { Vector3 } from 'three'
 import { chapters, contacts, type Chapter } from '../content'
 import { Letters } from './Letters'
@@ -49,15 +49,36 @@ const HACKATHON_TAGS = chapters.find((c) => c.orbit)?.orbit ?? []
 
 export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: boolean; burst: boolean }) {
   const colors = palette[chapter.theme]
+  // Quality adapts to the laptop: sharp (up to 1.5× pixels, glow on) to start with. If the frame
+  // rate keeps dropping, it renders fewer pixels, turns the glow off and uses softer shadows,
+  // so slower laptops stay smooth.
+  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1.5))
+  const [lite, setLite] = useState(false)
   return (
     <div className="fixed inset-0">
-      <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 6.2, 19], fov: 36 }}>
+      <Canvas
+        shadows
+        dpr={dpr}
+        gl={{ powerPreference: 'high-performance' }}
+        camera={{ position: [0, 6.2, 19], fov: 36 }}
+      >
+        <PerformanceMonitor
+          flipflops={3}
+          onDecline={() => {
+            setDpr((d) => Math.max(1, d - 0.25))
+            setLite(true)
+          }}
+          onFallback={() => {
+            setDpr(1)
+            setLite(true)
+          }}
+        />
         <ambientLight intensity={chapter.theme === 'dark' ? 0.55 : 0.9} />
         <directionalLight
           position={[-4, 9, 6]}
           intensity={2.2}
           castShadow
-          shadow-mapSize={[2048, 2048]}
+          shadow-mapSize={lite ? [512, 512] : [1024, 1024]}
           shadow-camera-left={-10}
           shadow-camera-right={10}
           shadow-camera-top={10}
@@ -142,10 +163,12 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
 
         {/* A soft glow on everything bright (the dots, sparks, orange accents and letter highlights),
             and darker corners that pull the eye to the middle of the stage */}
-        <EffectComposer multisampling={4}>
-          <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.78} luminanceSmoothing={0.2} radius={0.65} />
-          <Vignette offset={0.28} darkness={0.62} eskil={false} />
-        </EffectComposer>
+        {!lite && (
+          <EffectComposer multisampling={4}>
+            <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.78} luminanceSmoothing={0.2} radius={0.65} />
+            <Vignette offset={0.28} darkness={0.62} eskil={false} />
+          </EffectComposer>
+        )}
       </Canvas>
     </div>
   )

@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ChapterInfo } from './components/ChapterInfo'
 import { CustomCursor } from './components/CustomCursor'
 import { ResetLetters } from './components/LetterControls'
-import { Scene } from './scene/Scene'
 import { Timeline } from './components/Timeline'
 import { TopBar } from './components/TopBar'
 import { chapters, type Certificate, type Project } from './content'
@@ -18,6 +17,23 @@ import { loadVisit, saveVisit } from './visit'
 /** A project's place among the projects that have a showcase, from 1 */
 const projectNumber = (p: Project | null) =>
   chapters.flatMap((c) => c.projects ?? []).filter((x) => x.showcase).findIndex((x) => x === p) + 1
+
+// The 3D (three.js, physics, glow) is a separate download: the start screen needs none of it, so it
+// shows at once and the 3D loads while the visitor is on it.
+const Scene = lazy(() => import('./scene/Scene').then((m) => ({ default: m.Scene })))
+
+/** Every certificate page and project screenshot, so they can be fetched before anyone clicks */
+const certImages = chapters.flatMap((c) => c.certificates ?? []).flatMap((c) => c.pages.map((p) => p.image))
+const shotImages = chapters.flatMap((c) => c.projects ?? []).flatMap((p) => p.showcase?.shots.map((s) => s.image) ?? [])
+const preloaded = new Set<string>()
+const preload = (urls: string[]) =>
+  urls.forEach((url) => {
+    if (preloaded.has(url)) return
+    preloaded.add(url)
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = url
+  })
 
 export default function App() {
   const { index, progress, goTo } = useChapterScroll(chapters.length)
@@ -58,6 +74,21 @@ export default function App() {
     if (ready) playScrollAir(direction)
   }, [index, ready])
 
+  // Pop-ups open instantly: the certificates are fetched a few seconds after arriving, while the
+  // visitor reads the first slide, and a slide's own pictures as soon as it is reached.
+  useEffect(() => {
+    if (!ready) return
+    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1))
+    const t = window.setTimeout(() => idle(() => preload([...certImages, ...shotImages])), 3000)
+    return () => window.clearTimeout(t)
+  }, [ready])
+  useEffect(() => {
+    preload([
+      ...(chapter.certificates ?? []).flatMap((c) => c.pages.map((p) => p.image)),
+      ...(chapter.projects ?? []).flatMap((p) => p.showcase?.shots.map((s) => s.image) ?? []),
+    ])
+  }, [chapter])
+
   // Each chapter decides whether the page is dark or light.
   useEffect(() => {
     document.documentElement.dataset.theme = chapter.theme
@@ -65,7 +96,9 @@ export default function App() {
 
   return (
     <>
-      <Scene chapter={chapter} ready={ready} burst={resumeOpen || mapOpen || !!cert || !!project} />
+      <Suspense fallback={null}>
+        <Scene chapter={chapter} ready={ready} burst={resumeOpen || mapOpen || !!cert || !!project} />
+      </Suspense>
 
       {/* Invisible full-screen blocks that give the page its scroll height and snap points. */}
       <div aria-hidden className="pointer-events-none relative">

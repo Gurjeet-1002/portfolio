@@ -337,6 +337,8 @@ export function DottedHackathon({
     u.uSize.value = 26 * gl.getPixelRatio() * (size.height / 800)
     u.uAspect.value = size.width / size.height
     u.uExplode.value = damp(u.uExplode.value, visible ? 0 : 1, visible ? 1.4 : 2.4, dt)
+    // fully blown away: stop drawing it at all, so hidden slides cost the graphics card nothing
+    if (group.current) group.current.visible = u.uExplode.value < 0.995
     ;(u.uColor.value as Color).lerp(new Color(color), 1 - Math.exp(-6 * dt))
     for (const w of u.uWaves.value as Vector3[]) w.z += dt
     material.blending = dark ? AdditiveBlending : NormalBlending
