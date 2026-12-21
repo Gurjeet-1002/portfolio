@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { setSoundEnabled } from '../sound/sound'
+import { setSoundEnabled, unlockSound } from '../sound/sound'
 import { loadVisit } from '../visit'
 import { createClacker } from './clack'
 import { createWind, type Wind } from './wind'
@@ -105,6 +105,9 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
     (withSound: boolean) => {
       if (phaseRef.current !== 'gate') return
       setSoundEnabled(withSound) // remembered for the rest of the visit (e.g. the portrait's tap sound)
+      // Start the site's own sounds now, inside this click: the portrait forming and the letters
+      // dropping play a few seconds later, when the browser would no longer allow sound to start.
+      if (withSound) unlockSound()
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (reduced) {
         // Straight to the arrival, no drops, no warp.

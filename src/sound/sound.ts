@@ -3,8 +3,11 @@
  *
  * - The visitor's choice on the intro ("Enter" or "Enter without sound") is remembered here,
  *   so no sound ever plays for someone who said no.
- * - One shared AudioContext is created the first time a sound plays. That always happens inside a
- *   click or tap, which is when browsers allow sound.
+ * - One shared AudioContext. Browsers (Safari above all) keep it muted unless it is started inside a
+ *   click, tap or key press, and the first sounds (the portrait forming, letters dropping) play seconds
+ *   after the Enter click, with no click of their own. So `unlockSound()` starts it during the Enter
+ *   click, and as a fallback (e.g. a returning visitor, who skips the intro) the first click, tap or
+ *   key press anywhere on the page does it too.
  */
 
 let enabled = true
@@ -25,8 +28,35 @@ function audio() {
     if (!Ctx) return null
     ctx = new Ctx()
   }
-  if (ctx.state === 'suspended') void ctx.resume()
+  if (ctx.state !== 'running') void ctx.resume()
   return ctx
+}
+
+/** Call inside a click or tap (the Enter button): starts the shared audio so later sounds are heard. */
+export function unlockSound() {
+  const ac = audio()
+  if (!ac) return
+  // older Safari only counts the context as started once something has actually played
+  const blip = ac.createBufferSource()
+  blip.buffer = ac.createBuffer(1, 1, 22050)
+  blip.connect(ac.destination)
+  blip.start(0)
+}
+
+// Fallback: the first click, tap or key press anywhere starts the audio (until it is running),
+// and coming back to the tab wakes it if the browser paused it.
+if (typeof window !== 'undefined') {
+  const onGesture = () => {
+    if (!enabled) return
+    unlockSound()
+    if (ctx?.state === 'running') {
+      for (const e of ['pointerdown', 'touchend', 'keydown'] as const) window.removeEventListener(e, onGesture, true)
+    }
+  }
+  for (const e of ['pointerdown', 'touchend', 'keydown'] as const) window.addEventListener(e, onGesture, true)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running' && enabled) void ctx.resume()
+  })
 }
 
 /**
