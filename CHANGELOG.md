@@ -4,6 +4,38 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Slide 5 becomes PROJECTS, with a dotted digital globe
+Requested by the user: turn the fifth slide into Projects, with PROJECTS on the disc and a dotted scene with strong 3D and digital effects.
+
+**The slide** (`content.ts`, chapter `now`):
+- the disc word **BUILDING → PROJECTS**;
+- the timeline label **Now → Projects**, with its period shown as **</>**;
+- `dots: 'projects'`, and the narrower left column (`ChapterInfo.tsx`).
+- The slide's text is still the old placeholder; it gets rewritten next.
+
+**The scene** (`projectsShape.ts`, `DottedProjects.tsx`, both new; mounted in `Scene.tsx`):
+- **A digital globe:** 9,000 evenly spread dots (a Fibonacci sphere) with faint latitude and longitude lines. It spins and is tipped towards the camera, and the back half is dimmer than the front, so it always reads as a solid sphere.
+- **Deploy arcs:** eleven glowing orange "server" nodes pulse on the surface, and ten arcs lift off the globe between them. Packets of orange light (with a short trail) race along each arc at their own speeds.
+- **Two dashed rings** orbit at opposite tilts and directions, each with a bright little satellite.
+- **Four dotted browser windows** orbit further out, facing the camera and dimming as they pass behind. Each shows a mini project UI that flickers as if live: a bar chart (a dashboard), lines of code, a rising line graph, and a web page layout.
+- **Data streams:** 46 columns of dots stream up from the floor around the globe, some orange.
+
+**The digital effects:**
+- a **scan band** sweeps up the globe, lighting the dots it passes;
+- every 3–6 s a **glitch**: a horizontal slice jumps sideways for a split second with an orange split.
+
+**Same as the other dotted scenes:**
+- it turns with the cursor, and dots near the cursor glow;
+- a tap on the globe or a window sends a wave of light with the water-drop sound;
+- it gathers from dust when you arrive and blows apart when you leave or a pop-up opens.
+
+Verified in the browser at 1440×810:
+- the globe, arcs and packets, rings, windows and streams all render;
+- a tap on the globe plays the ripple (8 oscillators), and a tap on the floor plays nothing;
+- no WebGL or shader errors.
+
+---
+
 ## 2026-12-21 — HACKATHONS headline: "Hackathons" and a blinking laptop
 Requested by the user: the fourth slide's main title becomes just **Hackathons** (capital H), with a blinking laptop at the end.
 - `content.ts`: `years: '4 hackathons…'` → `'Hackathons'`, and a new optional `headlineIcon: 'laptop'`.
