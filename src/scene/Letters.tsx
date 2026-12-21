@@ -94,7 +94,11 @@ function useGlyphs(word: string): Glyph[] {
     // Scale the whole word so it fits on the platform.
     const total = raw.reduce((sum, g) => sum + g.w, 0) + GAP * (raw.length - 1)
     const tallest = Math.max(...raw.map((g) => g.h))
-    const scale = Math.min(MAX_WIDTH / total, MAX_HEIGHT / tallest)
+    // Every word gets the same letter height and depth (set by MAX_HEIGHT). A word too long to fit
+    // the disc at that size (TECH STACK) is narrowed instead of shrunk: its letters keep the full
+    // height and are only squeezed sideways. GURJEET and JOURNEY fit, so they aren't squeezed at all.
+    const tall = MAX_HEIGHT / tallest
+    const scale = Math.min(MAX_WIDTH / total, tall)
 
     // Short words are laid along the curve evenly. Long ones would bunch up and overlap at the ends,
     // where the curve turns away from the camera, so each of their letters is placed where it lands
@@ -108,12 +112,12 @@ function useGlyphs(word: string): Glyph[] {
     for (const g of raw) {
       const w = g.w * scale
       if (g.geometry) {
-        g.geometry.scale(scale, scale, scale)
+        g.geometry.scale(scale, tall, tall)
         g.geometry.center()
         out.push({
           char: g.char,
           geometry: g.geometry,
-          half: [w / 2, (g.h * scale) / 2, (g.d * scale) / 2],
+          half: [w / 2, (g.h * tall) / 2, (g.d * tall) / 2],
           angle: toAngle(cursor + w / 2),
         })
       }
