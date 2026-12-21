@@ -10,7 +10,11 @@ import { PLATFORM, ROOM } from './palette'
 const FONT_URL = '/fonts/anton.typeface.json'
 
 // Layout
-const MAX_WIDTH = 9 // the word's length along the curve never goes past this (keeps long words on the front)
+// The word's width never goes past this. Short words (GURJEET, JOURNEY) are limited by MAX_HEIGHT
+// instead and never get near it; a long title like TECH STACK is scaled to fit it.
+const MAX_WIDTH = 10.4
+// Words wider than this get "flat" spacing (see useGlyphs) so their end letters don't bunch up
+const CURVE_WIDTH = 9
 const MAX_HEIGHT = 1.85 // and letters are never taller than this
 const GAP = 0.24 // space between letters
 const SPACE = 0.5 // width of a space character
@@ -92,6 +96,13 @@ function useGlyphs(word: string): Glyph[] {
     const tallest = Math.max(...raw.map((g) => g.h))
     const scale = Math.min(MAX_WIDTH / total, MAX_HEIGHT / tallest)
 
+    // Short words are laid along the curve evenly. Long ones would bunch up and overlap at the ends,
+    // where the curve turns away from the camera, so each of their letters is placed where it lands
+    // on screen as if the word were written on a flat line.
+    const flat = total * scale > CURVE_WIDTH
+    const toAngle = (x: number) =>
+      flat ? Math.asin(Math.max(-0.95, Math.min(0.95, x / TEXT_RADIUS))) : x / TEXT_RADIUS
+
     let cursor = (-total * scale) / 2
     const out: Glyph[] = []
     for (const g of raw) {
@@ -103,7 +114,7 @@ function useGlyphs(word: string): Glyph[] {
           char: g.char,
           geometry: g.geometry,
           half: [w / 2, (g.h * scale) / 2, (g.d * scale) / 2],
-          angle: (cursor + w / 2) / TEXT_RADIUS,
+          angle: toAngle(cursor + w / 2),
         })
       }
       cursor += w + GAP * scale
