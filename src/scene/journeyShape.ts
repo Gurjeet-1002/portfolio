@@ -2,12 +2,13 @@ import { CatmullRomCurve3, Vector3 } from 'three'
 
 /**
  * The JOURNEY slide's dotted scene: a round topographic map lying on the platform, whose back half
- * rises into mountains. A route climbs from the start, past a checkpoint, to where Gurjeet is now
- * (first year, still low on the mountain), and on up to a flag on the summit he hasn't reached yet.
+ * rises into mountains. A route climbs from a glowing start dot, past two glowing checkpoint dots,
+ * to a bigger, brighter dot where Gurjeet is now (first year, still low on the mountain), and on up
+ * to a flag on the summit he hasn't reached yet. No labels: the dots tell it.
  * The walked part of the route is orange; the part still ahead is faint.
  *
  * Everything is in world units on the platform (its top is y = 0, radius 6.6).
- * Each dot gets a "kind": 0 terrain, 1 route, 2 pin, 3 flag cloth, 4 flag pole, 5 "me", 6 "me" ripple ring.
+ * Each dot gets a "kind": 0 terrain, 1 route, 2 checkpoint dot, 3 flag cloth, 4 flag pole, 5 "me", 6 "me" ripple ring.
  */
 
 const MAP_RADIUS = 6.2 // the map stays on the platform
@@ -56,17 +57,9 @@ const ROUTE = [
   [1.0, -4.4], // the summit: the top of my career, not reached yet
 ] as const
 
-const START = 0
-const CHECKPOINT = 2
+/** Glowing dots on the route: the start and two checkpoints (no labels), then "me", bigger and brighter. */
+const CHECKPOINTS = [0, 2, 4]
 const ME = 5
-
-/** Labels on the map. */
-export const LANDMARKS = {
-  start: { title: 'Start', note: '' },
-  checkpoint: { title: 'Checkpoint', note: '' },
-  me: { title: 'You are here', note: '1st year' },
-  peak: { title: 'The peak', note: 'still climbing' },
-}
 
 const lift = 0.07 // the route floats just above the ground
 
@@ -93,21 +86,6 @@ function alongAt(curve: CatmullRomCurve3, index: number) {
 
 /** How far along the route "me" is (0..1): the walked part ends here. */
 export const ME_ALONG = alongAt(routeCurve(), ME)
-
-/** World positions for the labels. */
-export function landmarkPositions() {
-  const ground = (i: number, up: number) => {
-    const [x, z] = ROUTE[i]
-    return new Vector3(x, heightAt(x, z) + up, z)
-  }
-  const summit = ROUTE[ROUTE.length - 1]
-  return {
-    start: ground(START, 0.75),
-    checkpoint: ground(CHECKPOINT, 0.75),
-    me: ground(ME, 0.6),
-    peak: new Vector3(summit[0] + 0.5, heightAt(summit[0], summit[1]) + 1.75, summit[1]),
-  }
-}
 
 export function buildJourney(count: number) {
   const positions = new Float32Array(count * 3)
@@ -144,34 +122,29 @@ export function buildJourney(count: number) {
     put(p.x + (Math.random() - 0.5) * 0.06, p.y + Math.random() * 0.04, p.z + (Math.random() - 0.5) * 0.06, 1, 1, u)
   }
 
-  // --- Pins at the start and the checkpoint: a little stick, a ring on the ground and a round head
-  for (const at of [START, CHECKPOINT]) {
+  // --- The start and the checkpoints: small glowing balls of dots on the route
+  for (const at of CHECKPOINTS) {
     const [x, z] = ROUTE[at]
-    const g = heightAt(x, z)
-    for (let i = 0; i < 260; i++) put(x, g + Math.random() * 0.55, z, 1, 2) // stick
-    for (let i = 0; i < 180; i++) {
-      const a = Math.random() * Math.PI * 2
-      const r = 0.22 + Math.random() * 0.04
-      put(x + Math.cos(a) * r, g + 0.03, z + Math.sin(a) * r, 1, 2) // ring
-    }
-    for (let i = 0; i < 120; i++) {
-      // a round head on top of the stick
-      const v = new Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(0.09)
-      put(x + v.x, g + 0.62 + v.y, z + v.z, 1, 2)
+    const g = heightAt(x, z) + 0.12
+    for (let i = 0; i < 260; i++) {
+      const v = new Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5)
+        .normalize()
+        .multiplyScalar(0.03 + Math.random() * 0.07)
+      put(x + v.x, g + v.y, z + v.z, 1, 2)
     }
   }
 
   // --- Me: a glowing ball of dots on the route, and dots for a ripple ring that keeps spreading from it
   {
     const [x, z] = ROUTE[ME]
-    const g = heightAt(x, z) + 0.18
-    for (let i = 0; i < 700; i++) {
+    const g = heightAt(x, z) + 0.22
+    for (let i = 0; i < 1100; i++) {
       const v = new Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5)
         .normalize()
-        .multiplyScalar(0.06 + Math.random() * 0.1)
+        .multiplyScalar(0.06 + Math.random() * 0.16)
       put(x + v.x, g + v.y, z + v.z, 1, 5)
     }
-    for (let i = 0; i < 500; i++) put(x, g - 0.15, z, 1, 6, Math.random()) // spread out in the shader
+    for (let i = 0; i < 600; i++) put(x, g - 0.18, z, 1, 6, Math.random()) // spread out in the shader
   }
 
   // A trail is worn into the ground: no terrain dots right on the route, so the path reads clearly
@@ -214,4 +187,19 @@ export function buildJourney(count: number) {
   }
 
   return { positions, seeds, dirs, shade, kind, along }
+}
+
+/**
+ * Does a ray (in the map's own space) hit the map or the mountains? Used for hover and tap,
+ * so only the dotted scene reacts, not empty space around it. A simple march along the ray.
+ */
+export function rayHitsMap(origin: Vector3, dir: Vector3) {
+  const p = new Vector3()
+  for (let t = 0; t < 60; t += 0.06) {
+    p.copy(dir).multiplyScalar(t).add(origin)
+    if (p.y < -0.3) return false
+    if (p.x * p.x + p.z * p.z > MAP_RADIUS * MAP_RADIUS || p.z > BACK_EDGE + 0.2) continue
+    if (p.y <= heightAt(p.x, p.z) + 0.06) return true
+  }
+  return false
 }
