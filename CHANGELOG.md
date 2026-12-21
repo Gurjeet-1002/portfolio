@@ -4,6 +4,26 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Proof: the Python certificate, in a pop-up
+Requested by the user: add his Python certificate as proof. He chose to show the **original with every detail** (a blurred version was offered first).
+- **The image** (`public/certificates/python-core.jpg`, 1800 × 2486): his Ivy Institute "Result-cum-Detailed Marks Certificate", Certificate in Core Python. It was cleaned up from a phone photo:
+  - **straightened:** the paper's four corners were mapped onto a flat rectangle (perspective correction), cropping away the table around it;
+  - **evenly lit, like a scanner:** the paper's brightness was estimated everywhere (ignoring the ink) and divided out, removing the shadows and grey cast so the paper is evenly white;
+  - **crisper:** the ink was deepened slightly, a gentle unsharp mask applied for the text, and it was upscaled 2× with bicubic sampling.
+- **On the TECH STACK slide** (`content.ts`, new `Certificate` type and `certificates` on the chapter; `ChapterInfo.tsx`): a "Certificates" section under Projects in the right column, with **Certificate in Core Python ↗** and "Apr – Jun 2026 · Grade A+ · 848 / 1000" under it.
+- **The pop-up** (`CertificatePanel.tsx`, new):
+  - same opening, sounds and closing as the resume (built on `PopPanel`), opening on the left so the right column stays visible;
+  - the terminal bursts behind it;
+  - the course name, issuer and result, an "Open full size ↗" link, and the certificate filling the panel's height.
+- **Resume panel:** the certificates list now reads "Certificate in Core Python, Ivy Institute (Grade A+, 848/1000)".
+
+Verified in the browser at 1280×822:
+- the link shows under Projects;
+- clicking it opens the pop-up with the image loaded and the page scroll locked;
+- Esc closes it and unlocks scrolling.
+
+---
+
 ## 2026-12-21 — TECH STACK headline: "> Stack"
 Requested by the user: replace "Python — C++…" with "My Stack" or ">Stack", whichever suits best. Chose **> Stack**: it reads like a terminal prompt, matches the dotted terminal right next to it, and doesn't repeat the disc word the way "My Stack" would.
 - `content.ts`: `years: '> Stack'`.
