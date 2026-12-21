@@ -77,6 +77,11 @@ function DroppingLetter({ ch, delay, bounce, className }: { ch: string; delay: n
   )
 }
 
+/** Close the intro's audio once, quietly (skip and the arrival can both try to close it). */
+function closeAudio(ctx: AudioContext) {
+  if (ctx.state !== 'closed') ctx.close().catch(() => {})
+}
+
 export function Intro({ onArrive }: { onArrive: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   // Coming back in the same tab (from a link, Back, or a reload): no intro, straight into the site.
@@ -149,7 +154,7 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
     wind.current?.stop(0.3)
     if (audio.current && audio.current.state !== 'closed') {
       const ctx = audio.current
-      setTimeout(() => void ctx.close(), 600)
+      setTimeout(() => closeAudio(ctx), 600)
     }
     phaseRef.current = 'warp'
     warpStart.current = performance.now() - ARRIVE_AT * 1000
@@ -230,7 +235,7 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
           onArrive()
           wind.current?.stop(1.4)
           const ctx = audio.current
-          if (ctx) setTimeout(() => void ctx.close(), 2500) // after the wind has faded
+          if (ctx) setTimeout(() => closeAudio(ctx), 2500) // after the wind has faded
         }
         fade = 1 - clamp01((t - ARRIVE_AT) / (WARP - ARRIVE_AT))
         if (overlay.current) overlay.current.style.opacity = String(fade)
@@ -288,7 +293,7 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
     () => () => {
       timers.current.forEach(clearTimeout)
       wind.current?.stop(0.1)
-      if (audio.current && audio.current.state !== 'closed') void audio.current.close()
+      if (audio.current) closeAudio(audio.current)
     },
     [],
   )
