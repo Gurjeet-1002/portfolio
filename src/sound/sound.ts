@@ -14,6 +14,10 @@ export function setSoundEnabled(on: boolean) {
   enabled = on
 }
 
+export function isSoundEnabled() {
+  return enabled
+}
+
 function audio() {
   if (!enabled) return null
   if (!ctx) {

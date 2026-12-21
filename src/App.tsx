@@ -9,6 +9,8 @@ import { chapters } from './content'
 import { useChapterScroll } from './hooks/useChapterScroll'
 import { Intro } from './intro/Intro'
 import { ResumePanel } from './components/ResumePanel'
+import { isSoundEnabled } from './sound/sound'
+import { loadVisit, saveVisit } from './visit'
 
 export default function App() {
   const { index, progress, goTo } = useChapterScroll(chapters.length)
@@ -17,9 +19,16 @@ export default function App() {
   // False while the "Welcome to Myverse" intro plays. The 3D room loads behind it, but the letters,
   // the portrait and the text only start their entrance once we arrive.
   const [ready, setReady] = useState(false)
-  const arrive = useCallback(() => setReady(true), [])
+  const arrive = useCallback(() => {
+    setReady(true)
+    saveVisit({ sound: isSoundEnabled() }) // so coming back in this tab skips the intro
+  }, [])
   // The resume pop-up. While it is open the portrait blasts apart behind it.
-  const [resumeOpen, setResumeOpen] = useState(false)
+  // If the visitor left from inside the resume (a link in it) and came back, it is still open.
+  const [resumeOpen, setResumeOpen] = useState(() => loadVisit()?.resume ?? false)
+  useEffect(() => {
+    if (ready) saveVisit({ resume: resumeOpen })
+  }, [ready, resumeOpen])
   const closeResume = useCallback(() => setResumeOpen(false), [])
 
   // Each chapter decides whether the page is dark or light.

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { setSoundEnabled } from '../sound/sound'
+import { loadVisit } from '../visit'
 import { createClacker } from './clack'
 import { createWind, type Wind } from './wind'
 
@@ -78,8 +79,10 @@ function DroppingLetter({ ch, delay, bounce, className }: { ch: string; delay: n
 
 export function Intro({ onArrive }: { onArrive: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [phase, setPhase] = useState<Phase>('gate')
-  const phaseRef = useRef<Phase>('gate')
+  // Coming back in the same tab (from a link, Back, or a reload): no intro, straight into the site.
+  const [returning] = useState(() => loadVisit())
+  const [phase, setPhase] = useState<Phase>(returning ? 'gone' : 'gate')
+  const phaseRef = useRef<Phase>(returning ? 'gone' : 'gate')
   const warpStart = useRef(0)
   const audio = useRef<AudioContext | null>(null)
   const wind = useRef<Wind | null>(null)
@@ -170,9 +173,17 @@ export function Intro({ onArrive }: { onArrive: () => void }) {
     }
   }, [phase])
 
+  useEffect(() => {
+    if (!returning) return
+    setSoundEnabled(returning.sound)
+    arrived.current = true
+    onArrive()
+  }, [returning, onArrive])
+
   // The particle field, drawn on a 2D canvas.
   useEffect(() => {
-    const el = canvas.current!
+    const el = canvas.current
+    if (!el) return // returning visitor: there is no intro to draw
     const ctx = el.getContext('2d')!
     let w = 0
     let h = 0
