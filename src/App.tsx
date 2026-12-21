@@ -5,12 +5,13 @@ import { ResetLetters } from './components/LetterControls'
 import { Scene } from './scene/Scene'
 import { Timeline } from './components/Timeline'
 import { TopBar } from './components/TopBar'
-import { chapters, type Certificate } from './content'
+import { chapters, type Certificate, type Project } from './content'
 import { useChapterScroll } from './hooks/useChapterScroll'
 import { Intro } from './intro/Intro'
 import { ResumePanel } from './components/ResumePanel'
 import { JourneyMapPanel } from './components/JourneyMap'
 import { CertificatePanel } from './components/CertificatePanel'
+import { ProjectPanel } from './components/ProjectPanel'
 import { isSoundEnabled, playScrollAir } from './sound/sound'
 import { loadVisit, saveVisit } from './visit'
 
@@ -40,6 +41,9 @@ export default function App() {
   // A certificate pop-up (TECH STACK slide)
   const [cert, setCert] = useState<Certificate | null>(null)
   const closeCert = useCallback(() => setCert(null), [])
+  // A project's 3D showcase pop-up (PROJECTS slide)
+  const [project, setProject] = useState<Project | null>(null)
+  const closeProject = useCallback(() => setProject(null), [])
 
   // A gust of air and dust each time the slide changes (not on load, and not before the intro ends).
   const lastIndex = useRef(index)
@@ -57,7 +61,7 @@ export default function App() {
 
   return (
     <>
-      <Scene chapter={chapter} ready={ready} burst={resumeOpen || mapOpen || !!cert} />
+      <Scene chapter={chapter} ready={ready} burst={resumeOpen || mapOpen || !!cert || !!project} />
 
       {/* Invisible full-screen blocks that give the page its scroll height and snap points. */}
       <div aria-hidden className="pointer-events-none relative">
@@ -78,6 +82,7 @@ export default function App() {
               onResume={() => setResumeOpen(true)}
               onOpenMap={() => setMapOpen(true)}
               onOpenCert={setCert}
+              onOpenProject={setProject}
             />
             <ResetLetters />
             <Timeline chapters={chapters} active={index} progress={progress} onSelect={goTo} />
@@ -87,6 +92,7 @@ export default function App() {
 
       <ResumePanel open={resumeOpen} onClose={closeResume} />
       <CertificatePanel cert={cert} onClose={closeCert} />
+      <ProjectPanel project={project} onClose={closeProject} />
       <JourneyMapPanel open={mapOpen} onClose={closeMap} stops={chapters.find((c) => c.stops)?.stops ?? []} />
       <CustomCursor />
       <Intro onArrive={arrive} />

@@ -1,5 +1,6 @@
-import { AnimatePresence, motion } from 'motion/react'
-import { site, type Certificate, type Chapter } from '../content'
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring } from 'motion/react'
+import { useRef } from 'react'
+import { site, type Certificate, type Chapter, type Project } from '../content'
 import { Appear, CountUp, Highlighted, MagneticButton, RevealLines } from './HeroBits'
 import { JourneyMapCard } from './JourneyMap'
 
@@ -10,6 +11,7 @@ interface Props {
   onResume: () => void
   onOpenMap: () => void
   onOpenCert: (cert: Certificate) => void
+  onOpenProject: (project: Project) => void
 }
 
 const fade = {
@@ -20,7 +22,7 @@ const fade = {
 }
 
 /** Left and right text columns plus the "Next" link, swapped per chapter. */
-export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap, onOpenCert }: Props) {
+export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap, onOpenCert, onOpenProject }: Props) {
   return (
     <AnimatePresence mode="wait">
       <motion.div key={chapter.id} className="absolute inset-0" {...fade}>
@@ -33,7 +35,7 @@ export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap, onOpen
           {chapter.kind === 'contact' && <ContactText chapter={chapter} />}
         </div>
 
-        {chapter.kind === 'chapter' && <RightColumn chapter={chapter} onOpenMap={onOpenMap} onOpenCert={onOpenCert} />}
+        {chapter.kind === 'chapter' && <RightColumn chapter={chapter} onOpenMap={onOpenMap} onOpenCert={onOpenCert} onOpenProject={onOpenProject} />}
 
         {chapter.kind === 'intro' && <ScrollHint />}
 
@@ -171,10 +173,12 @@ function RightColumn({
   chapter,
   onOpenMap,
   onOpenCert,
+  onOpenProject,
 }: {
   chapter: Chapter
   onOpenMap: () => void
   onOpenCert: (cert: Certificate) => void
+  onOpenProject: (project: Project) => void
 }) {
   return (
     <div className="pointer-events-auto absolute top-[13vh] right-5 hidden w-[18rem] text-[13px] leading-snug lg:block md:right-8">
@@ -212,8 +216,14 @@ function RightColumn({
       {!chapter.stops && chapter.projects && (
         <>
           <p className="mt-6 font-mono text-[10px] text-muted">Projects</p>
+          {/* A project with a showcase gets a 3D card that opens it */}
+          {chapter.projects
+            .filter((p) => p.showcase)
+            .map((p) => (
+              <ProjectCard key={p.name} project={p} onOpen={() => onOpenProject(p)} />
+            ))}
           <ul className="mt-2 space-y-1">
-            {chapter.projects.map((p) => (
+            {chapter.projects.filter((p) => !p.showcase).map((p) => (
               <li key={p.name} className="flex items-center gap-2">
                 <span className="text-muted">–</span>
                 <a
@@ -256,6 +266,72 @@ function RightColumn({
           </ul>
         </>
       )}
+    </div>
+  )
+}
+
+/**
+ * A project on the slide: its first screenshot as a small card that leans towards the cursor in 3D,
+ * with a glare and a second screenshot peeking out behind it. Click to open the 3D showcase.
+ */
+function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const px = useMotionValue(0)
+  const py = useMotionValue(0)
+  const rotateY = useSpring(px, { stiffness: 150, damping: 15 })
+  const rotateX = useSpring(py, { stiffness: 150, damping: 15 })
+  const gx = useMotionValue(50)
+  const gy = useMotionValue(30)
+  const glare = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,0.22), transparent 60%)`
+  const shots = project.showcase!.shots
+  return (
+    <div className="mt-2.5" style={{ perspective: '700px' }}>
+      <motion.button
+        ref={ref}
+        onClick={onOpen}
+        onPointerMove={(e) => {
+          const r = ref.current!.getBoundingClientRect()
+          const x = (e.clientX - r.left) / r.width
+          const y = (e.clientY - r.top) / r.height
+          px.set((x - 0.5) * 22)
+          py.set(-(y - 0.5) * 16)
+          gx.set(x * 100)
+          gy.set(y * 100)
+        }}
+        onPointerLeave={() => {
+          px.set(0)
+          py.set(0)
+        }}
+        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        className="group relative block w-full cursor-pointer text-left"
+      >
+        {/* a second screenshot behind, pushed back in depth */}
+        <img
+          src={shots[3]?.image ?? shots[0].image}
+          alt=""
+          className="absolute inset-x-3 top-0 w-[calc(100%-1.5rem)] rounded-sm opacity-50 ring-1 ring-fg/15 transition-transform duration-500 group-hover:-translate-y-3"
+          style={{ transform: 'translateZ(-40px) translateY(-8px)' }}
+        />
+        <div className="relative overflow-hidden rounded-sm shadow-[0_14px_30px_rgba(0,0,0,0.5)] ring-1 ring-fg/20 transition-shadow group-hover:ring-accent">
+          <img src={shots[0].image} alt={`${project.name}: screenshot`} className="block w-full" />
+          <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: glare }} />
+          <span className="absolute right-1.5 bottom-1.5 rounded-sm bg-accent px-1.5 py-0.5 font-mono text-[9px] text-[#0b0b0c]">
+            Open 3D view ↗
+          </span>
+        </div>
+        <p className="mt-2 flex items-center justify-between gap-2" style={{ transform: 'translateZ(20px)' }}>
+          <span className="font-medium underline underline-offset-2 transition-colors group-hover:text-accent">{project.name}</span>
+          <span className="font-mono text-[10px] text-muted">{shots.length} shots</span>
+        </p>
+      </motion.button>
+      <p className="mt-1 flex gap-3 font-mono text-[10px]">
+        <a href={project.showcase!.live} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+          Live site ↗
+        </a>
+        <a href={project.showcase!.repo} target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-fg">
+          Code ↗
+        </a>
+      </p>
     </div>
   )
 }

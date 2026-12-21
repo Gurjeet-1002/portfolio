@@ -8,6 +8,26 @@ export interface Project {
   url?: string
   /** Shows a small "case" badge. The case-study drawer arrives in Step 8. */
   hasCase?: boolean
+  /** A full write-up with screenshots: shown as a card on the slide that opens a 3D showcase pop-up */
+  showcase?: Showcase
+}
+
+/** A project's write-up (from its README) and screenshots, for the 3D showcase pop-up. */
+export interface Showcase {
+  /** One line under the name */
+  tagline: string
+  /** A short paragraph: what it is and where it came from */
+  about: string
+  /** What it does */
+  features: string[]
+  /** How it works, step by step: drawn as a little pipeline */
+  pipeline: { step: string; note: string }[]
+  stack: string[]
+  /** The live site and the code */
+  live: string
+  repo: string
+  /** Screenshots (images in public/), shown as 3D cards */
+  shots: { label: string; image: string; caption: string }[]
 }
 
 /** One stop on the journey map (JOURNEY slide). */
@@ -317,20 +337,56 @@ export const chapters: Chapter[] = [
     period: '</>',
     label: 'Projects',
     word: 'PROJECTS',
-    // A dotted digital globe with deploy arcs, orbit rings and project windows (DottedProjects)
+    // A dotted blueprint that builds into an app, pulls apart into layers, and a gallery of project cards (DottedProjects)
     dots: 'projects',
-    years: '2026 — now',
-    role: 'Hackathons and AI projects',
-    summary: 'Right now: competing in hackathons and building with AI.',
+    // the trailing dots are drawn in orange: more projects are on the way
+    years: 'Projects…',
+    role: 'Built, deployed and open source',
+    summary: 'Global Health Insights: my pandas analysis, turned into a live dashboard.',
     description:
-      'Placeholder text. What you are working on today and what you want to learn next.',
+      'It started as a menu-driven *Python* script and grew into a website. *pandas* and *numpy* work out each country’s mortality and infection rate; the site turns them into a *live search*, a top 3 podium, *hand-drawn SVG charts* and a sortable table. Live on *GitHub Pages*.',
+    didLabel: 'What it does',
     did: [
-      'Building AI-powered apps',
-      'Competing in several hackathons',
-      'Learning 3D on the web with Three.js',
+      'Search a country, compared with the overall rate',
+      'Top 3 by mortality rate, as a podium',
+      'Bar, bubble and donut charts, drawn in SVG',
+      'A table you can sort by any column',
     ],
-    stack: ['React', 'Three.js', 'Python', 'Claude API'],
-    projects: [{ name: 'This portfolio', url: 'https://github.com/Gurjeet-1002/portfolio' }],
+    stack: ['Python', 'pandas', 'numpy', 'HTML', 'CSS', 'JavaScript', 'SVG', 'GitHub Pages'],
+    projects: [
+      {
+        name: 'Global Health Insights',
+        url: 'https://gurjeet-1002.github.io/global-health-insights/',
+        showcase: {
+          tagline: 'How hard did the pandemic hit, country by country?',
+          about:
+            'An interactive dashboard of cases, deaths and two rates that tell the story across seven countries: the mortality rate (deaths ÷ cases, how deadly it was) and the infection rate (cases ÷ population, how far it spread). It started as my menu-driven Python script and grew into a website.',
+          features: [
+            'Look up a country: it matches as you type, and compares each rate with the overall rate',
+            'Top 3 by mortality rate, as a podium',
+            'Bar chart (mortality or infection), bubble chart of spread vs. severity, donut of each country’s share of deaths',
+            'Hover any chart for details; click a country to open it',
+            'All the data in a table you can sort by any column',
+          ],
+          pipeline: [
+            { step: 'analysis.py', note: 'pandas + numpy: the rates, ranks and top 3' },
+            { step: 'data.json', note: 'everything the site needs, exported' },
+            { step: 'the website', note: 'HTML, CSS, JS; charts drawn by hand in SVG' },
+          ],
+          stack: ['Python', 'pandas', 'numpy', 'HTML', 'CSS', 'JavaScript', 'SVG', 'GitHub Pages'],
+          live: 'https://gurjeet-1002.github.io/global-health-insights/',
+          repo: 'https://github.com/Gurjeet-1002/global-health-insights',
+          shots: [
+            { label: 'Overview', image: '/projects/global-health/overview.jpg', caption: 'The headline and the totals: 7 countries, 282M cases, 2.9M deaths, 1.03% overall mortality.' },
+            { label: 'Search', image: '/projects/global-health/search.jpg', caption: 'Look up a country: its numbers, its ranks, and ▲▼ against the overall rate.' },
+            { label: 'Top 3', image: '/projects/global-health/top3.jpg', caption: 'The three highest mortality rates, as a podium. Click one to open it.' },
+            { label: 'Charts', image: '/projects/global-health/charts.jpg', caption: 'Bars, bubbles and a donut, all drawn by hand in SVG and CSS. No chart library.' },
+            { label: 'Data', image: '/projects/global-health/table.jpg', caption: 'Every number in one table, sortable by any column.' },
+          ],
+        },
+      },
+      { name: 'This portfolio', url: 'https://github.com/Gurjeet-1002/portfolio' },
+    ],
   },
   {
     id: 'contact',
