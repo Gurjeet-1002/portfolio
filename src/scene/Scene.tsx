@@ -37,6 +37,7 @@ function CameraRig() {
 
 /** What the TECH STACK terminal types (from the chapter that has one) */
 const TERMINAL_LINES = chapters.find((c) => c.terminal)?.terminal
+const TERMINAL_TAGS = chapters.find((c) => c.tags)?.tags ?? []
 
 export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: boolean; burst: boolean }) {
   const colors = palette[chapter.theme]
@@ -94,6 +95,7 @@ export function Scene({ chapter, ready, burst }: { chapter: Chapter; ready: bool
             color={colors.letter}
             dark={chapter.theme === 'dark'}
             lines={TERMINAL_LINES}
+            tags={TERMINAL_TAGS}
           />
         )}
 

@@ -1,7 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AdditiveBlending, Color, Group, NormalBlending, Ray, ShaderMaterial, Vector2, Vector3 } from 'three'
-import type { TerminalLine } from '../content'
+import type { TechTag, TerminalLine } from '../content'
 import { playKeyTick, playRipple } from '../sound/sound'
 import { buildTerminal, cursorAt, KIND, rayHitsTerminal, TERM, type TerminalShape } from './terminalShape'
 
@@ -27,6 +27,8 @@ const WAVE_LIFE = 2.2
 const TILT = -0.1
 /** and stands this far behind the letters */
 const Z = -2.4
+/** Most tags there can be (size of the shader's light-up array) */
+const MAX_TAGS = 12
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
@@ -40,6 +42,8 @@ const vertexShader = /* glsl */ `
   uniform vec2 uMouse;
   uniform float uMouseOn;
   uniform vec3 uWaves[${WAVES}];
+  uniform float uHot[${MAX_TAGS}]; // how lit up each tag is (its command just ran)
+  attribute float aChip;           // which tag this dot belongs to, -1 = the window
   attribute float aSeed;
   attribute vec3 aDir;
   attribute float aKind;
@@ -53,13 +57,30 @@ const vertexShader = /* glsl */ `
     float t = uTime * (0.6 + aSeed * 0.8) + aSeed * 40.0;
     p += vec3(sin(t), cos(t * 1.3), sin(t * 0.7)) * 0.006;
 
-    float isScreen = step(aKind, ${KIND.screen}.5);
-    float isFrame = step(${KIND.frame}.5, aKind + 1.0) * step(aKind, ${KIND.frame}.5);
-    float isBar = step(${KIND.bar}.5, aKind + 1.0) * step(aKind, ${KIND.bar}.5);
-    float isLight = step(${KIND.light}.5, aKind + 1.0) * step(aKind, ${KIND.light}.5);
-    float isText = step(${KIND.text}.5, aKind + 1.0) * step(aKind, ${KIND.text}.5);
-    float isCursor = step(${KIND.cursor}.5, aKind + 1.0) * step(aKind, ${KIND.cursor}.5);
-    float isBack = step(${KIND.back}.5, aKind + 1.0);
+    #define IS(k) (1.0 - step(0.5, abs(aKind - float(k))))
+    float isScreen = IS(${KIND.screen});
+    float isFrame = IS(${KIND.frame});
+    float isBar = IS(${KIND.bar});
+    float isLight = IS(${KIND.light});
+    float isText = IS(${KIND.text});
+    float isCursor = IS(${KIND.cursor});
+    float isBack = IS(${KIND.back});
+    float isChipEdge = IS(${KIND.chipEdge});
+    float isChipBody = IS(${KIND.chipBody});
+    float isChipText = IS(${KIND.chipText});
+    float isChipLight = IS(${KIND.chipLight});
+    float isChipPin = IS(${KIND.chipPin});
+    float isChip = step(-0.5, aChip);
+
+    // How lit up this dot's tag is
+    float hot = 0.0;
+    for (int i = 0; i < ${MAX_TAGS}; i++) hot += uHot[i] * (1.0 - step(0.5, abs(aChip - float(i))));
+
+    // Tags float: each bobs and sways on its own rhythm, and comes forward when its command runs
+    float ph = aChip * 1.7;
+    p.y += isChip * sin(uTime * 0.9 + ph) * 0.09;
+    p.x += isChip * cos(uTime * 0.6 + ph) * 0.04;
+    p.z += isChip * hot * 0.4;
 
     // Typed text: shown once the loop clock passes its moment; it pops in with a flash
     float typed = aAppear < 0.0 ? 1.0 : step(aAppear, uClock) * (1.0 - uClear);
@@ -72,7 +93,7 @@ const vertexShader = /* glsl */ `
 
     // A soft scan line sweeping down the screen
     float scanY = ${(TERM.bottom + TERM.h).toFixed(2)} - fract(uTime * 0.12) * ${(TERM.h + 0.6).toFixed(2)};
-    float scan = exp(-pow((position.y - scanY) / 0.18, 2.0)) * (isScreen + isText * 0.6);
+    float scan = exp(-pow((position.y - scanY) / 0.18, 2.0)) * (isScreen + isText * 0.6 * typed); // (never shows text that isn't typed yet)
 
     // The three title-bar lights breathe
     float breathe = isLight * (0.5 + 0.5 * sin(uTime * 2.0 + position.x * 9.0));
@@ -108,13 +129,16 @@ const vertexShader = /* glsl */ `
     float big = 1.0;
     big *= 1.0 - isScreen * 0.3 - isBack * 0.35;
     big *= 1.0 + isText * 0.25 + isCursor * 0.35 + isLight * 0.4 + isFrame * 0.1;
+    big *= 1.0 - isChipBody * 0.35 + isChipText * 0.15 + isChipLight * 0.5 + hot * 0.3;
     gl_PointSize = uSize * big * (0.55 + aSeed * 0.9) * (1.0 + flash * 1.5 + glow * 1.1 + wave * 1.2 + scan * 0.6) / -mv.z;
 
     // Cursor: solid while typing, blinking while it waits
     float blink = uCursorOn;
 
     float sparkle = step(0.985, fract(aSeed * 91.7 + floor(uTime * 1.5) * 0.13));
-    vAccent = aTint;
+    // Tags turn orange round the edges while their command runs
+    vAccent = max(aTint, isChip * hot * (1.0 - isChipText * 0.7) * (1.0 - isChipBody * 0.5));
+    float lightBlink = 0.5 + 0.5 * sin(uTime * 2.6 + ph * 2.0);
     float base = 0.0;
     base += isScreen * (0.1 + sparkle * 0.35);
     base += isBack * 0.07;
@@ -123,6 +147,9 @@ const vertexShader = /* glsl */ `
     base += isLight * (1.0 + breathe * 0.9);
     base += isText * typed * (1.05 + flash * 2.5);
     base += isCursor * blink * 1.8;
+    base += isChipEdge * 0.8 + isChipBody * 0.13 + isChipText * 1.15 + isChipPin * 0.45;
+    base += isChipLight * (0.9 + lightBlink * 0.8);
+    base += isChip * hot * (0.6 + isChipLight * 1.8);
     vAlpha = (base + scan * 0.7 + (glow * 1.4 + min(wave, 1.0) * 1.8) * (1.0 - isCursor * (1.0 - blink)) * (1.0 - isText * (1.0 - typed))) * (1.0 - uExplode);
   }
 `
@@ -147,11 +174,13 @@ export function DottedTerminal({
   color,
   dark,
   lines,
+  tags,
 }: {
   visible: boolean
   color: string
   dark: boolean
   lines: TerminalLine[]
+  tags: TechTag[]
 }) {
   const group = useRef<Group>(null)
   const inner = useRef<Group>(null) // the window itself, placed and tilted
@@ -159,13 +188,15 @@ export function DottedTerminal({
 
   // The text is drawn with the site's mono font, so build once the fonts are ready
   const [shape, setShape] = useState<TerminalShape | null>(null)
+  const shapeRef = useRef<TerminalShape | null>(null)
+  shapeRef.current = shape
   useEffect(() => {
     let live = true
-    document.fonts.ready.then(() => live && setShape(buildTerminal(lines)))
+    document.fonts.ready.then(() => live && setShape(buildTerminal(lines, tags)))
     return () => {
       live = false
     }
-  }, [lines])
+  }, [lines, tags])
 
   const material = useMemo(
     () =>
@@ -186,6 +217,7 @@ export function DottedTerminal({
           uMouse: { value: new Vector2(9, 9) },
           uMouseOn: { value: 0 },
           uWaves: { value: Array.from({ length: WAVES }, () => new Vector3(0, 0, 99)) },
+          uHot: { value: new Array(MAX_TAGS).fill(0) },
           uColor: { value: new Color(color) },
           uAccent: { value: new Color(ACCENT) },
         },
@@ -201,7 +233,7 @@ export function DottedTerminal({
     if (!g) return false
     raycaster.setFromCamera(ndc, camera)
     tmp.ray.copy(raycaster.ray).applyMatrix4(g.matrixWorld.clone().invert())
-    return rayHitsTerminal(tmp.ray.origin, tmp.ray.direction)
+    return rayHitsTerminal(tmp.ray.origin, tmp.ray.direction, shapeRef.current?.chips)
   }
 
   // Tap on the window → a wave from there and the water-drop sound
@@ -229,6 +261,7 @@ export function DottedTerminal({
   // The typing loop: restarts each time the slide comes on screen. Key ticks only on the first pass.
   const loop = useRef({ clock: 0, pass: 0, lastKey: -1 })
   const wasVisible = useRef(false)
+  const prevClock = useRef(0)
 
   useFrame(({ clock, pointer, size }, dt) => {
     const u = material.uniforms
@@ -256,6 +289,13 @@ export function DottedTerminal({
         L.pass++
       }
     }
+    // Each command lights up its tags as its output appears; the glow fades over a couple of seconds
+    const hot = u.uHot.value as number[]
+    for (let i = 0; i < hot.length; i++) hot[i] *= Math.exp(-0.9 * dt)
+    for (const ev of shape.events) {
+      if (prevClock.current < ev.t && L.clock >= ev.t) for (const c of ev.chips) hot[c] = 1
+    }
+    prevClock.current = L.clock
     u.uClock.value = L.clock
     // the text fades out over the last half second of the hold, then the loop starts again
     u.uClear.value = Math.min(1, Math.max(0, (L.clock - (shape.loop - 0.5)) / 0.5))
@@ -290,6 +330,7 @@ export function DottedTerminal({
               <bufferAttribute attach="attributes-aKind" args={[shape.kind, 1]} />
               <bufferAttribute attach="attributes-aAppear" args={[shape.appear, 1]} />
               <bufferAttribute attach="attributes-aTint" args={[shape.accent, 1]} />
+              <bufferAttribute attach="attributes-aChip" args={[shape.chip, 1]} />
             </bufferGeometry>
           </points>
         )}

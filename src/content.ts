@@ -24,6 +24,14 @@ export interface Stop {
 export interface TerminalLine {
   cmd: string
   out: string[]
+  /** Tags that light up when this command runs */
+  lights?: string[]
+}
+
+/** A floating tech tag around the TECH STACK terminal. Big ones are the core of the stack. */
+export interface TechTag {
+  name: string
+  big?: boolean
 }
 
 export interface Chapter {
@@ -40,6 +48,8 @@ export interface Chapter {
   dots?: 'journey' | 'terminal'
   /** For the terminal: the commands it types and what they print */
   terminal?: TerminalLine[]
+  /** For the terminal: the tech tags floating around it */
+  tags?: TechTag[]
   years?: string
   role?: string
   summary?: string
@@ -166,18 +176,29 @@ export const chapters: Chapter[] = [
     word: 'TECH STACK',
     // A dotted terminal behind the letters types this out, then clears and types it again
     dots: 'terminal',
+    // The tags show what Gurjeet uses; the terminal shows him using it (each command lights up its tags)
+    tags: [
+      { name: 'Python', big: true },
+      { name: 'C++', big: true },
+      { name: 'Git', big: true },
+      { name: 'NumPy', big: true },
+      { name: 'pandas', big: true },
+      { name: 'matplotlib' },
+      { name: 'HTML' },
+      { name: 'VS Code' },
+      { name: 'GitHub' },
+      { name: 'Terminal' },
+    ],
     terminal: [
-      { cmd: 'whoami', out: ['gurjeet · cs builder · competitive programmer'] },
+      { cmd: 'whoami', out: ['gurjeet · cs builder'], lights: ['Terminal'] },
       {
-        cmd: 'cat stack.txt',
-        out: [
-          'languages   python · c++',
-          'data        numpy · pandas · matplotlib',
-          'practice    dsa · problem solving',
-          'tools       git · cli · open source',
-        ],
+        cmd: 'python3 health_dashboard.py',
+        out: ['loading data · plotting insights…', 'dashboard ready ✓'],
+        lights: ['Python', 'NumPy', 'pandas', 'matplotlib'],
       },
-      { cmd: 'g++ -O2 solve.cpp && ./a.out', out: ['Accepted ✓'] },
+      { cmd: 'g++ -O2 solve.cpp && ./a.out', out: ['Accepted ✓'], lights: ['C++'] },
+      { cmd: 'git push origin main', out: ['main → main ✓'], lights: ['Git', 'GitHub'] },
+      { cmd: 'code portfolio/', out: [], lights: ['VS Code', 'HTML'] },
     ],
     years: '2024',
     role: 'Frontend developer, team of four',

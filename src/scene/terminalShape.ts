@@ -8,7 +8,7 @@
  * the text type itself; the cursor is drawn separately at the spot this file works out for each moment.
  */
 
-import type { TerminalLine } from '../content'
+import type { TechTag, TerminalLine } from '../content'
 
 /** The window's size and place. */
 export const TERM = {
@@ -29,6 +29,38 @@ export const KIND = {
   text: 4, // typed text (and the title)
   cursor: 5, // the block cursor (positioned by the shader)
   back: 6, // the back of the case
+  chipEdge: 7, // a tag's outline (front and back)
+  chipBody: 8, // a tag's face
+  chipText: 9, // a tag's name
+  chipLight: 10, // a tag's little status light
+  chipPin: 11, // the pins along a tag's edges, like a chip
+}
+
+/**
+ * Where the tags float, in the window's space (x, y, z), in the order the tags are listed:
+ * the big ones first, close round the window; the small ones further out and further back.
+ * They sit over the window's edges and corners, never over its text.
+ */
+const SLOTS: [number, number, number][] = [
+  [-4.75, 2.25, 1.0], // Python
+  [4.95, 5.45, 0.7], // C++
+  [4.85, 2.45, 1.1], // Git
+  [-2.3, 7.05, 0.4], // NumPy
+  [1.9, 7.1, -0.3], // pandas
+  [6.35, 4.05, -0.6], // matplotlib
+  [-5.45, 4.2, -0.8], // HTML
+  [-4.5, 6.65, 0.6], // VS Code
+  [5.4, 6.95, 0.1], // GitHub
+  [3.4, 0.95, 1.5], // Terminal
+]
+
+export interface ChipBox {
+  name: string
+  x: number
+  y: number
+  z: number
+  w: number
+  h: number
 }
 
 const PROMPT = '~/gurjeet $ '
@@ -56,16 +88,25 @@ export interface TerminalShape {
   cursor: { t: number; x: number; y: number }[]
   /** Size of the cursor block */
   cell: { w: number; h: number }
+  /** Which tag each dot belongs to (-1 = the window) */
+  chip: Float32Array
+  /** The tags' boxes, for hover and tap */
+  chips: ChipBox[]
+  /** When each command's output appears, and which tags light up then */
+  events: { t: number; chips: number[] }[]
 }
 
-export function buildTerminal(lines: TerminalLine[]): TerminalShape {
+export function buildTerminal(lines: TerminalLine[], tags: TechTag[] = []): TerminalShape {
   const pos: number[] = []
   const seed: number[] = []
   const dir: number[] = []
   const kinds: number[] = []
   const appear: number[] = []
   const accent: number[] = []
+  const chipOf: number[] = []
+  let currentChip = -1
   const put = (x: number, y: number, z: number, k: number, at = -1, acc = 0) => {
+    chipOf.push(currentChip)
     pos.push(x, y, z)
     seed.push(Math.random())
     // explode direction: mostly outwards and up
@@ -123,6 +164,7 @@ export function buildTerminal(lines: TerminalLine[]): TerminalShape {
   type Run = { text: string; at: number[]; acc: number }
   const rows: Run[][] = []
   const cursor: TerminalShape['cursor'] = []
+  const events: TerminalShape['events'] = []
   let t = 0.6
   const typed = (text: string) => text.split('').map(() => (t += TYPE * (0.6 + Math.random() * 0.9)))
   for (const line of lines) {
@@ -133,8 +175,10 @@ export function buildTerminal(lines: TerminalLine[]): TerminalShape {
       { text: line.cmd, at: cmdAt, acc: 0 },
     ])
     t += BEFORE_OUTPUT
+    // the command "runs": its tags light up as its output appears
+    events.push({ t, chips: (line.lights ?? []).map((n) => tags.findIndex((g) => g.name === n)).filter((i) => i >= 0) })
     for (const out of line.out) {
-      rows.push([{ text: out, at: out.split('').map(() => t), acc: out.startsWith('Accepted') ? 1 : 0 }])
+      rows.push([{ text: out, at: out.split('').map(() => t), acc: out.includes('✓') ? 1 : 0 }])
       t += LINE_GAP
     }
     t += AFTER_COMMAND
@@ -224,6 +268,74 @@ export function buildTerminal(lines: TerminalLine[]): TerminalShape {
   const cell = { w: charW * s * 0.9, h: fontPx * s * 1.05 }
   for (let i = 0; i < 260; i++) put(Math.random() * cell.w, -Math.random() * cell.h, 0.07, KIND.cursor, -1, 1)
 
+  // --- The tags ------------------------------------------------------------------------------
+  const chips: ChipBox[] = []
+  tags.forEach((tag, ci) => {
+    const slot = SLOTS[ci]
+    if (!slot) return
+    currentChip = ci
+    const [cx, cy, cz] = slot
+    // The name, drawn and turned into dots
+    const px = 40
+    const tf = `600 ${px}px "JetBrains Mono Variable", ui-monospace, monospace`
+    const tc = document.createElement('canvas')
+    const tg = tc.getContext('2d', { willReadFrequently: true })!
+    tg.font = tf
+    tc.width = Math.ceil(tg.measureText(tag.name).width + 8)
+    tc.height = 52
+    tg.font = tf
+    tg.textBaseline = 'middle'
+    tg.fillStyle = '#fff'
+    tg.fillText(tag.name, 4, 27)
+    const ts = (tag.big ? 0.3 : 0.23) / px
+    const textW = tc.width * ts
+    const hgt = tag.big ? 0.62 : 0.48
+    const wid = textW + (tag.big ? 0.72 : 0.58)
+    const l = cx - wid / 2
+    const b = cy - hgt / 2
+    chips.push({ name: tag.name, x: cx, y: cy, z: cz, w: wid, h: hgt })
+    const th = 0.12 // thickness
+    // outline, front and back, and the corners joining them
+    const seg = (x0: number, y0: number, x1: number, y1: number, z: number, n: number) => {
+      for (let i = 0; i < n; i++) {
+        const u = Math.random()
+        put(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z, KIND.chipEdge)
+      }
+    }
+    for (const z of [cz, cz - th]) {
+      const n = z === cz ? 1 : 0.5
+      seg(l, b, l + wid, b, z, wid * 110 * n)
+      seg(l, b + hgt, l + wid, b + hgt, z, wid * 110 * n)
+      seg(l, b, l, b + hgt, z, hgt * 110 * n)
+      seg(l + wid, b, l + wid, b + hgt, z, hgt * 110 * n)
+    }
+    for (const [x, y] of [[l, b], [l + wid, b], [l, b + hgt], [l + wid, b + hgt]])
+      for (let i = 0; i < 14; i++) put(x, y, cz - Math.random() * th, KIND.chipEdge)
+    // face
+    for (let i = 0; i < wid * hgt * 900; i++) put(l + Math.random() * wid, b + Math.random() * hgt, cz, KIND.chipBody)
+    // pins along the top and bottom
+    for (let x = l + 0.14; x < l + wid - 0.08; x += 0.16) {
+      for (const [y0, dir] of [[b + hgt, 1], [b, -1]] as const) {
+        for (let i = 0; i < 16; i++) put(x + Math.random() * 0.06, y0 + dir * Math.random() * 0.1, cz - th / 2, KIND.chipPin)
+      }
+    }
+    // status light
+    const lx = l + (tag.big ? 0.24 : 0.2)
+    for (let i = 0; i < 70; i++) {
+      const a = Math.random() * Math.PI * 2
+      const r = Math.sqrt(Math.random()) * (tag.big ? 0.065 : 0.05)
+      put(lx + Math.cos(a) * r, cy + Math.sin(a) * r, cz + 0.02, KIND.chipLight, -1, 1)
+    }
+    // name
+    const ti = tg.getImageData(0, 0, tc.width, tc.height).data
+    const tx0 = l + (tag.big ? 0.46 : 0.37)
+    for (let py = 0; py < tc.height; py += 2)
+      for (let pxx = 0; pxx < tc.width; pxx += 2)
+        if (ti[(py * tc.width + pxx) * 4 + 3] > 120)
+          put(tx0 + (pxx + Math.random() * 2) * ts, cy - (py + Math.random() * 2 - 27) * ts, cz + 0.03, KIND.chipText)
+  })
+  currentChip = -1
+
   const count = kinds.length
   return {
     positions: new Float32Array(pos),
@@ -236,6 +348,9 @@ export function buildTerminal(lines: TerminalLine[]): TerminalShape {
     loop: typingEnds + HOLD,
     cursor,
     cell,
+    chip: new Float32Array(chipOf),
+    chips,
+    events,
   }
 }
 
@@ -250,11 +365,21 @@ export function cursorAt(shape: TerminalShape, clock: number) {
 }
 
 /** Does a ray (in the window's own space) hit the window? */
-export function rayHitsTerminal(origin: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }) {
+export function rayHitsTerminal(
+  origin: { x: number; y: number; z: number },
+  d: { x: number; y: number; z: number },
+  chips: ChipBox[] = [],
+) {
   if (Math.abs(d.z) < 1e-6) return false
-  const t = -origin.z / d.z
-  if (t < 0) return false
-  const x = origin.x + d.x * t
-  const y = origin.y + d.y * t
-  return Math.abs(x) <= TERM.w / 2 && y >= TERM.bottom && y <= TERM.bottom + TERM.h
+  const at = (z: number) => {
+    const t = (z - origin.z) / d.z
+    return t < 0 ? null : { x: origin.x + d.x * t, y: origin.y + d.y * t }
+  }
+  const w = at(0)
+  if (w && Math.abs(w.x) <= TERM.w / 2 && w.y >= TERM.bottom && w.y <= TERM.bottom + TERM.h) return true
+  // or one of the tags (with a little margin for their bobbing)
+  return chips.some((c) => {
+    const p = at(c.z)
+    return !!p && Math.abs(p.x - c.x) <= c.w / 2 + 0.1 && Math.abs(p.y - c.y) <= c.h / 2 + 0.15
+  })
 }
