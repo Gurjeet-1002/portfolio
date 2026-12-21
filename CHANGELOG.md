@@ -4,6 +4,11 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Fix: NSET → NSAT
+Requested by the user: the entrance exam is **NSAT**, not NSET. Fixed in both places on the JOURNEY slide (`content.ts`): the orange-highlighted word in the paragraph, and "Cracked NSAT and joined NST, Sonipat" in What I did.
+
+---
+
 ## 2026-12-21 — JOURNEY: no repeats of the hero
 Requested by the user: the 2nd-place finish, 90+ Codeforces, the Python-to-C++ move and cricket/basketball were already on the first slide (or not wanted), so they shouldn't be on the second one. The slide now covers only the road *to* NST (`content.ts`):
 - **Paragraph:** "Born in Ludhiana in 2008, I moved through CBSE 10th and 12th with strong scores, picked up Python before college, took on JEE, and cracked NSET to land at Newton School of Technology. Now at NST, I'm exploring everything, from competitions to building. Still low on the mountain, and still climbing." The new detail is *picked up Python before college*. Orange highlights: *Ludhiana*, *Python*, *NSET*, *still climbing*.
