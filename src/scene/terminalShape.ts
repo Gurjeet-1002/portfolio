@@ -54,6 +54,31 @@ const SLOTS: [number, number, number][] = [
   [3.4, 0.95, 1.5], // Terminal
 ]
 
+/**
+ * The tags orbit the terminal on two rings: one above the window, one low down by its base,
+ * turning in opposite directions. The rings are ovals, wide across the window and shallower
+ * front to back, so the tags stay between the slide's two text columns. A tag always faces the
+ * camera (it moves round, it doesn't turn), so its name stays readable all the way round.
+ */
+const RINGS = [
+  { y: 6.95, rx: 5.3, rz: 2.4, speed: 0.16, tilt: 0.3 },
+  { y: 1.95, rx: 5.7, rz: 2.7, speed: -0.13, tilt: -0.25 },
+]
+
+/** Where tag i (of n) is at time t, in the window's space. */
+export function orbitChip(i: number, n: number, t: number) {
+  const ring = RINGS[i % 2]
+  const onRing = Math.ceil(n / 2)
+  const rank = Math.floor(i / 2)
+  const a = (rank / onRing) * Math.PI * 2 + (i % 2) * 0.6 + t * ring.speed
+  return {
+    x: Math.sin(a) * ring.rx,
+    // tilted a little, so the ring reads as going round (dipping at the front, rising behind)
+    y: ring.y - Math.cos(a) * ring.tilt + Math.sin(t * 0.9 + i * 1.7) * 0.09,
+    z: Math.cos(a) * ring.rz,
+  }
+}
+
 export interface ChipBox {
   name: string
   x: number
@@ -90,6 +115,8 @@ export interface TerminalShape {
   cell: { w: number; h: number }
   /** Which tag each dot belongs to (-1 = the window) */
   chip: Float32Array
+  /** For a tag's dots: where the tag was built (the shader moves it from there to its place on the orbit) */
+  center: Float32Array
   /** The tags' boxes, for hover and tap */
   chips: ChipBox[]
   /** When each command's output appears, and which tags light up then */
@@ -104,9 +131,12 @@ export function buildTerminal(lines: TerminalLine[], tags: TechTag[] = []): Term
   const appear: number[] = []
   const accent: number[] = []
   const chipOf: number[] = []
+  const centers: number[] = []
   let currentChip = -1
+  let currentCenter: [number, number, number] = [0, 0, 0]
   const put = (x: number, y: number, z: number, k: number, at = -1, acc = 0) => {
     chipOf.push(currentChip)
+    centers.push(...currentCenter)
     pos.push(x, y, z)
     seed.push(Math.random())
     // explode direction: mostly outwards and up
@@ -275,6 +305,7 @@ export function buildTerminal(lines: TerminalLine[], tags: TechTag[] = []): Term
     if (!slot) return
     currentChip = ci
     const [cx, cy, cz] = slot
+    currentCenter = [cx, cy, cz]
     // The name, drawn and turned into dots
     const px = 40
     const tf = `600 ${px}px "JetBrains Mono Variable", ui-monospace, monospace`
@@ -335,6 +366,7 @@ export function buildTerminal(lines: TerminalLine[], tags: TechTag[] = []): Term
           put(tx0 + (pxx + Math.random() * 2) * ts, cy - (py + Math.random() * 2 - 27) * ts, cz + 0.03, KIND.chipText)
   })
   currentChip = -1
+  currentCenter = [0, 0, 0]
 
   const count = kinds.length
   return {
@@ -349,6 +381,7 @@ export function buildTerminal(lines: TerminalLine[], tags: TechTag[] = []): Term
     cursor,
     cell,
     chip: new Float32Array(chipOf),
+    center: new Float32Array(centers),
     chips,
     events,
   }

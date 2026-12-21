@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AdditiveBlending, Color, Group, NormalBlending, Ray, ShaderMaterial, Vector2, Vector3 } from 'three'
 import type { TechTag, TerminalLine } from '../content'
 import { playKeyTick, playRipple } from '../sound/sound'
-import { buildTerminal, cursorAt, KIND, rayHitsTerminal, TERM, type TerminalShape } from './terminalShape'
+import { buildTerminal, cursorAt, KIND, orbitChip, rayHitsTerminal, TERM, type ChipBox, type TerminalShape } from './terminalShape'
 
 /**
  * The TECH STACK slide's dotted scene: a 3D terminal window made of dots, floating behind the letters,
@@ -43,7 +43,9 @@ const vertexShader = /* glsl */ `
   uniform float uMouseOn;
   uniform vec3 uWaves[${WAVES}];
   uniform float uHot[${MAX_TAGS}]; // how lit up each tag is (its command just ran)
+  uniform vec3 uChipPos[${MAX_TAGS}]; // where each tag is on its orbit right now
   attribute float aChip;           // which tag this dot belongs to, -1 = the window
+  attribute vec3 aCenter;          // where this dot's tag was built
   attribute float aSeed;
   attribute vec3 aDir;
   attribute float aKind;
@@ -72,15 +74,21 @@ const vertexShader = /* glsl */ `
     float isChipPin = IS(${KIND.chipPin});
     float isChip = step(-0.5, aChip);
 
-    // How lit up this dot's tag is
+    // This dot's tag: how lit up it is, and where it is on its orbit
     float hot = 0.0;
-    for (int i = 0; i < ${MAX_TAGS}; i++) hot += uHot[i] * (1.0 - step(0.5, abs(aChip - float(i))));
-
-    // Tags float: each bobs and sways on its own rhythm, and comes forward when its command runs
+    vec3 chipPos = vec3(0.0);
+    for (int i = 0; i < ${MAX_TAGS}; i++) {
+      float me = 1.0 - step(0.5, abs(aChip - float(i)));
+      hot += uHot[i] * me;
+      chipPos += uChipPos[i] * me;
+    }
     float ph = aChip * 1.7;
-    p.y += isChip * sin(uTime * 0.9 + ph) * 0.09;
-    p.x += isChip * cos(uTime * 0.6 + ph) * 0.04;
+
+    // Tags orbit the terminal (moved as a whole, still facing the camera), and come forward when their command runs
+    p += isChip * (chipPos - aCenter);
     p.z += isChip * hot * 0.4;
+    // Going round the back they dim, so they never clutter the screen's text
+    float behind = mix(0.28, 1.0, smoothstep(-1.6, 0.8, chipPos.z));
 
     // Typed text: shown once the loop clock passes its moment; it pops in with a flash
     float typed = aAppear < 0.0 ? 1.0 : step(aAppear, uClock) * (1.0 - uClear);
@@ -150,7 +158,7 @@ const vertexShader = /* glsl */ `
     base += isChipEdge * 0.8 + isChipBody * 0.13 + isChipText * 1.15 + isChipPin * 0.45;
     base += isChipLight * (0.9 + lightBlink * 0.8);
     base += isChip * hot * (0.6 + isChipLight * 1.8);
-    vAlpha = (base + scan * 0.7 + (glow * 1.4 + min(wave, 1.0) * 1.8) * (1.0 - isCursor * (1.0 - blink)) * (1.0 - isText * (1.0 - typed))) * (1.0 - uExplode);
+    vAlpha = mix(1.0, behind, isChip) * (base + scan * 0.7 + (glow * 1.4 + min(wave, 1.0) * 1.8) * (1.0 - isCursor * (1.0 - blink)) * (1.0 - isText * (1.0 - typed))) * (1.0 - uExplode);
   }
 `
 
@@ -188,8 +196,8 @@ export function DottedTerminal({
 
   // The text is drawn with the site's mono font, so build once the fonts are ready
   const [shape, setShape] = useState<TerminalShape | null>(null)
-  const shapeRef = useRef<TerminalShape | null>(null)
-  shapeRef.current = shape
+  // The tags' boxes where they are right now on their orbits (for hover and tap)
+  const liveChips = useRef<ChipBox[]>([])
   useEffect(() => {
     let live = true
     document.fonts.ready.then(() => live && setShape(buildTerminal(lines, tags)))
@@ -218,6 +226,7 @@ export function DottedTerminal({
           uMouseOn: { value: 0 },
           uWaves: { value: Array.from({ length: WAVES }, () => new Vector3(0, 0, 99)) },
           uHot: { value: new Array(MAX_TAGS).fill(0) },
+          uChipPos: { value: Array.from({ length: MAX_TAGS }, () => new Vector3()) },
           uColor: { value: new Color(color) },
           uAccent: { value: new Color(ACCENT) },
         },
@@ -233,7 +242,7 @@ export function DottedTerminal({
     if (!g) return false
     raycaster.setFromCamera(ndc, camera)
     tmp.ray.copy(raycaster.ray).applyMatrix4(g.matrixWorld.clone().invert())
-    return rayHitsTerminal(tmp.ray.origin, tmp.ray.direction, shapeRef.current?.chips)
+    return rayHitsTerminal(tmp.ray.origin, tmp.ray.direction, liveChips.current)
   }
 
   // Tap on the window → a wave from there and the water-drop sound
@@ -289,6 +298,14 @@ export function DottedTerminal({
         L.pass++
       }
     }
+    // Move the tags round their orbits
+    const pos = u.uChipPos.value as Vector3[]
+    liveChips.current = shape.chips.map((c, i) => {
+      const o = orbitChip(i, shape.chips.length, clock.elapsedTime)
+      pos[i].set(o.x, o.y, o.z)
+      return { ...c, x: o.x, y: o.y, z: o.z }
+    })
+
     // Each command lights up its tags as its output appears; the glow fades over a couple of seconds
     const hot = u.uHot.value as number[]
     for (let i = 0; i < hot.length; i++) hot[i] *= Math.exp(-0.9 * dt)
@@ -331,6 +348,7 @@ export function DottedTerminal({
               <bufferAttribute attach="attributes-aAppear" args={[shape.appear, 1]} />
               <bufferAttribute attach="attributes-aTint" args={[shape.accent, 1]} />
               <bufferAttribute attach="attributes-aChip" args={[shape.chip, 1]} />
+              <bufferAttribute attach="attributes-aCenter" args={[shape.center, 3]} />
             </bufferGeometry>
           </points>
         )}
