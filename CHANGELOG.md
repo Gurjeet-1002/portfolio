@@ -4,6 +4,21 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Journey map: tall vertical zigzag, revealed one stop per scroll
+Requested by the user:
+- **Right column holds only the map.** Stack and Projects are hidden on chapters that have a journey map, so the slide isn't crowded (`ChapterInfo.tsx`). The map card keeps its tilt, hover and draw-in animation.
+- **The map is longer.** It is now a tall board (310 × 470) where the path zigzags **down**: left, right, left, right. Each stop's label sits on its outer side. After NST the road carries on downwards as an orange dotted line with "…".
+- **The open map reveals as you scroll** (`reveal` mode in `MapBoard`):
+  - at first only the starting point (Born, 2008) and a faint hint of the road ahead are shown;
+  - each scroll sends the orange line down to the next stop, which then fades in, lights up and pulses, while the next stretch of road appears faintly;
+  - "…" shows only once NST is reached;
+  - scrolling back hides the stops again.
+- The big map in the panel fills the panel's height, with the story card beside it.
+
+Verified in the browser at 1440×810: the right column shows only the map, and the panel starts with just Born. Scrolling reveals the stops one at a time down to 08 / 08 NST, and all labels fit on the board.
+
+---
+
 ## 2026-12-21 — JOURNEY: a tilted journey map that opens and walks stop by stop
 Requested by the user: replace the "What I did" list with a small map lying tilted in 3D, with a zigzag path from 2008. Clicking it opens a panel (left side, since the slide's own column is on the right), and each scroll walks the line on to the next checkpoint.
 - **Content (`content.ts`):** a new `Stop` type and `stops` on the JOURNEY chapter, replacing `did`. The eight stops are: Born (2008) · CBSE 10th (92%) · CBSE 12th (88%) · Python (certified) · JEE Main (maths 93) · NSAT (cracked) · Sonipat (left home) · NST (now · 1st year). Each has a one-line story for the panel.
