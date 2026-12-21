@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { resume, site } from '../content'
+import { playPanelClose, playPanelOpen } from '../sound/sound'
 import { Highlighted, ScrambleText } from './HeroBits'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -14,6 +15,16 @@ const CONTENT_AT = 1.0
  * Closing (✕, Esc or a click outside) plays it backwards and the portrait gathers again.
  */
 export function ResumePanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+  // The opening and closing sounds (silent if the visitor entered without sound).
+  // Only on a real change, never on the first render.
+  const wasOpen = useRef(open)
+  useEffect(() => {
+    if (open === wasOpen.current) return
+    wasOpen.current = open
+    if (open) playPanelOpen()
+    else playPanelClose()
+  }, [open])
+
   // While open: no page scrolling behind it, and Esc closes it.
   useEffect(() => {
     if (!open) return

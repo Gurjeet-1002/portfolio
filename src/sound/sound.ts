@@ -104,3 +104,120 @@ export function playRipple(pan = 0) {
   noise.start(t)
   noise.stop(t + 1.6)
 }
+
+/* ---------- Resume panel: opening and closing a digital notebook ---------- */
+
+/** A short burst of white noise, made once and reused. */
+let noiseBuffer: AudioBuffer | null = null
+function noise(ac: AudioContext) {
+  if (!noiseBuffer) {
+    noiseBuffer = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate)
+    const d = noiseBuffer.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  }
+  const src = ac.createBufferSource()
+  src.buffer = noiseBuffer
+  return src
+}
+
+/** Filtered noise whose filter slides from `from` to `to` Hz: a whoosh, a swish or a page swell. */
+function sweep(
+  ac: AudioContext,
+  out: AudioNode,
+  at: number,
+  length: number,
+  type: BiquadFilterType,
+  from: number,
+  to: number,
+  volume: number,
+  q = 1.2,
+) {
+  const src = noise(ac)
+  const filter = ac.createBiquadFilter()
+  filter.type = type
+  filter.Q.value = q
+  filter.frequency.setValueAtTime(from, at)
+  filter.frequency.exponentialRampToValueAtTime(to, at + length)
+  const g = ac.createGain()
+  g.gain.setValueAtTime(0.0001, at)
+  g.gain.exponentialRampToValueAtTime(volume, at + length * 0.35)
+  g.gain.exponentialRampToValueAtTime(0.0001, at + length)
+  src.connect(filter).connect(g).connect(out)
+  src.start(at, Math.random())
+  src.stop(at + length + 0.05)
+}
+
+/** A tone gliding from one pitch to another, with a soft attack and release. */
+function glide(
+  ac: AudioContext,
+  out: AudioNode,
+  at: number,
+  length: number,
+  type: OscillatorType,
+  from: number,
+  to: number,
+  volume: number,
+) {
+  const osc = ac.createOscillator()
+  osc.type = type
+  osc.frequency.setValueAtTime(from, at)
+  osc.frequency.exponentialRampToValueAtTime(to, at + length)
+  const g = ac.createGain()
+  g.gain.setValueAtTime(0.0001, at)
+  g.gain.exponentialRampToValueAtTime(volume, at + Math.min(0.04, length * 0.3))
+  g.gain.exponentialRampToValueAtTime(0.0001, at + length)
+  osc.connect(g).connect(out)
+  osc.start(at)
+  osc.stop(at + length + 0.05)
+}
+
+/** A short bell-like ping, for the "ready" chime. */
+function ping(ac: AudioContext, out: AudioNode, at: number, freq: number, volume: number) {
+  glide(ac, out, at, 0.5, 'sine', freq, freq, volume)
+  glide(ac, out, at, 0.25, 'triangle', freq * 2, freq * 2, volume * 0.25) // a little sparkle on top
+}
+
+function panelOut(ac: AudioContext, volume: number) {
+  const out = ac.createGain()
+  out.gain.value = volume
+  out.connect(ac.destination)
+  return out
+}
+
+/**
+ * Resume opens, timed to the panel's animation (ResumePanel.tsx):
+ * 0.00 s  the portrait blasts apart: a rising whoosh
+ * 0.15 s  the orange line stretches across: a power-on tone sliding up
+ * 0.53 s  the line splits open: a crisp page snap, then the page unfolding (a brightening swell)
+ * 1.00 s  the content appears: a three-note "ready" chime, like a digital notebook switching on
+ */
+export function playPanelOpen() {
+  const ac = audio()
+  if (!ac) return
+  const t = ac.currentTime + 0.01
+  const out = panelOut(ac, 0.5)
+
+  sweep(ac, out, t, 0.6, 'bandpass', 350, 2600, 0.5)
+  glide(ac, out, t + 0.15, 0.42, 'sine', 180, 880, 0.12)
+  sweep(ac, out, t + 0.53, 0.09, 'highpass', 2500, 5000, 0.45, 0.7)
+  sweep(ac, out, t + 0.55, 0.65, 'lowpass', 700, 6000, 0.18, 0.6)
+  // E6, G#6, B6: a bright major arpeggio
+  ping(ac, out, t + 1.0, 1318.5, 0.09)
+  ping(ac, out, t + 1.08, 1661.2, 0.08)
+  ping(ac, out, t + 1.16, 1975.5, 0.08)
+}
+
+/**
+ * Resume closes (0.75 s): the same sounds backwards. A falling whoosh and a tone sliding down
+ * as the panel folds into a line, then a soft low "tock" as it shrinks to a dot and is gone.
+ */
+export function playPanelClose() {
+  const ac = audio()
+  if (!ac) return
+  const t = ac.currentTime + 0.01
+  const out = panelOut(ac, 0.5)
+
+  sweep(ac, out, t, 0.6, 'bandpass', 2600, 300, 0.45)
+  glide(ac, out, t + 0.1, 0.55, 'sine', 880, 160, 0.11)
+  glide(ac, out, t + 0.68, 0.12, 'sine', 320, 140, 0.25)
+}
