@@ -4,6 +4,42 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Third project: DSA Visualizer, on the PROJECTS slide
+Requested by the user: build the third project as a website, push it as its own repo, and add it to the portfolio like the other two.
+
+**The project** (repo Gurjeet-1002/dsa-visualizer, live at https://gurjeet-1002.github.io/dsa-visualizer/):
+- Built from Gurjeet's own DSA practice in Python:
+  - five sorts: selection, bubble, insertion, merge, and quick with the first number as the pivot;
+  - three array problems: remove duplicates (two pointers), rotate by k (three reversals), move zeros.
+- Each algorithm runs once and records every step. The player can then go forwards or backwards at any speed, or jump to any step with the slider (keys: Space, ← →, Home).
+- What you see at each step:
+  - bars coloured for compare, swap, write, pivot and done;
+  - pointers (i, j, low, high, min…) under the bars;
+  - helper lists (merge's result, insertion's key, the zeros temp list);
+  - a sentence explaining the step;
+  - the running line of the Python highlighted;
+  - live counts of comparisons and swaps.
+- Each algorithm also shows its best, average and worst time, space and stability.
+- You can type your own numbers, change the size, and turn on sound.
+- **The race:** all five sorts on the same numbers (random, nearly sorted, reversed or few unique). Each gets the same number of operations per tick.
+- **Side by side:** a table of every algorithm's complexity, with real operation counts on 30 numbers.
+- Checked:
+  - every algorithm on 300 random arrays, all correct;
+  - in the browser, with no console errors and no sideways scroll on a phone.
+
+**In the portfolio:**
+- DSA Visualizer is the third showcase card on slide 5 and opens as Project · 03, with 6 screenshots taken from the live site in `public/projects/dsa-visualizer/`:
+  1. overview
+  2. quick sort
+  3. merge sort
+  4. the race
+  5. rotate by k
+  6. the comparison table
+- The three cards now sit in one row of three, with the badge shortened to "3D ↗".
+- The slide's summary, description, highlights and stack now cover all three projects.
+
+---
+
 ## 2026-12-21 — Codeforces Tracker: an interactive rating chart, and a new screenshot
 Requested by the user: with only one contest, the rating graph looked too simple, so make it richer and interactive.
 
