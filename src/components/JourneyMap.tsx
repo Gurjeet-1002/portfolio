@@ -5,29 +5,22 @@ import { playMapStep } from '../sound/sound'
 import { CONTENT_AT, EASE, PopPanel, Rise } from './PopPanel'
 
 /**
- * The journey as a little map: a square board lying tilted like a map on a table, with a path that
- * zigzags across it (left to right, down, right to left, down...) and a stop at every corner.
- * - On the JOURNEY slide it sits on the right as a small card; its path draws itself when the slide opens.
- * - Click it and it opens in a panel on the left. There, every scroll (or arrow key, or swipe) walks
- *   the path to the next stop: the orange line grows to it, the stop lights up, its story appears,
- *   and a note plays, one step higher each stop.
+ * The journey as a little map: a tall board lying tilted like a map on a table, with a path that
+ * zigzags down it (left, right, left, right...) and a stop at every corner.
+ * - On the JOURNEY slide it sits on the right as a card; its whole path draws itself when the slide opens.
+ * - Click it and it opens in a panel on the left. There only the starting point is shown at first;
+ *   every scroll (or arrow key, or swipe) sends the orange line down to the next stop, which then
+ *   appears, lights up and tells its story, with a note one step higher each stop.
  */
 
-// The board is 300 × 210. The stops, in order, snake across it.
-const W = 300
-const H = 210
-const POINTS: [number, number][] = [
-  [40, 40],
-  [150, 40],
-  [260, 40],
-  [260, 105],
-  [150, 105],
-  [40, 105],
-  [40, 170],
-  [150, 170],
-]
-// After the last stop the road carries on, still to be walked
-const OPEN_END: [number, number] = [272, 170]
+// The board is 310 × 470. The stops zigzag down it, labels on the outer side of each dot.
+const W = 310
+const H = 470
+const LEFT_X = 108
+const RIGHT_X = 200
+const POINTS: [number, number][] = Array.from({ length: 8 }, (_, i) => [i % 2 === 0 ? LEFT_X : RIGHT_X, 45 + i * 52])
+// After the last stop the road carries on downwards, still to be walked
+const OPEN_END: [number, number] = [LEFT_X + 10, H - 22]
 
 /** Distance along the path to each stop. */
 const ALONG = POINTS.reduce<number[]>((acc, p, i) => {
@@ -37,51 +30,74 @@ const ALONG = POINTS.reduce<number[]>((acc, p, i) => {
 }, [])
 const TOTAL = ALONG[ALONG.length - 1]
 const PATH = 'M ' + POINTS.map(([x, y]) => `${x} ${y}`).join(' L ')
+const LAST = POINTS.length - 1
 
-/** Labels sit above the stops on the top row and below them on the others, so they never cross the path. */
-const labelBelow = (i: number) => POINTS[i][1] > 40
+const isLeft = (i: number) => POINTS[i][0] === LEFT_X
 
 function MapBoard({
   stops,
   reached,
   big,
+  reveal,
   onPick,
+  className = 'block h-auto w-full',
 }: {
   stops: Stop[]
   /** The last stop reached (the line is drawn up to it); -1 = nothing yet */
   reached: number
   big?: boolean
+  /** Hide what hasn't been reached yet: only the stops walked so far, and a hint of the road ahead */
+  reveal?: boolean
   onPick?: (i: number) => void
+  className?: string
 }) {
-  const drawn = reached < 0 ? 0 : ALONG[Math.min(reached, POINTS.length - 1)]
-  const titleSize = big ? 11 : 9.5
-  const noteSize = big ? 9 : 8
+  const drawn = reached < 0 ? 0 : ALONG[Math.min(reached, LAST)]
+  const titleSize = big ? 13 : 11
+  const noteSize = big ? 9.5 : 8.5
+  const id = big ? 'big' : 'small'
+  // In reveal mode a stop appears once the line has nearly reached it
+  const shown = (i: number) => !reveal || i <= reached
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full overflow-visible">
+    <svg viewBox={`0 0 ${W} ${H}`} className={`overflow-visible ${className}`}>
       {/* The board: a faint grid in a frame, like the room around it */}
       <defs>
-        <pattern id={big ? 'grid-big' : 'grid'} width="15" height="15" patternUnits="userSpaceOnUse">
+        <pattern id={`grid-${id}`} width="15" height="15" patternUnits="userSpaceOnUse">
           <path d="M 15 0 L 0 0 0 15" fill="none" stroke="rgba(242,242,240,0.07)" strokeWidth="0.6" />
         </pattern>
-        <filter id={big ? 'glow-big' : 'glow'} x="-50%" y="-50%" width="200%" height="200%">
+        <filter id={`glow-${id}`} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="3" />
         </filter>
       </defs>
-      <rect x="1" y="1" width={W - 2} height={H - 2} rx="6" fill="rgba(11,11,12,0.85)" stroke="rgba(242,242,240,0.18)" />
-      <rect x="1" y="1" width={W - 2} height={H - 2} rx="6" fill={`url(#${big ? 'grid-big' : 'grid'})`} />
-      {/* The whole road, faint and dotted: the way the path goes */}
-      <path d={PATH} fill="none" stroke="rgba(242,242,240,0.22)" strokeWidth="1.2" strokeDasharray="2 4" strokeLinecap="round" />
+      <rect x="1" y="1" width={W - 2} height={H - 2} rx="8" fill="rgba(11,11,12,0.85)" stroke="rgba(242,242,240,0.18)" />
+      <rect x="1" y="1" width={W - 2} height={H - 2} rx="8" fill={`url(#grid-${id})`} />
+
+      {/* The road, faint and dotted. In reveal mode only the next stretch shows: a hint of where it goes. */}
+      {POINTS.slice(0, -1).map(([x, y], i) => (
+        <path
+          key={i}
+          d={`M ${x} ${y} L ${POINTS[i + 1][0]} ${POINTS[i + 1][1]}`}
+          fill="none"
+          stroke="rgba(242,242,240,0.25)"
+          strokeWidth="1.2"
+          strokeDasharray="2 4"
+          strokeLinecap="round"
+          opacity={!reveal || i <= reached ? 1 : 0}
+          style={{ transition: 'opacity 0.6s ease 0.5s' }}
+        />
+      ))}
       {/* ...and on past the last stop: still being written */}
-      <path
-        d={`M ${POINTS[POINTS.length - 1].join(' ')} L ${OPEN_END.join(' ')}`}
-        fill="none"
-        stroke="rgba(255,91,31,0.45)"
-        strokeWidth="1.2"
-        strokeDasharray="2 4"
-      />
-      <text x={OPEN_END[0] + 4} y={OPEN_END[1] + 3} fontSize="10" fill="#ff5b1f">
-        …
-      </text>
+      <g opacity={!reveal || reached >= LAST ? 1 : 0} style={{ transition: 'opacity 0.6s ease 0.6s' }}>
+        <path
+          d={`M ${POINTS[LAST].join(' ')} L ${OPEN_END.join(' ')}`}
+          fill="none"
+          stroke="rgba(255,91,31,0.5)"
+          strokeWidth="1.2"
+          strokeDasharray="2 4"
+        />
+        <text x={OPEN_END[0] + 5} y={OPEN_END[1] + 4} fontSize="12" fill="#ff5b1f">
+          …
+        </text>
+      </g>
 
       {/* The walked road: orange, growing stop by stop. A blurred copy under it makes it glow. */}
       {[true, false].map((isGlow) => (
@@ -94,7 +110,7 @@ function MapBoard({
           strokeLinecap="round"
           strokeLinejoin="round"
           opacity={isGlow ? 0.55 : 1}
-          filter={isGlow ? `url(#${big ? 'glow-big' : 'glow'})` : undefined}
+          filter={isGlow ? `url(#glow-${id})` : undefined}
           strokeDasharray={TOTAL}
           strokeDashoffset={TOTAL - drawn}
           style={{ transition: 'stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1)' }}
@@ -105,35 +121,41 @@ function MapBoard({
       {POINTS.map(([x, y], i) => {
         const done = i <= reached
         const here = i === reached
-        const below = labelBelow(i)
+        const left = isLeft(i)
+        const lx = left ? x - 14 : x + 14
+        const visible = shown(i)
         return (
           <g
             key={i}
-            onClick={onPick ? () => onPick(i) : undefined}
-            style={{ cursor: onPick ? 'pointer' : undefined }}
+            onClick={onPick && visible ? () => onPick(i) : undefined}
+            opacity={visible ? 1 : 0}
+            style={{
+              cursor: onPick && visible ? 'pointer' : undefined,
+              transition: 'opacity 0.5s ease 0.45s',
+            }}
           >
             {/* the current stop pulses */}
             {here && (
               <circle cx={x} cy={y} r="5" fill="none" stroke="#ff5b1f" strokeWidth="1">
-                <animate attributeName="r" from="5" to="15" dur="1.6s" repeatCount="indefinite" />
+                <animate attributeName="r" from="5" to="16" dur="1.6s" repeatCount="indefinite" />
                 <animate attributeName="opacity" from="0.9" to="0" dur="1.6s" repeatCount="indefinite" />
               </circle>
             )}
             {/* a bigger invisible target, easier to click */}
-            {onPick && <circle cx={x} cy={y} r="14" fill="transparent" />}
+            {onPick && <circle cx={x} cy={y} r="16" fill="transparent" />}
             <circle
               cx={x}
               cy={y}
-              r={here ? 5.5 : 4}
+              r={here ? 6 : 4.5}
               fill={done ? '#ff5b1f' : '#0b0b0c'}
               stroke={done ? '#ff5b1f' : 'rgba(242,242,240,0.55)'}
               strokeWidth="1.2"
               style={{ transition: 'all 0.5s ease' }}
             />
             <text
-              x={x}
-              y={below ? y + 17 : y - 15}
-              textAnchor="middle"
+              x={lx}
+              y={y - 1}
+              textAnchor={left ? 'end' : 'start'}
               fontSize={titleSize}
               fill={done ? '#f2f2f0' : 'rgba(242,242,240,0.45)'}
               fontFamily="Inter Tight Variable, system-ui, sans-serif"
@@ -143,9 +165,9 @@ function MapBoard({
               {stops[i]?.title}
             </text>
             <text
-              x={x}
-              y={below ? y + 17 + noteSize + 2 : y - 15 + noteSize + 2}
-              textAnchor="middle"
+              x={lx}
+              y={y + noteSize + 2}
+              textAnchor={left ? 'end' : 'start'}
               fontSize={noteSize}
               fill={done ? '#ff5b1f' : 'rgba(242,242,240,0.3)'}
               fontFamily="JetBrains Mono Variable, monospace"
@@ -280,12 +302,13 @@ export function JourneyMapPanel({ open, onClose, stops }: { open: boolean; onClo
           <p className="mt-2 font-mono text-[11px] text-[#f2f2f0]/50">Scroll to walk the path · or use ← → · click a stop</p>
         </Rise>
 
-        <div className="mt-4 grid min-h-0 flex-1 items-center gap-8 lg:grid-cols-[1.5fr_1fr]">
+        <div className="mt-4 grid min-h-0 flex-1 items-center gap-10 lg:grid-cols-[auto_1fr]">
           {/* The big map, gently tilted, rising a little on hover */}
-          <Rise i={1} className="[perspective:1200px]">
-            <div className="origin-bottom [transform:rotateX(22deg)_rotateZ(-3deg)]">
-              <div className="mx-auto max-w-[36rem] rounded-lg shadow-[0_30px_60px_rgba(0,0,0,0.6)]">
-                <MapBoard stops={stops} reached={step} big onPick={go} />
+          <Rise i={1} className="h-full min-h-0 [perspective:1400px]">
+            <div className="h-full origin-bottom [transform:rotateX(16deg)_rotateZ(-2deg)]">
+              <div className="mx-auto h-full w-fit rounded-lg shadow-[0_30px_60px_rgba(0,0,0,0.6)]">
+                {/* Only the start shows at first; each step reveals the next stop */}
+                <MapBoard stops={stops} reached={step} big reveal onPick={go} className="block h-full w-auto" />
               </div>
             </div>
           </Rise>

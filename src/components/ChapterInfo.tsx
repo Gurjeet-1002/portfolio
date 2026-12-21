@@ -136,7 +136,7 @@ function ContactText({ chapter }: { chapter: Chapter }) {
 
 function RightColumn({ chapter, onOpenMap }: { chapter: Chapter; onOpenMap: () => void }) {
   return (
-    <div className="pointer-events-auto absolute top-[14vh] right-5 hidden w-[18rem] text-[13px] leading-snug lg:block md:right-6">
+    <div className="pointer-events-auto absolute top-[13vh] right-5 hidden w-[18rem] text-[13px] leading-snug lg:block md:right-8">
       {/* A journey map (click to open it) when the chapter has stops, otherwise the "What I did" list */}
       {chapter.stops ? (
         <JourneyMapCard stops={chapter.stops} onOpen={onOpenMap} />
@@ -154,7 +154,8 @@ function RightColumn({ chapter, onOpenMap }: { chapter: Chapter; onOpenMap: () =
         </>
       )}
 
-      {chapter.stack && (
+      {/* With a journey map the column holds only the map, so the slide stays uncluttered */}
+      {!chapter.stops && chapter.stack && (
         <>
           <p className="mt-6 font-mono text-[10px] text-muted">Stack</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -167,7 +168,7 @@ function RightColumn({ chapter, onOpenMap }: { chapter: Chapter; onOpenMap: () =
         </>
       )}
 
-      {chapter.projects && (
+      {!chapter.stops && chapter.projects && (
         <>
           <p className="mt-6 font-mono text-[10px] text-muted">Projects</p>
           <ul className="mt-2 space-y-1">
