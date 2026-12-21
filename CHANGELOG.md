@@ -4,6 +4,28 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Fixed the Safari black screen (the real cause)
+The user sent a screen recording (Safari, live site). Hackathon certificates opened fine. Then on Tech stack they clicked "Certificate in Core Python ↗", and about a second later the whole page went black (text, panel, everything) and stayed black. Even the tab's sound indicator disappeared, so Safari's page crashed outright; the 3D didn't just stop.
+
+**Cause:** every dotted scene sizes its dots as `size / distance from the camera`.
+- Opening a pop-up makes the slide's dots burst outward, and on Tech stack the terminal sits close to the camera. Some dots flew almost into the lens, where the distance is close to zero, so their size shot up to hundreds of pixels.
+- Thousands of huge glowing dots stacked on top of each other made one frame far too heavy for the graphics chip.
+- Safari draws the whole page on the graphics chip, so it reset it and the entire page went black. Chrome is more forgiving, which is why it didn't show in testing.
+
+**Fix, in all six dotted scenes** (portrait, Journey, Tech stack, Hackathons, Projects, Connect):
+- **Dot size is capped** at 0.75 × the normal dot scale. It scales with the screen, so big monitors look the same, and normal dots are well under it.
+- **The camera distance used for sizing** is never less than 2.
+- **Dots more than 90 % blown away**, which are almost invisible by then, aren't drawn at all.
+- This adds to the earlier safety measures: the 3D freezes behind pop-ups, the canvas restarts if the browser drops it, and the certificate has a loader, retries and a fallback link.
+
+**Checked:**
+- Every slide looks the same as before.
+- Clicked the right-column "Certificate in Core Python" link as in the video. Mid-burst (0.4 s) and settled, the certificate shows, and it showed in all 6 quick open/close tests after that.
+- No shader or console errors.
+- Couldn't run Safari itself from the test browser.
+
+---
+
 ## 2026-12-21 — Certificate pop-up made reliable on any laptop
 Reported by the user: the Core Python certificate still sometimes doesn't load, and sometimes the whole screen goes black, even though the frame rate is fine. They asked for a strict fix for every kind of PC.
 
