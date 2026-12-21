@@ -4,6 +4,27 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-21 — Codeforces Tracker: an interactive rating chart, and a new screenshot
+Requested by the user: with only one contest, the rating graph looked too simple, so make it richer and interactive.
+
+**In the tracker** (its own repo; live within a minute of each push):
+- **Every solved problem** is now a dot on the chart, placed at the day it was solved and its difficulty, in its rank colour. That's 85 points for Gurjeet even with one contest.
+- **Average difficulty of the last 10 solves** is drawn as a glowing orange trend line with a soft area under it.
+- **Contest rating** stays on top, with each point labelled with its rating and change when there are only a few.
+- **Goal:** a dashed line at the next rank, choosing from the three ranks above. A progress bar under the chart shows the points to go, e.g. 398 → Pupil 1200, 802 to go.
+- **Interactive:**
+  - switch each layer on or off;
+  - zoom to All, 1Y, 6M, 3M or 1M ("nothing in this range" when it's empty);
+  - hover anywhere for a crosshair with date and rating pills;
+  - hover a point for its tooltip (problem, rating, date, tags; or contest, rank, change), and click it to open it on Codeforces.
+- Dots shrink as the count grows, so a profile with thousands of solves stays readable (checked on tourist: 2,788 solves, 311 contests).
+
+**In the portfolio:**
+- The tracker's Rating screenshot was recaptured from the live site with the crosshair and a tooltip showing.
+- Its caption and the "What it does" line describe the interactive chart.
+
+---
+
 ## 2026-12-21 — Second project: Codeforces Tracker, on the PROJECTS slide
 Requested by the user: build the Codeforces project, push it as its own repo, and add it to the portfolio like the first one.
 
