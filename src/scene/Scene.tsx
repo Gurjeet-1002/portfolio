@@ -37,7 +37,9 @@ function CameraRig() {
     o.height += (5.6 + pointer.y * 1.2 + Math.sin(t * 0.23) * 0.18 - o.height) * k
     o.distance += (Math.min(55, Math.max(20, 34 / aspect)) - o.distance) * k
     camera.position.set(Math.sin(o.yaw) * o.distance, o.height, Math.cos(o.yaw) * o.distance)
-    camera.lookAt(LOOK_AT)
+    // on tall (phone) screens, aim higher: the stage sits lower, clear of the text above it
+    const tall = Math.min(1, Math.max(0, (1 - aspect) / 0.5))
+    camera.lookAt(LOOK_AT.x, LOOK_AT.y + tall * 6.5, LOOK_AT.z)
   })
   return null
 }

@@ -29,10 +29,13 @@ export function ChapterInfo({ chapter, next, onNext, onResume, onOpenMap, onOpen
       <motion.div key={chapter.id} className="absolute inset-0" {...fade}>
         {/* The text column is a little narrower beside the TECH STACK terminal, so it never runs under it */}
         <div
-          className={`pointer-events-auto absolute top-[14vh] left-5 md:left-6 ${chapter.dots === 'terminal' || chapter.dots === 'hackathon' || chapter.dots === 'projects' || chapter.dots === 'connect' ? 'max-w-[24rem]' : 'max-w-[29rem]'}`}
+          className={`pointer-events-auto absolute top-[11vh] right-5 left-5 md:top-[14vh] md:right-auto md:left-6 ${chapter.dots === 'terminal' || chapter.dots === 'hackathon' || chapter.dots === 'projects' || chapter.dots === 'connect' ? 'max-w-[24rem]' : 'max-w-[29rem]'}`}
         >
           {chapter.kind === 'intro' && <IntroText onStart={onNext} onResume={onResume} />}
           {chapter.kind === 'chapter' && <ChapterText chapter={chapter} />}
+          {chapter.kind === 'chapter' && (
+            <SmallScreenExtras chapter={chapter} onOpenMap={onOpenMap} onOpenCert={onOpenCert} onOpenProject={onOpenProject} />
+          )}
           {chapter.kind === 'contact' && <ContactText chapter={chapter} />}
         </div>
 
@@ -61,12 +64,12 @@ function IntroText({ onStart, onResume }: { onStart: () => void; onResume: () =>
       </h1>
 
       <Appear delay={0.6}>
-        <p className="mt-5 text-[15px] leading-relaxed text-fg/75 md:text-base">
+        <p className="mt-3 text-[13px] leading-relaxed text-fg/75 md:mt-5 md:text-base">
           <Highlighted text={site.intro} />
         </p>
       </Appear>
 
-      <Appear delay={0.75} className="mt-6 flex items-center gap-4">
+      <Appear delay={0.75} className="mt-4 flex items-center gap-4 md:mt-6">
         <MagneticButton
           onClick={onStart}
           className="group flex cursor-pointer items-center gap-2 rounded-full bg-fg py-2 pr-2 pl-4 text-xs font-medium text-bg"
@@ -89,7 +92,7 @@ function IntroText({ onStart, onResume }: { onStart: () => void; onResume: () =>
         </button>
       </Appear>
 
-      <Appear delay={0.95} className="mt-9 grid max-w-[22rem] grid-cols-3 border-t border-line pt-4">
+      <Appear delay={0.95} className="mt-4 grid max-w-[22rem] grid-cols-3 border-t border-line pt-3 md:mt-9 md:pt-4">
         {site.stats.map((s, i) => (
           <div key={s.label}>
             <p className="text-2xl font-medium tabular-nums">
@@ -126,8 +129,9 @@ function ChapterText({ chapter }: { chapter: Chapter }) {
         {chapter.headlineIcon === 'code' && <CodeSymbol />}
       </h2>
       <p className="mt-2 font-mono text-[11px] text-muted">{chapter.role}</p>
-      <p className="mt-5 text-lg leading-snug font-medium">{chapter.summary}</p>
-      <p className="mt-3 text-[13px] leading-relaxed text-fg/75 md:text-sm">
+      <p className="mt-3 text-base leading-snug font-medium md:mt-5 md:text-lg">{chapter.summary}</p>
+      {/* cut to three lines on phones, so it never runs into the 3D letters */}
+      <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-fg/75 md:mt-3 md:line-clamp-none md:text-sm">
         {chapter.description && <Highlighted text={chapter.description} />}
       </p>
     </>
@@ -305,6 +309,51 @@ function ContactRow({ contact: c }: { contact: Contact }) {
   )
 }
 
+/**
+ * Phones, tablets and narrow windows have no room for the right column, so what it opens (the
+ * projects, the certificates and the journey map) sits under the text instead.
+ */
+function SmallScreenExtras({
+  chapter,
+  onOpenMap,
+  onOpenCert,
+  onOpenProject,
+}: {
+  chapter: Chapter
+  onOpenMap: () => void
+  onOpenCert: (cert: Certificate) => void
+  onOpenProject: (project: Project) => void
+}) {
+  const pill =
+    'cursor-pointer rounded-full border border-accent/60 bg-bg/60 px-3.5 py-2 text-left text-xs font-medium transition-colors hover:bg-accent hover:text-[#0b0b0c]'
+  const shown = chapter.stops ? [] : (chapter.projects?.filter((p) => p.showcase) ?? [])
+  return (
+    <div className="mt-3 lg:hidden">
+      {chapter.stops && (
+        <button onClick={onOpenMap} className={pill}>
+          Open the journey map ↗
+        </button>
+      )}
+      {chapter.certificates && (
+        <div className="flex flex-wrap gap-2">
+          {chapter.certificates.map((c) => (
+            <button key={c.name} onClick={() => onOpenCert(c)} className={pill}>
+              {c.name} ↗
+            </button>
+          ))}
+        </div>
+      )}
+      {shown.length > 0 && (
+        <div className="grid grid-cols-4 gap-2">
+          {shown.map((p) => (
+            <ProjectCard key={p.name} project={p} onOpen={() => onOpenProject(p)} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function RightColumn({
   chapter,
   onOpenMap,
@@ -359,25 +408,26 @@ function RightColumn({
               .map((p) => (
                 <ProjectCard key={p.name} project={p} onOpen={() => onOpenProject(p)} />
               ))}
+            {/* the plain links fill the rest of the cards' last row, so the column stays short */}
+            <ul className="col-span-2 mt-2.5 space-y-1 self-center">
+              {chapter.projects.filter((p) => !p.showcase).map((p) => (
+                <li key={p.name} className="flex items-center gap-2">
+                  <span className="text-muted">–</span>
+                  <a
+                    href={p.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2 transition-colors hover:text-accent"
+                  >
+                    {p.name}
+                  </a>
+                  {p.hasCase && (
+                    <span className="rounded-sm border border-line px-1 font-mono text-[9px]">case</span>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-2 space-y-1">
-            {chapter.projects.filter((p) => !p.showcase).map((p) => (
-              <li key={p.name} className="flex items-center gap-2">
-                <span className="text-muted">–</span>
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline underline-offset-2 transition-colors hover:text-accent"
-                >
-                  {p.name}
-                </a>
-                {p.hasCase && (
-                  <span className="rounded-sm border border-line px-1 font-mono text-[9px]">case</span>
-                )}
-              </li>
-            ))}
-          </ul>
         </>
       )}
 
@@ -461,7 +511,8 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
           {project.name}
         </p>
       </motion.button>
-      <p className="mt-1 flex gap-2.5 font-mono text-[10px]">
+      {/* (in the small-screen row there is no room: the pop-up has both links) */}
+      <p className="mt-1 hidden gap-2.5 font-mono text-[10px] lg:flex">
         <a href={project.showcase!.live} target="_blank" rel="noreferrer" className="text-accent hover:underline">
           Live ↗
         </a>
