@@ -534,6 +534,7 @@ export const chapters: Chapter[] = [
             { label: 'Demo video', image: asset('projects/print-queue/demo.jpg'), video: asset('projects/print-queue/demo.mp4'), caption: 'The whole story in 88 seconds, with sound. Click the card to play it.' },
             { label: 'Dashboard', image: asset('projects/print-queue/dashboard.jpg'), caption: 'The shopkeeper’s dashboard: every order by stage, with call, WhatsApp and chat. Sample orders; there is a live demo to try.' },
             { label: 'Tracking', image: asset('projects/print-queue/tracking.jpg'), caption: 'On the customer’s phone: follow token #25, message the shop, and see every order in one list.' },
+            { label: 'Shop poster', image: asset('projects/print-queue/poster.jpg'), caption: 'The poster at the counter. Scan it with your phone to see the order page; an order you submit there is real.' },
             { label: 'The problem', image: asset('projects/print-queue/problem.jpg'), caption: 'Why I built it: dozens of chats, and every file is called document.pdf. A scene from the video.' },
           ],
         },
