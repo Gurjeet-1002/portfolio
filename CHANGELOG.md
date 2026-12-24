@@ -4,6 +4,13 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-24 — Demo dashboard for interviewers
+The Print Queue pop-up has a new box, **"Try the shopkeeper's dashboard"**, which opens https://gurjeet-print-queue.netlify.app/demo. It needs no login and uses invented orders. Any project can have one (`tryIt` in `src/content.ts`).
+- "Watch the demo" is now "Watch the video", so the two aren't confused.
+- The README links to the demo too.
+
+---
+
 ## 2026-12-24 — Print Queue added; projects and certificates now open on phones
 **New project: Print Queue** (fourth card on the Projects slide), with the same card, 3D pop-up, animations and sounds as the others.
 - Five screens in the pop-up: order page, demo video, dashboard, tracking and the problem it solves (`public/projects/print-queue/`).
