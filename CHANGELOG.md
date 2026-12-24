@@ -4,6 +4,14 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-24 — Four projects on the resume, and a PDF to download
+- **The resume now lists all four projects** (Print Queue, Codeforces Tracker, DSA Visualizer, Global Health Insights), each with its links; Print Queue also links to the no-login demo.
+- **"Download PDF" button** at the top of the resume pop-up: one A4 page, plain and readable by application forms (`public/Gurjeet-Singh-Resume.pdf`).
+- The PDF is made from the same text as the pop-up (`src/content.ts`). After editing the resume, run `npm run resume` to remake it (`scripts/make-resume.mjs`, needs Google Chrome).
+- LinkedIn is left off the PDF until the real profile link replaces the search page.
+
+---
+
 ## 2026-12-24 — Print Queue's shop poster, with a QR to scan
 A sixth card in the Print Queue pop-up, **"Shop poster"**: the counter poster from the project's repo, with a large copy of its QR code beside it so a phone can scan it off the screen (`public/projects/print-queue/poster.jpg`). It opens the real order page, and the caption says so.
 
