@@ -30,7 +30,15 @@ export interface Showcase {
   live: string
   repo: string
   /** Screenshots (images in public/), shown as 3D cards */
-  shots: { label: string; image: string; caption: string }[]
+  shots: Shot[]
+}
+
+export interface Shot {
+  label: string
+  image: string
+  caption: string
+  /** A demo video (in public/): the card gets a play button, and it plays over the 3D stage */
+  video?: string
 }
 
 /** One stop on the journey map (JOURNEY slide). */
@@ -380,17 +388,17 @@ export const chapters: Chapter[] = [
     years: 'Projects',
     headlineIcon: 'code',
     role: 'Built, deployed and open source',
-    summary: 'Three projects, all live: health data, my Codeforces journey, and the algorithms I practise.',
+    summary: 'Four projects, all live: health data, my Codeforces journey, the algorithms I practise, and a print shop’s queue.',
     description:
-      '*Global Health Insights* turns my *pandas* analysis into a website with a live search, a podium and *hand-drawn SVG charts*. *Codeforces Tracker* pulls any profile from the *Codeforces API*: rating history, a year of activity, solves by difficulty and topic, and the weak topics to work on. *DSA Visualizer* plays my own *sorting algorithms* step by step, with the *Python* lighting up line by line. All three are plain *JavaScript*, live on *GitHub Pages*.',
+      '*Global Health Insights* turns my *pandas* analysis into a website with *hand-drawn SVG charts*. *Codeforces Tracker* pulls any profile from the *Codeforces API*. *DSA Visualizer* plays my own *sorting algorithms* as the *Python* lights up line by line. *Print Queue* swaps a print shop’s WhatsApp chaos for *tokens and a live dashboard*.',
     didLabel: 'Highlights',
     did: [
       'Live data from the Codeforces API, any handle',
-      'Sorting algorithms played step by step, with a race',
-      'pandas + numpy analysis exported for the web',
-      'Every chart drawn by hand in SVG, no library',
+      'Sorting algorithms, step by step',
+      'pandas analysis turned into a website',
+      'Print orders with live tracking and chat',
     ],
-    stack: ['Python', 'pandas', 'numpy', 'JavaScript', 'HTML', 'CSS', 'SVG', 'REST API', 'DSA', 'GitHub Pages'],
+    stack: ['Python', 'pandas', 'numpy', 'JavaScript', 'HTML', 'CSS', 'SVG', 'REST API', 'Supabase'],
     projects: [
       {
         name: 'Global Health Insights',
@@ -486,6 +494,40 @@ export const chapters: Chapter[] = [
             { label: 'Race', image: asset('projects/dsa-visualizer/race.jpg'), caption: 'All five sorts race on the same numbers. Merge and quick sort are already done.' },
             { label: 'Rotate by k', image: asset('projects/dsa-visualizer/rotate.jpg'), caption: 'Rotate by k with three reversals: left and right swap the ends and move inwards.' },
             { label: 'Compare', image: asset('projects/dsa-visualizer/compare.jpg'), caption: 'Every algorithm side by side: best, average and worst time, space, stability and real operation counts.' },
+          ],
+        },
+      },
+      {
+        name: 'Print Queue',
+        url: 'https://gurjeet-print-queue.netlify.app',
+        showcase: {
+          tagline: 'Send a PDF to the print shop, get a token. No WhatsApp.',
+          about:
+            'Print shops take orders on WhatsApp: files get mixed up, options are missing, private documents stay on the shop’s phone, and prints are wasted when nobody collects them. Here customers upload a PDF, see the price and get a token, and the shopkeeper runs every order from one live dashboard. I chose the problem, features and design direction and tested it; the code was written with Claude Code.',
+          features: [
+            'Order at the counter with a QR code, or from home with a link: no app, no account',
+            'A preview, the page count and the price before ordering',
+            'Track the order, chat with the shop, or cancel before printing starts',
+            'A live dashboard: New, Printing, Ready, with search and daily earnings',
+            'Alerts for new orders, even with the dashboard closed',
+            'A warning when a phone number has uncollected prints',
+            'Private by design: only the owner can open a PDF, and it’s deleted after collection',
+          ],
+          pipeline: [
+            { step: 'the customer', note: 'uploads a PDF, picks options, gets a token like #25' },
+            { step: 'Supabase', note: 'private storage; the database works out the price' },
+            { step: 'the dashboard', note: 'updates live: New → Printing → Ready → Collected' },
+            { step: 'the counter', note: 'pay, collect, and the PDF is deleted' },
+          ],
+          stack: ['JavaScript', 'HTML', 'CSS', 'Supabase', 'PostgreSQL', 'TypeScript', 'pdf.js', 'Web Push', 'Netlify'],
+          live: 'https://gurjeet-print-queue.netlify.app',
+          repo: 'https://github.com/Gurjeet-1002/print-queue',
+          shots: [
+            { label: 'Overview', image: asset('projects/print-queue/overview.jpg'), caption: 'The order page: a PDF chosen, its pages counted and its first sheet previewed.' },
+            { label: 'Demo video', image: asset('projects/print-queue/demo.jpg'), video: asset('projects/print-queue/demo.mp4'), caption: 'The whole story in 88 seconds, with sound. Click the card to play it.' },
+            { label: 'Dashboard', image: asset('projects/print-queue/dashboard.jpg'), caption: 'The shopkeeper’s dashboard: every order by stage, with call, WhatsApp and chat. Sample orders.' },
+            { label: 'Tracking', image: asset('projects/print-queue/tracking.jpg'), caption: 'On the customer’s phone: follow token #25, message the shop, and see every order in one list.' },
+            { label: 'The problem', image: asset('projects/print-queue/problem.jpg'), caption: 'Why I built it: dozens of chats, and every file is called document.pdf. A scene from the video.' },
           ],
         },
       },

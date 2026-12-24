@@ -1,4 +1,4 @@
-import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
 import type { Project } from '../content'
 import { playMapStep } from '../sound/sound'
@@ -20,6 +20,12 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
   const last = shots.length - 1
   const [active, setActive] = useState(0)
   const activeRef = useRef(0)
+  // The demo video, playing over the 3D stage. While it does, the keys and the wheel belong to it.
+  const [playing, setPlaying] = useState(false)
+  const playingRef = useRef(false)
+  playingRef.current = playing
+  const videoAt = shots.findIndex((s) => s.video)
+  const video = shots[videoAt]
   const lastTurn = useRef(0)
   const wheel = useRef(0)
   const touchX = useRef(0)
@@ -29,17 +35,34 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
       activeRef.current = 0
       setActive(0)
     }
+    setPlaying(false)
   }, [project])
 
   const go = (to: number) => {
     const next = Math.max(0, Math.min(last, to))
     if (next === activeRef.current) return
+    setPlaying(false)
     playMapStep(next * 2, next > activeRef.current ? 1 : -1)
     activeRef.current = next
     setActive(next)
   }
 
+  const stage = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const play = () => {
+    go(videoAt)
+    setPlaying(true)
+    // On phones the stage is below the write-up: bring it into view. (Not scrollIntoView, which
+    // would also scroll the pop-up's own frame out of place.)
+    const box = scroller.current
+    if (box && stage.current) {
+      const top = stage.current.getBoundingClientRect().top - box.getBoundingClientRect().top
+      box.scrollBy({ top: top - 60, behavior: 'smooth' })
+    }
+  }
+
   const onWheel = (e: WheelEvent) => {
+    if (playingRef.current) return
     const now = performance.now()
     if (now - lastTurn.current < 550) return
     wheel.current += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
@@ -52,6 +75,14 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
   useEffect(() => {
     if (!project) return
     const onKey = (e: KeyboardEvent) => {
+      if (playingRef.current) {
+        // Esc puts the video away first; a second Esc closes the pop-up
+        if (e.key === 'Escape') {
+          e.stopImmediatePropagation()
+          setPlaying(false)
+        }
+        return
+      }
       if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) {
         e.preventDefault()
         go(activeRef.current + 1)
@@ -61,8 +92,9 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
         go(activeRef.current - 1)
       }
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    // capture: so this hears Esc before the pop-up does
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project])
 
@@ -93,7 +125,7 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
       className="top-[8vh] right-3 bottom-[10vh] left-3 md:left-6 md:right-[max(23rem,27vw)]"
     >
       {project && show && (
-        <div className="relative flex h-full flex-col gap-6 overflow-y-auto px-6 py-7 md:flex-row md:overflow-hidden md:px-9 md:py-8">
+        <div ref={scroller} className="relative flex h-full flex-col gap-6 overflow-y-auto px-6 py-7 md:flex-row md:overflow-hidden md:px-9 md:py-8">
           {/* The write-up */}
           <Rise i={0} className="md:w-[17rem] md:shrink-0 md:overflow-y-auto md:pr-1 [scrollbar-width:none]">
             <p className="font-mono text-[10px] tracking-[0.25em] text-accent uppercase">Project · {String(number).padStart(2, '0')}</p>
@@ -118,6 +150,14 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
               >
                 Code on GitHub <span aria-hidden>↗</span>
               </a>
+              {video && (
+                <button
+                  onClick={play}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-accent/60 px-3.5 py-1.5 text-xs text-accent transition-colors hover:bg-accent hover:text-[#0b0b0c]"
+                >
+                  <span aria-hidden className="text-[9px]">▶</span> Watch the demo
+                </button>
+              )}
             </div>
 
             <p className="mt-6 font-mono text-[10px] text-[#f2f2f0]/45">What it does</p>
@@ -156,6 +196,7 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
           {/* The 3D stage */}
           <Rise i={1} className="relative flex min-h-[20rem] flex-1 flex-col">
             <div
+              ref={stage}
               className="relative flex-1 overflow-hidden rounded-sm"
               style={{ perspective: '1300px' }}
               onPointerMove={onMove}
@@ -163,6 +204,7 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
               onWheel={onWheel}
               onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
               onTouchEnd={(e) => {
+                if (playingRef.current) return
                 const dx = touchX.current - e.changedTouches[0].clientX
                 if (Math.abs(dx) > 40) go(activeRef.current + (dx > 0 ? 1 : -1))
               }}
@@ -195,8 +237,8 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
                   return (
                     <motion.button
                       key={s.image}
-                      onClick={() => go(i)}
-                      aria-label={`Screenshot: ${s.label}`}
+                      onClick={() => (s.video && i === active ? play() : go(i))}
+                      aria-label={s.video ? `Play: ${s.label}` : `Screenshot: ${s.label}`}
                       className="absolute top-[47%] left-1/2 w-[62%] cursor-pointer"
                       style={{ transformStyle: 'preserve-3d', zIndex: 10 - a }}
                       initial={false}
@@ -223,6 +265,13 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
                         </div>
                         <img src={s.image} alt={`${project.name}: ${s.label}`} draggable={false} className="block w-full" />
                         {k === 0 && <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: glare }} />}
+                        {s.video && (
+                          <span aria-hidden className="absolute inset-0 flex items-center justify-center">
+                            <span className="flex size-14 items-center justify-center rounded-full bg-accent pl-1 text-xl text-[#0b0b0c] shadow-[0_0_40px_rgba(255,91,31,0.7)]">
+                              ▶
+                            </span>
+                          </span>
+                        )}
                         {k !== 0 && <div aria-hidden className="absolute inset-0 bg-[#0b0b0c]/35" />}
                       </div>
                       {/* its reflection on the floor */}
@@ -240,6 +289,32 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
                   )
                 })}
               </motion.div>
+
+              {/* The demo video, over the stage (it only downloads when played) */}
+              <AnimatePresence>
+                {playing && video && (
+                  <motion.div
+                    className="absolute inset-0 z-20 flex items-center justify-center bg-[#0b0b0c]/85 p-2"
+                    onClick={(e) => e.target === e.currentTarget && setPlaying(false)}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                  >
+                    <motion.video
+                      src={video.video}
+                      poster={video.image}
+                      controls
+                      autoPlay
+                      playsInline
+                      aria-label={`${project.name}: ${video.label}`}
+                      className="max-h-full w-full rounded-md bg-black shadow-[0_30px_70px_rgba(0,0,0,0.7)] ring-1 ring-accent/50"
+                      initial={{ scale: 0.62, rotateX: 14 }}
+                      animate={{ scale: 1, rotateX: 0 }}
+                      transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Which card, and where you are */}
               <p className="pointer-events-none absolute top-3 right-3 font-mono text-[10px] text-[#f2f2f0]/45">
@@ -268,7 +343,7 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-center font-mono text-[9px] text-[#f2f2f0]/35">scroll · ← → · or click a card</p>
+            <p className="mt-2 text-center font-mono text-[9px] text-[#f2f2f0]/35">{playing ? 'Esc or click a label to go back' : 'scroll · ← → · or click a card'}</p>
           </Rise>
         </div>
       )}
