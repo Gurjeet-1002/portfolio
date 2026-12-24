@@ -4,6 +4,20 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-24 — Print Queue added; projects and certificates now open on phones
+**New project: Print Queue** (fourth card on the Projects slide), with the same card, 3D pop-up, animations and sounds as the others.
+- Five screens in the pop-up: order page, demo video, dashboard, tracking and the problem it solves (`public/projects/print-queue/`).
+- **The demo video plays inside the pop-up**: click its card or "Watch the demo". It only downloads when played. The original 87 MB file was re-encoded at 720p to 18 MB. Esc puts the video away, a second Esc closes the pop-up.
+- The slide's text and highlights are shorter, so four projects fit on small laptop screens and the text no longer runs into the letters.
+
+**Problems found and fixed:**
+- **Phones, tablets and narrow windows couldn't open any project, certificate or the journey map**, because the right column is hidden there. They now sit under the text (`SmallScreenExtras` in `ChapterInfo.tsx`).
+- **On phones the text ran over the 3D letters and the portrait.** The stage now sits lower on tall screens (`CameraRig` in `Scene.tsx`) and the text is tighter.
+- **Link previews (WhatsApp, LinkedIn) had no working picture**: the address was relative, and it showed a project. It is now a full address to a picture of the portfolio (`public/og.jpg`).
+- **The GitHub README was still the Vite template.** It now describes the portfolio.
+
+---
+
 ## 2026-12-21 — Tested in real Safari and Chrome; fixed an intro audio error
 Tested with a temporary self-driving copy of the site (not committed) in the user's own Safari and Chrome on this Mac. It reported every step back to a local log.
 
