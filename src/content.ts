@@ -174,6 +174,16 @@ export const site = {
   ],
 }
 
+export interface ResumeProject {
+  name: string
+  stack: string
+  about: string
+  live: string
+  code: string
+  /** A page to try without a login */
+  demo?: string
+}
+
 /**
  * The resume shown in the pop-up panel (Resume button on the hero).
  * Edit freely: every section renders whatever is in its list.
@@ -197,14 +207,43 @@ export const resume = {
     'Took part in *4 hackathons* in semester 1',
     'Solved *90+ problems* on Codeforces',
   ],
+  /** The PDF behind the Download button. After editing the resume, remake it with `npm run resume`. */
+  pdf: asset('Gurjeet-Singh-Resume.pdf'),
   projects: [
     {
-      name: 'Global Health Insights Dashboard',
-      stack: 'Python · pandas · NumPy · matplotlib',
+      name: 'Print Queue',
+      stack: 'JavaScript · Supabase · PostgreSQL · Netlify',
       about:
-        'A menu-driven dashboard over country health data: search any country, rank the top 3 by mortality rate, and plot mortality and infection rates.',
+        'Send a PDF to a print shop and get a token, instead of using WhatsApp. Customers track their order and chat; the shopkeeper runs every order from a live dashboard. I chose the problem, features and design, and tested it; the code was written with Claude Code.',
+      live: 'https://gurjeet-print-queue.netlify.app',
+      demo: 'https://gurjeet-print-queue.netlify.app/demo',
+      code: 'https://github.com/Gurjeet-1002/print-queue',
     },
-  ],
+    {
+      name: 'Codeforces Tracker',
+      stack: 'JavaScript · SVG · Codeforces API',
+      about:
+        'A live dashboard for any Codeforces profile: rating history, a year of activity, solves by difficulty and topic, and the weak topics to work on.',
+      live: 'https://gurjeet-1002.github.io/codeforces-tracker/',
+      code: 'https://github.com/Gurjeet-1002/codeforces-tracker',
+    },
+    {
+      name: 'DSA Visualizer',
+      stack: 'JavaScript · Python · Algorithms',
+      about:
+        'Five sorting algorithms and three array problems from my DSA practice, played step by step with the Python lighting up line by line.',
+      live: 'https://gurjeet-1002.github.io/dsa-visualizer/',
+      code: 'https://github.com/Gurjeet-1002/dsa-visualizer',
+    },
+    {
+      name: 'Global Health Insights',
+      stack: 'Python · pandas · NumPy · JavaScript',
+      about:
+        'A menu-driven Python dashboard over country health data that grew into a website: search a country, rank the top 3 by mortality rate, and compare mortality and infection rates.',
+      live: 'https://gurjeet-1002.github.io/global-health-insights/',
+      code: 'https://github.com/Gurjeet-1002/global-health-insights',
+    },
+  ] as ResumeProject[],
   skills: [
     { group: 'Languages', items: ['Python', 'C++ (learning)'] },
     { group: 'Libraries', items: ['NumPy', 'pandas', 'matplotlib'] },

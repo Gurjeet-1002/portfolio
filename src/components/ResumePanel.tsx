@@ -41,6 +41,13 @@ export function ResumePanel({ open, onClose }: { open: boolean; onClose: () => v
                     </a>
                   ))}
                 </p>
+                <a
+                  href={resume.pdf}
+                  download
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-medium text-[#0b0b0c] transition-transform hover:scale-105"
+                >
+                  Download PDF <span aria-hidden>↓</span>
+                </a>
               </Rise>
 
               <div className="mt-8 grid gap-x-10 gap-y-8 lg:grid-cols-2">
@@ -73,13 +80,25 @@ export function ResumePanel({ open, onClose }: { open: boolean; onClose: () => v
                   </Section>
 
                   <Section i={3} title="Projects">
+                    <div className="space-y-5">
                     {resume.projects.map((p) => (
                       <div key={p.name}>
                         <p className="text-sm font-medium">{p.name}</p>
                         <p className="mt-0.5 font-mono text-[10px] text-accent">{p.stack}</p>
                         <p className="mt-1.5 text-xs leading-relaxed text-[#f2f2f0]/65">{p.about}</p>
+                        <p className="mt-1.5 flex gap-3 font-mono text-[10px]">
+                          {([['Live', p.live], ['Try the demo', p.demo], ['Code', p.code]] as const).map(
+                            ([label, url]) =>
+                              url && (
+                                <a key={label} href={url} target="_blank" rel="noreferrer" className="underline-offset-4 hover:text-accent hover:underline">
+                                  {label} ↗
+                                </a>
+                              ),
+                          )}
+                        </p>
                       </div>
                     ))}
+                    </div>
                   </Section>
                 </div>
 

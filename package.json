@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "resume": "node scripts/make-resume.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },
