@@ -4,6 +4,11 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-24 — Print Queue's shop poster, with a QR to scan
+A sixth card in the Print Queue pop-up, **"Shop poster"**: the counter poster from the project's repo, with a large copy of its QR code beside it so a phone can scan it off the screen (`public/projects/print-queue/poster.jpg`). It opens the real order page, and the caption says so.
+
+---
+
 ## 2026-12-24 — Demo dashboard for interviewers
 The Print Queue pop-up has a new box, **"Try the shopkeeper's dashboard"**, which opens https://gurjeet-print-queue.netlify.app/demo. It needs no login and uses invented orders. Any project can have one (`tryIt` in `src/content.ts`).
 - "Watch the demo" is now "Watch the video", so the two aren't confused.
