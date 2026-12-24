@@ -155,10 +155,25 @@ export function ProjectPanel({ project, number, onClose }: { project: Project | 
                   onClick={play}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-accent/60 px-3.5 py-1.5 text-xs text-accent transition-colors hover:bg-accent hover:text-[#0b0b0c]"
                 >
-                  <span aria-hidden className="text-[9px]">▶</span> Watch the demo
+                  <span aria-hidden className="text-[9px]">▶</span> Watch the video
                 </button>
               )}
             </div>
+
+            {/* For interviewers: the part that normally needs a login, open to try */}
+            {show.tryIt && (
+              <a
+                href={show.tryIt.url}
+                target="_blank"
+                rel="noreferrer"
+                className="group mt-3 block rounded-md border border-accent/50 bg-accent/10 px-3.5 py-2.5 transition-colors hover:border-accent hover:bg-accent/20"
+              >
+                <span className="block text-xs font-medium text-accent">
+                  {show.tryIt.label} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+                </span>
+                <span className="mt-1 block text-[11px] leading-snug text-[#f2f2f0]/65">{show.tryIt.note}</span>
+              </a>
+            )}
 
             <p className="mt-6 font-mono text-[10px] text-[#f2f2f0]/45">What it does</p>
             <ul className="mt-2 space-y-1.5 text-[12px] leading-snug">

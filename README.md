@@ -19,7 +19,7 @@ My portfolio as a 3D room: letters you can drag around, and a dotted scene for e
 | Global Health Insights | [Open](https://gurjeet-1002.github.io/global-health-insights/) | [Code](https://github.com/Gurjeet-1002/global-health-insights) |
 | Codeforces Tracker | [Open](https://gurjeet-1002.github.io/codeforces-tracker/) | [Code](https://github.com/Gurjeet-1002/codeforces-tracker) |
 | DSA Visualizer | [Open](https://gurjeet-1002.github.io/dsa-visualizer/) | [Code](https://github.com/Gurjeet-1002/dsa-visualizer) |
-| Print Queue | [Open](https://gurjeet-print-queue.netlify.app) | [Code](https://github.com/Gurjeet-1002/print-queue) |
+| Print Queue | [Open](https://gurjeet-print-queue.netlify.app) · [Try the dashboard](https://gurjeet-print-queue.netlify.app/demo) | [Code](https://github.com/Gurjeet-1002/print-queue) |
 
 ## Built with
 

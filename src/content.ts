@@ -29,6 +29,8 @@ export interface Showcase {
   /** The live site and the code */
   live: string
   repo: string
+  /** A part of it anyone can try without an account (e.g. an owner's dashboard with sample data) */
+  tryIt?: { label: string; note: string; url: string }
   /** Screenshots (images in public/), shown as 3D cards */
   shots: Shot[]
 }
@@ -522,10 +524,15 @@ export const chapters: Chapter[] = [
           stack: ['JavaScript', 'HTML', 'CSS', 'Supabase', 'PostgreSQL', 'TypeScript', 'pdf.js', 'Web Push', 'Netlify'],
           live: 'https://gurjeet-print-queue.netlify.app',
           repo: 'https://github.com/Gurjeet-1002/print-queue',
+          tryIt: {
+            label: 'Try the shopkeeper’s dashboard',
+            note: 'No login. The orders are invented, so press anything: it resets when you refresh.',
+            url: 'https://gurjeet-print-queue.netlify.app/demo',
+          },
           shots: [
             { label: 'Overview', image: asset('projects/print-queue/overview.jpg'), caption: 'The order page: a PDF chosen, its pages counted and its first sheet previewed.' },
             { label: 'Demo video', image: asset('projects/print-queue/demo.jpg'), video: asset('projects/print-queue/demo.mp4'), caption: 'The whole story in 88 seconds, with sound. Click the card to play it.' },
-            { label: 'Dashboard', image: asset('projects/print-queue/dashboard.jpg'), caption: 'The shopkeeper’s dashboard: every order by stage, with call, WhatsApp and chat. Sample orders.' },
+            { label: 'Dashboard', image: asset('projects/print-queue/dashboard.jpg'), caption: 'The shopkeeper’s dashboard: every order by stage, with call, WhatsApp and chat. Sample orders; there is a live demo to try.' },
             { label: 'Tracking', image: asset('projects/print-queue/tracking.jpg'), caption: 'On the customer’s phone: follow token #25, message the shop, and see every order in one list.' },
             { label: 'The problem', image: asset('projects/print-queue/problem.jpg'), caption: 'Why I built it: dozens of chats, and every file is called document.pdf. A scene from the video.' },
           ],
