@@ -1,32 +1,35 @@
-# React + TypeScript + Vite
+# Gurjeet Singh — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+My portfolio as a 3D room: letters you can drag around, and a dotted scene for every slide.
 
-Currently, two official plugins are available:
+**Live website:** https://gurjeetsingh-dev.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![The start of the portfolio](public/og.jpg)
 
-## React Compiler
+## What's inside
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Journey**: an interactive map of the road to Newton School of Technology
+- **Tech stack**: a dotted terminal that types out what I use
+- **Hackathons**: a countdown clock that bursts into a laptop, and my certificates
+- **Projects**: four live projects, each with its own 3D showcase
+- **Contact**: every way to reach me
 
-## Expanding the Oxlint configuration
+| Project | Live | Code |
+|---|---|---|
+| Global Health Insights | [Open](https://gurjeet-1002.github.io/global-health-insights/) | [Code](https://github.com/Gurjeet-1002/global-health-insights) |
+| Codeforces Tracker | [Open](https://gurjeet-1002.github.io/codeforces-tracker/) | [Code](https://github.com/Gurjeet-1002/codeforces-tracker) |
+| DSA Visualizer | [Open](https://gurjeet-1002.github.io/dsa-visualizer/) | [Code](https://github.com/Gurjeet-1002/dsa-visualizer) |
+| Print Queue | [Open](https://gurjeet-print-queue.netlify.app) | [Code](https://github.com/Gurjeet-1002/print-queue) |
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Built with
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+React, TypeScript, Vite, Tailwind CSS, three.js (React Three Fiber, Rapier physics) and Motion. Hosted on Vercel. Built with the help of Claude Code.
+
+## Run it
+
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+All the text lives in `src/content.ts`. Every change is recorded in [CHANGELOG.md](CHANGELOG.md). Add `?fps` to the link to see a speed meter.
