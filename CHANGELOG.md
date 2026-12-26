@@ -4,6 +4,11 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-26 — JEE Main score written as a percentile
+The JEE Main maths score now reads "93 percentile" on the resume, in the PDF and on the journey map, so it can't be taken for marks.
+
+---
+
 ## 2026-12-24 — Four projects on the resume, and a PDF to download
 - **The resume now lists all four projects** (Print Queue, Codeforces Tracker, DSA Visualizer, Global Health Insights), each with its links; Print Queue also links to the no-login demo.
 - **"Download PDF" button** at the top of the resume pop-up: one A4 page, plain and readable by application forms (`public/Gurjeet-Singh-Resume.pdf`).
