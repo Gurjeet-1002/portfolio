@@ -200,7 +200,7 @@ export const resume = {
     },
     { title: 'Class 12 · CBSE', place: 'Ludhiana', detail: '88%' },
     { title: 'Class 10 · CBSE', place: 'Ludhiana', detail: '92%' },
-    { title: 'JEE Main', place: 'Mathematics', detail: '93' },
+    { title: 'JEE Main', place: 'Mathematics', detail: '93 percentile' },
   ],
   achievements: [
     '*2nd place* at a hackathon in my first semester',
@@ -285,7 +285,7 @@ export const chapters: Chapter[] = [
       { title: 'CBSE 10th', note: '92%', detail: 'Finished class 10 in Ludhiana with 92%.' },
       { title: 'CBSE 12th', note: '88%', detail: 'Finished class 12 with 88%, with my eyes on engineering.' },
       { title: 'Python', note: 'certified', detail: 'Learned Python before college and earned my first certificate in code.' },
-      { title: 'JEE Main', note: 'maths 93', detail: 'Took on JEE Main and scored 93 in mathematics.' },
+      { title: 'JEE Main', note: 'maths 93 %ile', detail: 'Took on JEE Main and scored 93 percentile in mathematics.' },
       { title: 'NSAT', note: 'cracked', detail: 'Cracked NSAT, the entrance test for Newton School of Technology.' },
       { title: 'Sonipat', note: 'left home', detail: 'Packed up and moved from Ludhiana to the Rishihood campus in Sonipat.' },
       { title: 'NST', note: 'now · 1st year', detail: 'First year of computer science at NST. The path keeps going…' },
