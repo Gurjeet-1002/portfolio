@@ -28,7 +28,7 @@ body { font: 9.6pt/1.42 "Helvetica Neue", Arial, sans-serif; color: #1a1a1a }
 a { color: inherit; text-decoration: none }
 h1 { font-size: 23pt; line-height: 1.1; letter-spacing: -.02em }
 .role { margin-top: 3pt; color: #444 }
-.contact { margin-top: 6pt; font-size: 8.8pt; color: #333 }
+.contact { margin-top: 6pt; font-size: 8.1pt; color: #333; white-space: nowrap }
 .contact span + span::before { content: "·"; margin: 0 5pt; color: #c8400c }
 h2 { font-size: 9.5pt; text-transform: uppercase; letter-spacing: .1em; color: #c8400c; border-bottom: .75pt solid #ccc; padding-bottom: 2pt; margin: 12pt 0 6pt }
 .row { display: flex; justify-content: space-between; gap: 12pt; margin-bottom: 2.5pt }
