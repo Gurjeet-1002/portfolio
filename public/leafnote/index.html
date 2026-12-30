@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeafNote: demo video and how it works</title>
+<meta name="description" content="A reading app that remembers your page. Built by Team KITKAT in 8 hours, 2nd place at Clone &amp; Conquer.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://gurjeetsingh-dev.vercel.app/leafnote/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LeafNote: demo video and how it works">
+<meta property="og:description" content="A reading app that remembers your page. Built by Team KITKAT in 8 hours, 2nd place at Clone &amp; Conquer.">
+<meta property="og:image" content="https://gurjeetsingh-dev.vercel.app/leafnote/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta property="og:url" content="https://gurjeetsingh-dev.vercel.app/leafnote/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#f6f3ec;--ink:#233028;--green:#2f5d45;--muted:#5f665f;--line:#d9d5c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Georgia,serif;border-top:8px solid var(--green)}
+main{max-width:960px;margin:0 auto;padding:48px 20px 64px}
+h1{font-size:clamp(40px,8vw,64px);line-height:1.1;margin:0 0 12px;color:var(--green)}
+h2{font-size:26px;margin:44px 0 12px;color:var(--green)}
+p{margin:0 0 14px;max-width:62ch}
+.meta{color:var(--muted);font-size:16px}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;margin:28px 0;border-radius:10px;background:#e8e4d9}
+.links{display:flex;flex-wrap:wrap;gap:12px}
+.links a{padding:12px 20px;border-radius:8px;border:2px solid var(--green);color:var(--green);text-decoration:none}
+.links a:first-child{background:var(--green);color:#fff}
+.links a:hover{text-decoration:underline}
+a{color:var(--green)}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+ol{padding-left:24px;max-width:62ch;margin:0}
+li{margin:8px 0}
+footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>LeafNote</h1>
+<p>A reading app that remembers your page, so you never update your progress by hand.</p>
+<p class="meta">Built in 8 hours by Team KITKAT. 2nd place out of 20 teams at Clone &amp; Conquer, 29 November 2026.</p>
+<video controls playsinline preload="metadata" poster="cover.jpg" src="leafnote-demo.mp4" aria-label="LeafNote demo video with on-screen captions and music"></video>
+<div class="links">
+<a href="https://folio-room.onrender.com">Try LeafNote</a>
+<a href="https://github.com/raj-x3/clone-and-conquer-team-kitkat">See the code</a>
+</div>
+<p class="meta" style="margin-top:14px">The first load can take up to a minute while the server wakes up. The site shows the name "Node Leaf" for now; it is the same app.</p>
+<h2>The idea</h2>
+<p>We were asked to rebuild The StoryGraph and improve one thing. Reading trackers ask you to type in your progress. LeafNote puts the book and the tracker in the same place.</p>
+<h2>How it works</h2>
+<ol>
+<li>Pick a free classic and open it in the built-in reader.</li>
+<li>The book is split into pages that fit your screen.</li>
+<li>Each page turn saves your place in the text, not just a page number.</li>
+<li>Change the theme or font, and the pages are rebuilt around the same words.</li>
+<li>Come back later, and the book opens where you stopped.</li>
+</ol>
+<h2>The team</h2>
+<p>Ayan Mondal, Dipanshu Raj, Gurjeet Singh and Joy Naskar.</p>
+<footer>Organised by Arthakram at Damru Fest 2026, Rishihood University, with OSEN and CRAFTORA. <a href="/">Gurjeet's portfolio</a></footer>
+</main>
+</body>
+</html>
