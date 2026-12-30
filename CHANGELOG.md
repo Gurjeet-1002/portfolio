@@ -7,6 +7,8 @@ Every change made to this project is recorded here, newest first.
 ## 2026-12-30 — LeafNote website pictures
 Two screenshots of the LeafNote site, the book shelf and the reader in dark mode, now live in `public/projects/leafnote/`. My LinkedIn project loads its pictures from there, so don't move or rename them.
 
+Also fixed a misplaced line in `vercel.json` that had stopped the last two updates from going live.
+
 ---
 
 ## 2026-12-30 — A LeafNote page with the demo video
