@@ -4,6 +4,11 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-30 — LeafNote website pictures
+Two screenshots of the LeafNote site, the book shelf and the reader in dark mode, now live in `public/projects/leafnote/`. My LinkedIn project loads its pictures from there, so don't move or rename them.
+
+---
+
 ## 2026-12-30 — A LeafNote page with the demo video
 - **New page at `/leafnote/`** for our Clone & Conquer project: the 43-second demo video, the idea, how it works, the team, and links to the live app and code.
 - It has its own preview picture, so the link looks right on LinkedIn.
