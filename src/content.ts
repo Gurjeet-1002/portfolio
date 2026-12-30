@@ -116,7 +116,7 @@ export interface Chapter {
 }
 
 /** Gurjeet's LinkedIn profile */
-const LINKEDIN = 'https://www.linkedin.com/in/gurjeet-singh-7b656241b'
+const LINKEDIN = 'https://www.linkedin.com/in/gurjeetsingh-dev'
 
 /** A way to reach Gurjeet: shown as an app icon orbiting the CONNECT burst, and in the contact list */
 export interface Contact {
