@@ -5,7 +5,7 @@ Every change made to this project is recorded here, newest first.
 ---
 
 ## 2026-12-30 — Shorter LinkedIn address
-My LinkedIn profile now has a cleaner address (`linkedin.com/in/gurjeetsingh-dev`), so the site and the resume PDF link to that one.
+My LinkedIn profile now has a cleaner address (`linkedin.com/in/gurjeetsingh-dev`), so the site and the resume PDF link to that one. The contact links on the resume PDF also fit on one line now, instead of splitting the LinkedIn address.
 
 ---
 
