@@ -115,8 +115,8 @@ export interface Chapter {
   projects?: Project[]
 }
 
-/** Gurjeet's LinkedIn. Until the exact profile URL is in, this searches LinkedIn for the name. */
-const LINKEDIN = 'https://www.linkedin.com/search/results/people/?keywords=Gurjeet%20Singh%20Rishihood'
+/** Gurjeet's LinkedIn profile */
+const LINKEDIN = 'https://www.linkedin.com/in/gurjeet-singh-7b656241b'
 
 /** A way to reach Gurjeet: shown as an app icon orbiting the CONNECT burst, and in the contact list */
 export interface Contact {

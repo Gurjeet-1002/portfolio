@@ -40,7 +40,7 @@ ul { padding-left: 13pt } li { margin-bottom: 1.5pt }
 <h1>${esc(resume.name)}</h1>
 <p class="role">${esc(resume.role)}</p>
 <p class="contact"><span>${esc(resume.location)}</span><span>${link(`mailto:${site.email}`)}</span><span>${link(contact('phone').url, contact('phone').value)}</span></p>
-<p class="contact"><span>${link(SITE)}</span><span>${link(contact('github').url)}</span><span>${link(contact('codeforces').url)}</span></p>
+<p class="contact"><span>${link(SITE)}</span><span>${link(contact('github').url)}</span><span>${link(contact('linkedin').url, bare(contact('linkedin').url).replace('www.', ''))}</span><span>${link(contact('codeforces').url)}</span></p>
 ${section('Education', resume.education.map((e) => `<div class="row"><span><b>${esc(e.title)}</b>, ${esc(e.place)}</span><span>${esc(e.detail)}</span></div>`).join(''))}
 ${section('Projects', resume.projects.map((p) => `<div class="project"><div class="row" style="margin:0"><b>${esc(p.name)}</b><span class="stack">${esc(p.stack)}</span></div><p>${esc(p.about)}</p><p class="links">${[['Live', p.live], ['Demo', p.demo], ['Code', p.code]].filter(([, u]) => u).map(([l, u]) => `${l}: ${link(u)}`).join(' &nbsp; ')}</p></div>`).join(''))}
 ${section('Achievements', `<ul>${resume.achievements.map((a) => `<li>${rich(a)}</li>`).join('')}</ul>`)}
