@@ -7,6 +7,7 @@ Every change made to this project is recorded here, newest first.
 ## 2026-12-30 — A LeafNote page with the demo video
 - **New page at `/leafnote/`** for our Clone & Conquer project: the 43-second demo video, the idea, how it works, the team, and links to the live app and code.
 - It has its own preview picture, so the link looks right on LinkedIn.
+- The address works with or without the final slash (a small rewrite in `vercel.json`).
 - It is a plain page in `public/leafnote/`, and the 3D site itself is unchanged.
 
 ---
