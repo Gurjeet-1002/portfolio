@@ -7,8 +7,7 @@
   "headers": [
     {
       "source": "/assets/(.*)",
-      "rewrites": [{ "source": "/leafnote", "destination": "/leafnote/index.html" }],
-  "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ]
 }
