@@ -4,6 +4,11 @@ Every change made to this project is recorded here, newest first.
 
 ---
 
+## 2026-12-30 — LinkedIn opens my real profile
+Every LinkedIn link on the site now opens my own profile instead of a search page, and the profile link is on the resume PDF too.
+
+---
+
 ## 2026-12-26 — JEE Main score written as a percentile
 The JEE Main maths score now reads "93 percentile" on the resume, in the PDF and on the journey map, so it can't be taken for marks.
 
